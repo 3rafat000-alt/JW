@@ -90,6 +90,56 @@ class JwFlowTest extends TestCase
         $this->assertTrue($c->refresh()->human_controlled);
     }
 
+    public function test_whatsapp_message_is_stored_without_ai_call_or_reply_unless_enabled(): void
+    {
+        $this->fakeLlm();
+        $send = fn (string $id) => $this->postJson('/api/whatsapp/incoming', ['from' => '96599991111', 'text' => 'مرحبا', 'message_id' => $id], ['X-Bridge-Secret' => 'sec'])->assertStatus(202);
+
+        $send('a1');
+        $this->assertDatabaseHas('messages', ['external_id' => 'a1']);
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'openrouter.ai') || str_ends_with($r->url(), '/send'));
+
+        config(['jw.whatsapp.auto_reply' => true]);
+        $send('a2');
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'openrouter.ai'));
+    }
+
+    public function test_login_locks_per_ip_and_per_account(): void
+    {
+        $user = User::factory()->create(['password' => 'right-password']);
+        $try = fn (string $pw, string $ip) => $this->withServerVariables(['REMOTE_ADDR' => $ip])->postJson('/api/admin/login', ['password' => $pw]);
+
+        foreach (range(1, 5) as $i) {
+            $try('wrong', '203.0.113.1')->assertStatus(422);
+        }
+        $try('right-password', '203.0.113.1')->assertStatus(429)->assertHeader('Retry-After');
+        $try('right-password', '203.0.113.2')->assertOk();
+
+        foreach (range(1, 20) as $i) {
+            $try('wrong', '198.51.100.'.$i)->assertStatus(422);
+        }
+        $try('right-password', '203.0.113.3')->assertStatus(429);
+        $this->artisan('jw:login-unlock')->assertSuccessful();
+        $try('right-password', '203.0.113.3')->assertOk();
+    }
+
+    public function test_reseeding_does_not_reset_the_admin_password(): void
+    {
+        $this->seed();
+        User::first()->update(['password' => 'rotated-password']);
+        $this->seed();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rotated-password', User::first()->password));
+        $this->assertSame(1, User::count());
+    }
+
+    public function test_every_admin_route_except_login_requires_sanctum(): void
+    {
+        $open = collect(\Illuminate\Support\Facades\Route::getRoutes())
+            ->filter(fn ($r) => str_starts_with($r->uri(), 'api/admin') && ! in_array('auth:sanctum', $r->gatherMiddleware(), true))
+            ->map->uri()->values()->all();
+        $this->assertSame(['api/admin/login'], $open);
+    }
+
     public function test_bridge_endpoint_rejects_bad_secret(): void
     {
         $this->postJson('/api/whatsapp/incoming', ['from' => '1', 'text' => 'x'], ['X-Bridge-Secret' => 'nope'])->assertForbidden();

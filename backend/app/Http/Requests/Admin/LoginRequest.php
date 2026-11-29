@@ -24,7 +24,7 @@ class LoginRequest extends FormRequest
             /**
              * @example your-admin-password
              */
-            'password' => 'required|string',
+            'password' => 'required|string|max:255',
         ];
     }
 }
