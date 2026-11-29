@@ -20,8 +20,15 @@ return [
 
     'bridge' => [
         'url' => env('WHATSAPP_BRIDGE_URL', 'http://127.0.0.1:3101'),
-        'secret' => env('WHATSAPP_BRIDGE_SECRET', 'change-me'),
+        // empty = the webhook rejects everything
+        'secret' => env('WHATSAPP_BRIDGE_SECRET', ''),
     ],
+
+    /*
+     * AI auto-reply to incoming WhatsApp messages. It calls a paid model with no hard spending cap,
+     * so it is OFF unless explicitly enabled. Messages are still received and stored.
+     */
+    'whatsapp' => ['auto_reply' => filter_var(env('WHATSAPP_AUTO_REPLY', false), FILTER_VALIDATE_BOOL)],
 
     /*
      * Interactive API docs (OpenAPI 3.1): UI at /docs, spec at /docs/openapi.json.

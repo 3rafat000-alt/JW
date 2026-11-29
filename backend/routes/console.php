@@ -1,13 +1,24 @@
 <?php
 
 use App\Application\Notification\OwnerAlerts;
+use App\Domain\Identity\Models\User;
+use App\Http\Controllers\Admin\AuthController;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Releases the account-wide login lock (an attacker hammering the login can lock the owner out for 15 minutes).
+Artisan::command('jw:login-unlock', function () {
+    foreach (User::pluck('id') as $id) {
+        RateLimiter::clear(AuthController::accountKey($id));
+    }
+    $this->info('Account login lock cleared.');
+})->purpose('Clear the admin login lockout');
 
 // التدريب اليومي: يحلّل محادثات الأمس ويحدّث أسلوب المساعد (04:30 فجراً بتوقيت الخادم).
 Schedule::command('jw:learn')->dailyAt('04:30')->withoutOverlapping()->onOneServer();
