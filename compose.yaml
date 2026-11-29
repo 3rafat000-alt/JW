@@ -85,11 +85,11 @@ services:
       caddy_0.handle_0.reverse_proxy: "jw-api:80"
       caddy_0.handle_1.reverse_proxy: "{{upstreams 3000}}"
 
-  # PUBLIC jw.zanjour.com: production Next build (no admin pages) behind a default-deny edge (nginx-public.conf).
+  # PUBLIC jw.zanjour.com: production Next build (with /admin, CASE-20261129-037) behind a default-deny edge (nginx-public.conf).
   # The dev frontend above stays for jw.local only.
   web:
     build: { context: ./frontend, dockerfile: Dockerfile.prod }
-    image: jw-web:case020
+    image: jw-web:case037
     container_name: jw-web
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
