@@ -1,0 +1,8 @@
+# Lint config for the generated OpenAPI document (see docs/ARCHITECTURE.md > API docs).
+extends:
+  - recommended
+rules:
+  # GET /public/config has no client-error path to document.
+  operation-4xx-response: off
+  # The local development server (localhost) is intentionally listed.
+  no-server-example.com: off

@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Application\Conversation;
+
+use App\Domain\Conversation\Models\Conversation;
+use App\Support\DateRange;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+/** Admin inbox query: filter by channel/status/segment and free-text search over contact, ref code and message bodies. */
+class ConversationSearch
+{
+    /** الشرائح: new جديدة | potential محتملة | paid مدفوعة | old قديمة | vip غنية | fake غير جادة | unread | mine بيدها */
+    public const SEGMENTS = ['new', 'potential', 'paid', 'old', 'vip', 'fake', 'unread', 'mine'];
+
+    private const PAID_TYPES = ['booked', 'paid_customer'];
+
+    /** @param Builder<Conversation> $q */
+    public static function applySegment(Builder $q, string $segment): Builder
+    {
+        $notFake = fn (Builder $b) => $b->where(fn ($w) => $w->whereNull('tags')->orWhere('tags', 'not like', '%"fake"%'));
+        $unpaid = fn (Builder $b) => $b->whereDoesntHave('conversions', fn ($c) => $c->whereIn('type', self::PAID_TYPES))->where('lead_stage', '!=', 'booked');
+
+        return match ($segment) {
+            'new' => $q->where('created_at', '>=', now()->subHours(48))->whereIn('lead_stage', ['new', 'engaged'])->where(fn ($w) => $notFake($w)),
+            'potential' => $q->whereIn('lead_stage', ['qualified', 'handed_off'])->where(fn ($w) => $unpaid($w))->where(fn ($w) => $notFake($w)),
+            'paid' => $q->where(fn ($w) => $w->whereHas('conversions', fn ($c) => $c->whereIn('type', self::PAID_TYPES))->orWhere('lead_stage', 'booked')),
+            'old' => $q->where('last_message_at', '<', now()->subDays(7))->where(fn ($w) => $unpaid($w)),
+            'vip' => $q->where('tags', 'like', '%"vip"%'),
+            'fake' => $q->where('tags', 'like', '%"fake"%'),
+            'unread' => $q->where('unread', '>', 0),
+            'mine' => $q->where('human_controlled', true),
+            default => $q,
+        };
+    }
+
+    /** @param array{channel?:?string,status?:?string,segment?:?string,q?:?string,from?:?string,to?:?string} $filters */
+    public function paginate(array $filters, int $perPage = 20): LengthAwarePaginator
+    {
+        $q = Conversation::query()->whereHas('messages')->orderByDesc('last_message_at');
+        foreach (['channel', 'status'] as $f) {
+            if (! empty($filters[$f])) {
+                $q->where($f, $filters[$f]);
+            }
+        }
+        if (! empty($filters['segment']) && in_array($filters['segment'], self::SEGMENTS, true)) {
+            self::applySegment($q, $filters['segment']);
+        }
+        if (! empty($filters['from']) && ! empty($filters['to']) && ($range = DateRange::make($filters['from'], $filters['to']))) {
+            $q->whereBetween('last_message_at', [$range->from, $range->to]);
+        }
+        if (! empty($filters['q'])) {
+            $term = '%'.$filters['q'].'%';
+            $q->where(fn ($w) => $w->where('contact_name', 'like', $term)->orWhere('contact_phone', 'like', $term)->orWhere('ref_code', 'like', $term)
+                ->orWhereHas('messages', fn ($m) => $m->where('content', 'like', $term)));
+        }
+
+        return $q->paginate($perPage);
+    }
+}

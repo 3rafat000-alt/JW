@@ -1,0 +1,12 @@
+**/.env*
+**/node_modules
+**/vendor
+**/.next
+**/secrets
+**/*.pem
+**/*.sqlite*
+frontend
+mobile
+backend/storage
+backend/bootstrap/cache/*.php
+db-*.env
