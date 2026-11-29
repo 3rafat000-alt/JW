@@ -35,7 +35,18 @@ services:
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
     working_dir: /app
-    command: sh -c "npm install && npm run dev -- -H 0.0.0.0 -p 3000"
+    # Install only when package.json / package-lock.json differ from the last successful
+    # install (stamp lives in the node_modules volume), so a reboot without internet still starts.
+    command:
+      - sh
+      - -c
+      - |
+        stamp=node_modules/.install-stamp
+        if ! sha256sum -c "$$stamp" >/dev/null 2>&1 || [ ! -x node_modules/.bin/next ]; then
+          rm -f "$$stamp"
+          npm install && sha256sum package.json package-lock.json > "$$stamp" || exit 1
+        fi
+        exec npm run dev -- -H 0.0.0.0 -p 3000
     environment:
       NEXT_PUBLIC_API_URL: "https://jw.local/api"
       NEXT_PUBLIC_SITE_URL: "https://jw.local"
