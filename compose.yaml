@@ -50,6 +50,29 @@ services:
       caddy_0.handle_0.reverse_proxy: "jw-api:80"
       caddy_0.handle_1.reverse_proxy: "{{upstreams 3000}}"
 
+  # PUBLIC jw.zanjour.com: production Next build (no admin pages) behind a default-deny edge (nginx-public.conf).
+  # The dev frontend above stays for jw.local only.
+  web:
+    build: { context: ./frontend, dockerfile: Dockerfile.prod }
+    image: jw-web:case020
+    container_name: jw-web
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    networks: [jw_web]
+
+  public:
+    image: nginx:1.29-alpine
+    container_name: jw-public
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    volumes: [./nginx-public.conf:/etc/nginx/conf.d/default.conf:ro]
+    networks: [proxy_net, jw_web]
+    depends_on: [web, api]
+    labels:
+      caddy_ingress_network: proxy_net
+      caddy_1: "http://jw.zanjour.com"
+      caddy_1.reverse_proxy: "jw-public:80"
+
   db:
     image: mysql:8.4
     container_name: jw-db
@@ -74,3 +97,4 @@ networks:
   proxy_net: { external: true }
   jw_internal: { internal: true }
   jw_egress: {}
+  jw_web: { internal: true }
