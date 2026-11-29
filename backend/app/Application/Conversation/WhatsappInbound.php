@@ -96,7 +96,7 @@ class WhatsappInbound
         $this->tracking->event('whatsapp_conversation', $conv);
 
         $isNew ? $this->alerts->newCustomer($conv, $text) : $this->alerts->markUnanswered($conv);
-        $out = $this->conversations->handleUserMessage($conv, $text, $externalId);
+        $out = $this->conversations->handleUserMessage($conv, $text, $externalId, (bool) config('jw.whatsapp.auto_reply'));
         if ($out['reply']) {
             $this->bridge->send($phone, $out['reply']->content, 15, (bool) $conv->contact_is_lid);
         }

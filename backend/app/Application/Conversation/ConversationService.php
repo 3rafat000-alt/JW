@@ -78,7 +78,7 @@ class ConversationService
      *
      * @return array{message:Message, reply:?Message, handoff_suggested:bool, crisis:bool, booking_ready:bool}
      */
-    public function handleUserMessage(Conversation $c, string $text, ?string $externalId = null): array
+    public function handleUserMessage(Conversation $c, string $text, ?string $externalId = null, bool $allowAi = true): array
     {
         $s = AssistantSetting::current();
         $first = ! $c->messages()->where('role', Role::User->value)->exists();
@@ -103,7 +103,7 @@ class ConversationService
 
         $reply = null;
         $bookingReady = false;
-        if (! $c->human_controlled && $s->auto_reply_enabled) {
+        if ($allowAi && ! $c->human_controlled && $s->auto_reply_enabled) {
             $history = $c->messages()->reorder('id', 'desc')->take(14)->get()->reverse()
                 ->map(fn ($m) => ['role' => $m->role === 'user' ? 'user' : 'assistant', 'content' => $m->content])->values()->all();
             $out = $this->replier->reply($s, $history, (string) $c->channel, $c->attribution['topic'] ?? null);
