@@ -14,8 +14,11 @@ services:
       DOCS_ENABLED: "true"
       DOCS_SERVER_URL: "https://jw.local/api"
       MAIL_MAILER: "log"
+      # internal bridge; AI auto-reply stays off until there is a hard spending cap
+      WHATSAPP_BRIDGE_URL: "http://jw-wa-bridge:3101"
+      WHATSAPP_AUTO_REPLY: "false"
     volumes: [./backend:/var/www, jw-vendor:/var/www/vendor]
-    networks: [jw_internal, jw_egress]
+    networks: [jw_internal, jw_egress, jw_wa]
 
   api:
     image: nginx:1.29-alpine
@@ -26,8 +29,28 @@ services:
       - ./nginx-api.conf:/etc/nginx/conf.d/default.conf:ro
       - ./backend/public:/var/www/public:ro
       - ./backend/storage/app/public:/var/www/storage-public:ro
-    networks: [proxy_net, jw_internal]
+    networks: [proxy_net, jw_internal, jw_wa]
     depends_on: [backend]
+
+  # WhatsApp (Baileys) bridge. No published port, no proxy route: only jw-backend talks to it (shared secret).
+  wa-bridge:
+    build: ./whatsapp-bridge
+    image: jw-wa-bridge:case037
+    container_name: jw-wa-bridge
+    restart: unless-stopped
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    env_file: ./whatsapp-bridge/.env
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3101"
+      LARAVEL_URL: "http://jw-api"
+      AUTH_DIR: "/data/auth"
+      WA_FULL_HISTORY: "0"
+    # session lives in a named volume; the old ./whatsapp-bridge/auth session is deliberately not reused
+    volumes: [jw-wa-auth:/data]
+    networks: [jw_wa, jw_wa_egress]
+    depends_on: [api]
 
   frontend:
     image: node:22-alpine
@@ -103,9 +126,12 @@ services:
 volumes:
   sofi-jw-db:
   jw-vendor:
+  jw-wa-auth:
 
 networks:
   proxy_net: { external: true }
   jw_internal: { internal: true }
   jw_egress: {}
   jw_web: { internal: true }
+  jw_wa: { internal: true }
+  jw_wa_egress: {}
