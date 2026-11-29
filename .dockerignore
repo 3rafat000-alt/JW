@@ -10,3 +10,5 @@ mobile
 backend/storage
 backend/bootstrap/cache/*.php
 db-*.env
+.git
+**/.git
