@@ -5,7 +5,8 @@ services:
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
     command: sh -c "php artisan package:discover --ansi && exec php-fpm"
-    env_file: ./backend/.env
+    # bridge.env (untracked) holds only WHATSAPP_BRIDGE_SECRET, shared with wa-bridge; it overrides backend/.env
+    env_file: [./backend/.env, ./whatsapp-bridge/bridge.env]
     environment:
       APP_URL: "https://jw.local"
       FRONTEND_URL: "https://jw.local"
@@ -40,7 +41,7 @@ services:
     restart: unless-stopped
     security_opt: [no-new-privileges:true]
     cap_drop: [ALL]
-    env_file: ./whatsapp-bridge/.env
+    env_file: ./whatsapp-bridge/bridge.env
     environment:
       HOST: "0.0.0.0"
       PORT: "3101"
