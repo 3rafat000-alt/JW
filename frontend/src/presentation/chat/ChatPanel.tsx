@@ -1,0 +1,273 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { InformationCircleIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import type { ChatMessage } from "@/domain/chat/Chat";
+import { attributionTracker, chatUseCases } from "@/infrastructure/container";
+import { WhatsAppIcon } from "@/presentation/site/Buttons";
+import { useSite } from "@/presentation/site/SiteProvider";
+
+const FALLBACK_GREETING = "هلا والله فيج.. أنا أمينة، مساعدة الشيخة جواهر. تفضلي وقولي لي وش اللي مضايقكِ، وأنا سامعتكِ.";
+
+/** شريط هادئ يوضّح الطريق: الخصوصية ثم الشيخة على واتساب عند الرغبة. */
+const QUIET_NOTE = "خصوصية تامة: كلامكِ يبقى بيننا، وتقدرين تكمّلين مع الشيخة جواهر على واتساب متى شئتِ.";
+
+export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+  const { config, chatCtx, assistantName } = useSite();
+  const [token, setToken] = useState<string | null>(null);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [suggest, setSuggest] = useState(false);
+  const [booking, setBooking] = useState<{ ref: string } | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const [booting, setBooting] = useState(false);
+  const started = useRef(false);
+  const sentOnce = useRef(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  const greeting = config?.assistant.greeting || FALLBACK_GREETING;
+
+  const boot = useCallback(async () => {
+    if (started.current) return;
+    started.current = true;
+    setBooting(true);
+    try {
+      const existing = attributionTracker.getSessionToken();
+      if (existing) {
+        try {
+          const session = await chatUseCases.resume.execute(existing);
+          setToken(session.session_token);
+          setMessages(session.messages);
+          setBooting(false);
+          return;
+        } catch {
+          /* expired: start a new one */
+        }
+      }
+      const session = await chatUseCases.start.execute(attributionTracker.captureAttribution(), chatCtx.topic);
+      attributionTracker.setSessionToken(session.session_token);
+      setToken(session.session_token);
+      setMessages(session.messages.length ? session.messages : [{ id: "g", role: "assistant", content: session.greeting || greeting }]);
+    } catch {
+      started.current = false;
+      setMessages([{ id: "g", role: "assistant", content: greeting }]);
+      setError("تعذّر الاتصال الآن. يمكنكِ المتابعة مع الشيخة مباشرة على واتساب.");
+    } finally {
+      setBooting(false);
+    }
+  }, [greeting, chatCtx.topic]);
+
+  useEffect(() => {
+    if (!open) return;
+    attributionTracker.track("chat_open");
+    const timer = setTimeout(() => {
+      void boot();
+      inputRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open, boot]);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, typing, open]);
+
+  // أثناء تولّي الشيخة المحادثة نستعلم عن الردود الجديدة
+  useEffect(() => {
+    if (!open || !waiting || !token) return;
+    const id = setInterval(async () => {
+      try {
+        const session = await chatUseCases.resume.execute(token);
+        setMessages(session.messages);
+        if (session.messages[session.messages.length - 1]?.role !== "user") setWaiting(false);
+      } catch {
+        /* ignore */
+      }
+    }, 6000);
+    return () => clearInterval(id);
+  }, [open, waiting, token]);
+
+  const sendText = useCallback(
+    async (text: string, tk: string | null = token) => {
+      if (!text || !tk || typing) return;
+      setError(null);
+      setMessages((m) => [...m, { id: `u${Date.now()}`, role: "user", content: text }]);
+      setTyping(true);
+      if (!sentOnce.current) {
+        sentOnce.current = true;
+        attributionTracker.track("chat_started");
+      }
+      try {
+        const r = await chatUseCases.send.execute(tk, text);
+        setMessages((m) => [...m, ...(r.reply ? [r.reply] : [])]);
+        setWaiting(!r.reply);
+        if (r.handoff.suggested) setSuggest(true);
+        if (r.handoff.booking_ready) {
+          setBooking((current) => {
+            if (current) return current;
+            // إشارة مبكرة لـGoogle: عميلة جاهزة للحجز (GA4: generate_lead) مع رقم الاستشارة لربطها بالتحويل لاحقاً.
+            attributionTracker.track("booking_ready", { consultation_id: r.handoff.ref_code });
+            attributionTracker.track("generate_lead", { consultation_id: r.handoff.ref_code, lead_source: "chat" });
+            return { ref: r.handoff.ref_code };
+          });
+        }
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "حدث خطأ، حاولي مرة أخرى.");
+      } finally {
+        setTyping(false);
+      }
+    },
+    [token, typing],
+  );
+
+  async function submit(e?: React.FormEvent) {
+    e?.preventDefault();
+    const text = input.trim();
+    if (!text) return;
+    setInput("");
+    await sendText(text);
+  }
+
+  // سؤال جاهز من بطاقة المساعدة: يُرسَل مرة واحدة عند كل فتح بعد أن تجهز الجلسة
+  const lastNonce = useRef(0);
+  useEffect(() => {
+    if (!open || !token || !chatCtx.starter || chatCtx.nonce === lastNonce.current) return;
+    lastNonce.current = chatCtx.nonce;
+    void sendText(chatCtx.starter, token);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, token, chatCtx]);
+
+  async function goWhatsApp() {
+    attributionTracker.track("whatsapp_click", { source: "chat", consultation_id: booking?.ref });
+    const win = window.open("", "_blank");
+    try {
+      if (!token) throw new Error("no session");
+      const r = await chatUseCases.handoff.execute(token);
+      if (win) win.location.href = r.whatsapp_url;
+      else window.location.href = r.whatsapp_url;
+    } catch {
+      win?.close();
+      setError("تعذّر فتح واتساب الآن، حاولي مرة أخرى بعد قليل.");
+    }
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      role="dialog"
+      aria-label={`محادثة مع ${assistantName}`}
+      className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:rounded-3xl md:border md:border-line md:shadow-[var(--jw-shadow-deep)]"
+    >
+      <header className="flex items-center gap-3 border-b border-line bg-sand px-4 py-3 md:rounded-t-3xl">
+        <div className="grid size-11 place-items-center rounded-full bg-ink text-lg font-semibold text-paper" aria-hidden="true">
+          أ
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold leading-tight">{assistantName}</p>
+          <p className="truncate text-sm leading-tight text-ink-soft">مساعدة الشيخة جواهر · أسمعكِ الآن</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => onOpenChange(false)}
+          aria-label="إغلاق المحادثة"
+          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-sand-deep"
+        >
+          <XMarkIcon className="size-6" />
+        </button>
+      </header>
+
+      <div className="flex items-start gap-2 border-b border-line bg-calm-wash px-4 py-2.5 text-[0.93rem] leading-snug text-calm-deep">
+        <InformationCircleIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+        <span>{QUIET_NOTE}</span>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+        {booting && messages.length === 0 && <p className="text-center text-ink-soft">لحظة من فضلك…</p>}
+        {messages.map((m) => (
+          <div key={m.id} className={`flex ${m.role === "user" ? "justify-start" : "justify-end"}`}>
+            <div
+              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[1.02rem] leading-relaxed ${
+                m.role === "user"
+                  ? "rounded-ss-sm bg-ink text-paper"
+                  : m.role === "owner"
+                    ? "rounded-se-sm border border-bronze/40 bg-sand-deep"
+                    : "rounded-se-sm border border-line bg-sand"
+              }`}
+            >
+              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-bronze-deep">الشيخة جواهر</span>}
+              {m.content}
+            </div>
+          </div>
+        ))}
+        {typing && (
+          <div className="flex justify-end" aria-label="جارٍ الكتابة">
+            <div className="flex gap-1 rounded-2xl rounded-se-sm border border-line bg-sand px-4 py-3.5">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="size-2 animate-pulse rounded-full bg-ink-soft" style={{ animationDelay: `${i * 180}ms` }} />
+              ))}
+            </div>
+          </div>
+        )}
+        {waiting && !typing && <p className="text-center text-[0.95rem] text-ink-soft">سأتابع محادثتك وسيصلك ردّي هنا.</p>}
+        {error && (
+          <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-[0.95rem] text-danger">
+            {error}
+          </p>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <div className="border-t border-line bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:rounded-b-3xl">
+        {booking && (
+          <p className="mb-2 rounded-xl bg-calm-wash px-3 py-2 text-center text-[0.95rem] text-calm-deep">
+            استشارتكِ جاهزة ✨ رقم الاستشارة: <b dir="ltr" className="font-semibold">{booking.ref}</b>
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={goWhatsApp}
+          className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl font-semibold transition-colors ${
+            suggest || booking
+              ? "bg-calm text-white hover:bg-calm-deep"
+              : "border border-calm/40 bg-calm-wash text-calm-deep hover:bg-calm-wash/60"
+          }`}
+        >
+          <WhatsAppIcon />
+          {booking ? `ثبّتي استشارتكِ على واتساب · ${booking.ref}` : "تابعي مع الشيخة على واتساب"}
+        </button>
+        <form onSubmit={submit} className="flex items-end gap-2">
+          <label htmlFor="chat-input" className="sr-only">
+            رسالتك
+          </label>
+          <textarea
+            id="chat-input"
+            ref={inputRef}
+            rows={1}
+            value={input}
+            maxLength={1000}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void submit();
+              }
+            }}
+            placeholder="اكتبي رسالتك هنا…"
+            className="max-h-32 min-h-[52px] flex-1 resize-none rounded-2xl border border-line bg-white px-4 py-3 text-[1.05rem] leading-snug placeholder:text-ink-muted"
+          />
+          <button
+            type="submit"
+            disabled={!input.trim() || typing || !token}
+            aria-label="إرسال"
+            className="grid size-[52px] shrink-0 place-items-center rounded-2xl bg-ink text-paper transition-colors hover:bg-bronze-deep disabled:opacity-40"
+          >
+            <PaperAirplaneIcon className="size-6 -scale-x-100" />
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

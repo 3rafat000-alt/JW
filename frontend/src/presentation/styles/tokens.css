@@ -1,0 +1,79 @@
+/* =========================================================================
+   JW Brand Tokens — «مجلس جواهر الخاص»
+   المصدر الوحيد للحقيقة للألوان والمسافات والحركة.
+   لا تُكتب قيم لونية خام داخل المكوّنات؛ استخدم هذه المتغيّرات أو أدوات Tailwind المبنية عليها.
+   ========================================================================= */
+:root {
+  /* ----- Palette (Brand) ----- */
+  --jw-ivory: #fbf7f0;
+  --jw-ivory-deep: #f4ede1;
+  --jw-sand: #efe6d6;
+  --jw-sand-deep: #e2d5bf;
+  --jw-paper: #ffffff;
+
+  --jw-ink: #211d19;
+  --jw-ink-soft: #5a5147;
+  --jw-ink-muted: #8a7e70;
+
+  --jw-line: #dacfbe;
+  --jw-line-soft: #ece4d6;
+
+  --jw-bronze: #8d704b;
+  --jw-bronze-deep: #6f5738;
+  --jw-gold: #c3a06a;
+
+  --jw-olive: #2f5d50;
+  --jw-olive-deep: #234a3f;
+  --jw-olive-wash: #e6efe9;
+
+  --jw-rose: #b47b6d;
+  --jw-danger: #9b3b2e;
+
+  /* ----- Semantic aliases ----- */
+  --jw-surface: var(--jw-ivory);
+  --jw-surface-alt: var(--jw-sand);
+  --jw-text: var(--jw-ink);
+  --jw-text-muted: var(--jw-ink-soft);
+  --jw-accent: var(--jw-bronze);
+  --jw-accent-strong: var(--jw-bronze-deep);
+  --jw-cta: var(--jw-olive);
+  --jw-cta-strong: var(--jw-olive-deep);
+
+  /* ----- Typography ----- */
+  --jw-font-sans: var(--font-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --jw-text-xs: 0.875rem;
+  --jw-text-sm: 0.95rem;
+  --jw-text-base: 1.0625rem;
+  --jw-text-lg: 1.15rem;
+  --jw-text-xl: 1.35rem;
+  --jw-text-2xl: 1.8rem;
+  --jw-text-3xl: 2.35rem;
+  --jw-text-4xl: 3.15rem;
+  --jw-leading-body: 1.9;
+
+  /* ----- Radii ----- */
+  --jw-radius-sm: 0.75rem;
+  --jw-radius-md: 1rem;
+  --jw-radius-lg: 1.5rem;
+  --jw-radius-xl: 2rem;
+  --jw-radius-pill: 999px;
+
+  /* ----- Elevation ----- */
+  --jw-shadow-soft: 0 1px 2px rgba(33, 29, 25, 0.04), 0 10px 28px -18px rgba(33, 29, 25, 0.35);
+  --jw-shadow-lift: 0 18px 40px -24px rgba(33, 29, 25, 0.45);
+  --jw-shadow-deep: 0 34px 64px -32px rgba(33, 29, 25, 0.55);
+
+  /* ----- Motion ----- */
+  --jw-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --jw-ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --jw-dur-fast: 180ms;
+  --jw-dur-base: 420ms;
+  --jw-dur-slow: 720ms;
+
+  /* ----- Layers ----- */
+  --jw-z-header: 20;
+  --jw-z-sticky: 30;
+  --jw-z-banner: 40;
+  --jw-z-chat: 50;
+  --jw-z-toast: 70;
+}

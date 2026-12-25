@@ -1,0 +1,144 @@
+/* =========================================================================
+   JW Base — أنماط العناصر والعناصر المشتركة
+   ========================================================================= */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--jw-ivory);
+  /* نسيج كتّان خفيف جدًا: خيط أفقي وآخر رأسي، بلا صورة ولا طبقة زجاجية */
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 4px, rgba(33, 29, 25, 0.018) 4px 5px),
+    repeating-linear-gradient(90deg, transparent 0 5px, rgba(33, 29, 25, 0.012) 5px 6px);
+  color: var(--jw-ink);
+  font-family: var(--jw-font-sans);
+  font-size: 18px;
+  line-height: var(--jw-leading-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--jw-sand-deep);
+  color: var(--jw-ink);
+}
+
+input,
+textarea {
+  caret-color: var(--jw-olive-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--jw-olive-deep);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+* {
+  scrollbar-color: var(--jw-bronze) var(--jw-sand);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--jw-sand);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--jw-bronze);
+  border: 2px solid var(--jw-sand);
+  border-radius: 999px;
+}
+
+/* --- عناصر مشتركة --- */
+.jw-shell {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@media (min-width: 768px) {
+  .jw-shell {
+    padding-inline: 2rem;
+  }
+}
+
+/* الخيط: فاصل رفيع يربط الأقسام بدل البطاقات المتكرّرة */
+.thread {
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--jw-line) 0 9px, transparent 9px 15px);
+}
+
+.display {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.soft-lift {
+  box-shadow: var(--jw-shadow-lift);
+}
+
+/* عنوان القسم مع شارة صغيرة */
+.jw-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: var(--jw-radius-pill);
+  border: 1px solid color-mix(in oklab, var(--jw-bronze) 35%, transparent);
+  background: color-mix(in oklab, var(--jw-sand) 65%, transparent);
+  padding: 0.3rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--jw-bronze-deep);
+}
+
+.jw-eyebrow::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 999px;
+  background: var(--jw-gold);
+}
+
+/* خط فاصل مزخرف قصير */
+.jw-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--jw-bronze);
+}
+
+.jw-ornament::before,
+.jw-ornament::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--jw-line), transparent);
+}
+
+.jw-ornament > span {
+  width: 0.45rem;
+  height: 0.45rem;
+  transform: rotate(45deg);
+  border: 1px solid var(--jw-gold);
+  background: var(--jw-ivory);
+}
+
+/* شريط تنقّل أفقي يُمرَّر بالإصبع */
+.jw-scroll-x {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.jw-scroll-x::-webkit-scrollbar {
+  display: none;
+}

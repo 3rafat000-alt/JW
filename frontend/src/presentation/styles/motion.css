@@ -1,0 +1,81 @@
+/* =========================================================================
+   JW Motion — حركة واحدة مكتوبة ومتّسقة: هدوء، لا قفز، واحترام تقليل الحركة
+   ========================================================================= */
+
+/* انفتاح هادئ يبدأ من جاهز للقراءة، لا من مخفي */
+@keyframes jw-unfold {
+  from {
+    opacity: 0.82;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* ظهور تدريجي عند التمرير */
+@keyframes jw-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* نبضة خفيفة لزر المداخلة */
+@keyframes jw-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+.unfold {
+  animation: jw-unfold var(--jw-dur-slow) var(--jw-ease-out) both;
+}
+
+.jw-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity var(--jw-dur-slow) var(--jw-ease-out),
+    transform var(--jw-dur-slow) var(--jw-ease-out);
+  will-change: opacity, transform;
+}
+
+.jw-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+.jw-breathe {
+  animation: jw-breathe 3.2s var(--jw-ease-soft) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .jw-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
