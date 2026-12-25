@@ -4,8 +4,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["jw.local"],
   poweredByHeader: false,
   async headers() {
-    // ملفات /brand ثابتة الأسماء وغير مُبصَمة؛ أسبوع + إعادة تحقق في الخلفية (ملفات _next/static مُبصَمة ودائمة أصلاً).
-    return [{ source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] }];
+    return [
+      { source: "/brand/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
+      { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive, nosnippet" }] },
+    ];
   },
 };
 
