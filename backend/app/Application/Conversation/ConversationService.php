@@ -4,6 +4,7 @@ namespace App\Application\Conversation;
 
 use App\Application\Assistant\AssistantReplier;
 use App\Application\Notification\OwnerAlerts;
+use App\Application\Notification\PushNotifier;
 use App\Application\Tracking\TrackingService;
 use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Conversation\Enums\Channel;
@@ -57,6 +58,10 @@ class ConversationService
     {
         $this->addMessage($c, Role::Owner, $content);
         $c->update(['human_controlled' => true, 'status' => 'open']);
+        // زائرة الموقع تركت الدردشة غالباً: ننبّه جهازها بإشعار يفتح محادثتها عند العودة
+        if ($c->channel !== 'whatsapp') {
+            app(PushNotifier::class)->notifyVisitor($c, 'الشيخة ردت عليكِ 🤍', mb_substr($content, 0, 120), '/?s='.$c->session_token);
+        }
 
         return $c->channel !== 'whatsapp' || ! $c->contact_phone || $bridge->send($c->contact_phone, $content, 15, (bool) $c->contact_is_lid);
     }

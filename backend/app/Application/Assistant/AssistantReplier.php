@@ -3,7 +3,7 @@
 namespace App\Application\Assistant;
 
 use App\Domain\Assistant\Models\AssistantSetting;
-use App\Infrastructure\Llm\OpenRouterClient;
+use App\Infrastructure\Llm\LlmClient;
 use App\Infrastructure\Retrieval\ArabicText;
 use App\Infrastructure\Retrieval\KeywordRetriever;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +15,7 @@ class AssistantReplier
     private const CRISIS = ['انتحر', 'اقتل نفسي', 'اموت', 'ابي اموت', 'اذي نفسي', 'اؤذي نفسي', 'انهي حياتي', 'اخلص من حياتي', 'يضربني', 'يعنفني', 'يهددني بالقتل', 'اغتصاب', 'تعذيب'];
 
     public function __construct(
-        private OpenRouterClient $llm,
+        private LlmClient $llm,
         private KeywordRetriever $retriever,
         private PromptBuilder $prompts,
     ) {}

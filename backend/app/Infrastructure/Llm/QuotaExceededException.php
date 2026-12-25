@@ -4,11 +4,11 @@ namespace App\Infrastructure\Llm;
 
 use RuntimeException;
 
-/** انتهى حدّ الطلبات اليومي للنماذج المجانية في OpenRouter؛ لا فائدة من إعادة المحاولة قبل التجديد. */
+/** مزوّد النموذج حدّ الطلبات مؤقتاً؛ تُعاد المحاولة تلقائياً بعد الوقت المحدّد (resetsAt). */
 class QuotaExceededException extends RuntimeException
 {
     public function __construct(public readonly int $resetsAt)
     {
-        parent::__construct('انتهى حدّ الطلبات اليومي للنماذج المجانية.');
+        parent::__construct('تعذّر الاتصال بمزوّد النموذج مؤقتاً بسبب حدّ الطلبات؛ ستُعاد المحاولة تلقائياً.');
     }
 }

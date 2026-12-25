@@ -21,6 +21,7 @@ class KeywordRetriever
         $chunks = KnowledgeChunk::query()
             ->whereHas('document', fn ($d) => $d->where('is_active', true))
             ->with('document:id,title,category')
+            ->orderBy('id')
             ->get();
         $n = max(1, $chunks->count());
         $avg = max(1, $chunks->avg('token_count') ?: 1);

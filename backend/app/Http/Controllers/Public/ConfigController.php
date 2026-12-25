@@ -22,6 +22,8 @@ class ConfigController extends Controller
             'whatsapp_number' => $s->whatsapp_number,
             'assistant' => ['name' => $s->name, 'greeting' => $s->greeting, 'disclosure' => $s->disclosure],
             'tracking' => ['gtm_id' => config('jw.gtm_id')],
+            // مفتاح VAPID العام فقط (ليس سراً): تحتاجه الزائرة للاشتراك بإشعارات المتصفح
+            'push' => ['public_key' => config('jw.push.public_key')],
         ];
     }
 }

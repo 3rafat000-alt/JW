@@ -22,7 +22,7 @@ class SheetsSync
     public function queue(Conversion $conversion): void
     {
         try {
-            if (! GoogleSheetConnection::active()) {
+            if (! config('jw.outbound_enabled') || ! GoogleSheetConnection::active()) {
                 return;
             }
             $id = $conversion->id;
@@ -43,7 +43,7 @@ class SheetsSync
     public function push(Conversion $c): bool
     {
         $conn = GoogleSheetConnection::active();
-        if (! $conn) {
+        if (! $conn || ! config('jw.outbound_enabled')) {
             return false;
         }
 
@@ -81,6 +81,9 @@ class SheetsSync
     public function backfill(int $limit = 300): array
     {
         $sent = $failed = 0;
+        if (! config('jw.outbound_enabled')) {
+            return ['sent' => 0, 'failed' => 0];
+        }
         foreach ($this->pendingQuery()->with('conversation.messages')->orderBy('occurred_at')->limit($limit)->get() as $c) {
             $this->push($c) ? $sent++ : $failed++;
             if ($failed >= 3) {

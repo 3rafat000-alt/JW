@@ -128,10 +128,16 @@ export default function AssistantPage() {
                 <Switch checked={form.auto_reply_enabled} onChange={(v) => set("auto_reply_enabled", v)} label="الرد التلقائي" />
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="النموذج (OpenRouter)" htmlFor="md" hint="مثل anthropic/claude-haiku-4.5 — نموذج أنثروبك مدفوع.">
-                  <input id="md" dir="ltr" value={form.model} onChange={(e) => set("model", e.target.value)} className={inputCls + " text-left"} />
+                <Field label="النموذج (SubQ)" htmlFor="md" hint="مثل subq-savant-latest — أي نموذج متاح لمفتاح SubQ. التغيير يُطبَّق فوراً بعد الحفظ.">
+                  <input id="md" dir="ltr" list="subq-models" value={form.model} onChange={(e) => set("model", e.target.value)} className={inputCls + " text-left"} />
+                  <datalist id="subq-models">
+                    <option value="subq-savant-latest" />
+                    <option value="subq-savant-1.5" />
+                    <option value="subq-savant-1.4" />
+                    <option value="subq-snap-latest" />
+                  </datalist>
                 </Field>
-                <Field label={`الحرارة: ${form.temperature.toFixed(1)}`} htmlFor="tp" hint="أقل = أثبت، أعلى = أكثر تنوعاً.">
+                <Field label={`الحرارة: ${form.temperature.toFixed(1)}`} htmlFor="tp" hint="SubQ Savant يثبّت الحرارة على 1 تلقائياً؛ يُحفظ الرقم للتوافق فقط.">
                   <input id="tp" type="range" min={0} max={1.5} step={0.1} value={form.temperature} onChange={(e) => set("temperature", Number(e.target.value))} className="h-11 w-full accent-[#2f5d50]" />
                 </Field>
                 <Field label="أقصى طول للرد (حرف)" htmlFor="mx" hint="من 150 إلى 1500 حرف.">

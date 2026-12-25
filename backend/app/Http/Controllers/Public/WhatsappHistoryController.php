@@ -33,7 +33,7 @@ class WhatsappHistoryController extends Controller
         $chats = 0;
         $messages = 0;
         foreach ($d['chats'] as $chat) {
-            $phone = preg_replace('/\D+/', '', $chat['phone']);
+            $phone = substr(preg_replace('/\D+/', '', $chat['phone']), 0, 32); // column length
             if ($phone === '' || $alerts->isOwner($phone)) {
                 continue;
             }

@@ -5,18 +5,31 @@ return [
     'gtm_id' => env('GTM_ID'),
     'timezone_offset' => env('ADS_TIMEZONE_OFFSET', '+0300'),
 
-    'openrouter' => [
-        'key' => env('OPENROUTER_API_KEY'),
-        'base_url' => env('OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'),
-        'default_model' => env('OPENROUTER_MODEL', 'anthropic/claude-haiku-4.5'),
-        'timeout' => (int) env('OPENROUTER_TIMEOUT', 45),
+    /*
+     * مزوّد النموذج (OpenAI-compatible). الافتراضي: SubQ — https://api.subq.ai/v1
+     * المفاتيح: SUBQ_API_KEY (أو LLM_API_KEY)، والنموذج يمكن تغييره من لوحة الإدارة (المساعد).
+     */
+    'llm' => [
+        'provider' => env('LLM_PROVIDER', 'subq'),
+        'key' => env('SUBQ_API_KEY', env('LLM_API_KEY')),
+        'base_url' => env('LLM_BASE_URL', 'https://api.subq.ai/v1'),
+        'default_model' => env('LLM_MODEL', 'subq-savant-latest'),
+        'timeout' => (int) env('LLM_TIMEOUT', 90),
         // نماذج بديلة مفصولة بفواصل تُجرَّب إذا فشل الأساسي أو أعاد رداً فارغاً.
-        // كلها مدفوعة من أنثروبك: لا رجوع إلى نموذج مجاني بعد الآن.
-        'paid' => (bool) env('OPENROUTER_PAID', true),
-        'fallback_models' => array_values(array_filter(array_map('trim', explode(',', (string) env('OPENROUTER_FALLBACK_MODELS', 'anthropic/claude-haiku-5.5,anthropic/claude-sonnet-4.5'))))),
-        // low|medium|high أو فارغ لتعطيل: يقلّل استهلاك رموز «التفكير» قبل الرد.
-        'reasoning_effort' => env('OPENROUTER_REASONING_EFFORT', 'low'),
+        'fallback_models' => array_values(array_filter(array_map('trim', explode(',', (string) env('LLM_FALLBACK_MODELS', ''))))),
+        // low|high|max أو فارغ لترك الافتراضي لدى المزوّد (SubQ: low للردود القصيرة).
+        'reasoning_effort' => env('LLM_REASONING_EFFORT', 'low'),
+        // SubQ Savant يثبّت temperature على 1؛ أرسلها فقط عند استخدام مزوّد يحتاجها.
+        'send_temperature' => filter_var(env('LLM_SEND_TEMPERATURE', false), FILTER_VALIDATE_BOOL),
+        // سقف رموز الإخراج الأدنى لنماذج الاستدلال (يشمل رموز التفكير).
+        'max_tokens_floor' => (int) env('LLM_MAX_TOKENS_FLOOR', 16000),
     ],
+
+    /*
+     * Hard daily ceiling on requests to the paid AI (auto reply, learning, playground: all of them).
+     * 0 = off, which is the default: no AI request leaves the app until a number is set.
+     */
+    'ai' => ['daily_call_cap' => (int) env('JW_AI_DAILY_CALL_CAP', 0)],
 
     'bridge' => [
         'url' => env('WHATSAPP_BRIDGE_URL', 'http://127.0.0.1:3101'),
@@ -47,6 +60,14 @@ return [
         'private_key' => env('VAPID_PRIVATE_KEY'),
         'subject' => env('VAPID_SUBJECT', 'https://jw.zanjour.com'),
     ],
+
+    /*
+     * Both default to on (local development as before). The production image turns both off, so a trial
+     * server runs nothing on a schedule and sends nothing until the cutover sets them to true.
+     */
+    'scheduler_enabled' => filter_var(env('JW_SCHEDULER_ENABLED', true), FILTER_VALIDATE_BOOL),
+    // false: no WhatsApp, web push, Google Sheets or paid AI calls leave the app
+    'outbound_enabled' => filter_var(env('JW_OUTBOUND_ENABLED', true), FILTER_VALIDATE_BOOL),
 
     'rag' => ['top_k' => 4, 'chunk_chars' => 700],
 ];

@@ -3,10 +3,10 @@
 namespace App\Application\Health;
 
 use App\Application\Tracking\SheetsSync;
-use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Learning\Models\LearningLog;
 use App\Domain\Tracking\Models\GoogleSheetConnection;
-use App\Infrastructure\Llm\OpenRouterClient;
+use App\Infrastructure\Llm\AiBudget;
+use App\Infrastructure\Llm\LlmClient;
 use App\Infrastructure\WhatsApp\BridgeClient;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -59,16 +59,19 @@ class HealthReport
         $failed = $this->countLog('assistant_reply_failed', now()->subHours(6));
         $credits = $this->countLog('"status":402', now()->subDay());
 
-        if ($until = OpenRouterClient::blockedUntil()) {
-            return $this->check('llm', $label, 'warn', 'انتهى حدّ الطلبات المجانية اليومي لدى OpenRouter (50 طلباً)؛ يرى الزوار رسالة اعتذار حتى التجديد عند '.gmdate('H:i', $until).' UTC. شحن 10 دولارات يرفعه إلى 1000 طلب مجاني يومياً.');
+        if (AiBudget::cap() === 0) {
+            return $this->check('llm', $label, 'warn', 'المساعدة الآلية المدفوعة مطفأة (سقف الطلبات اليومي صفر): لا يخرج أي طلب.');
+        }
+        if (AiBudget::remaining() === 0) {
+            return $this->check('llm', $label, 'warn', 'بلغ سقف طلبات المساعدة الآلية اليومي ('.AiBudget::cap().'): تتوقف حتى منتصف الليل UTC.');
         }
 
-        // النموذج المجاني وحده (قرار المالكة): أخطاء 402 القديمة لا تعني مشكلة، فلا إنذار كاذب.
-        $model = (string) (AssistantSetting::current()->model ?: config('jw.openrouter.model'));
-        $freeOnly = (str_starts_with($model, 'openrouter/free') || str_ends_with($model, ':free')) && config('jw.openrouter.fallback_models', []) === [];
+        if ($until = LlmClient::blockedUntil()) {
+            return $this->check('llm', $label, 'warn', 'مزوّد النموذج (SubQ) حدّ الطلبات مؤقتاً؛ يرى الزوار رسالة اعتذار حتى '.gmdate('H:i', $until).' UTC ثم يعود الرد تلقائياً.');
+        }
 
-        if ($credits > 0 && ! $freeOnly) {
-            return $this->check('llm', $label, 'warn', 'رصيد OpenRouter لا يكفي للنموذج المدفوع، فتعمل المساعدة بالنموذج المجاني (جودة أقل). اشحني الرصيد من openrouter.ai/settings/credits.');
+        if ($credits > 0) {
+            return $this->check('llm', $label, 'warn', 'رصيد مزوّد النموذج (SubQ) لا يكفي. راجعي الفوترة في api.subq.ai.');
         }
         if ($failed > 5) {
             return $this->check('llm', $label, 'fail', "تعذّر الرد $failed مرة خلال 6 ساعات؛ الزبونات يرين رسالة اعتذار.");

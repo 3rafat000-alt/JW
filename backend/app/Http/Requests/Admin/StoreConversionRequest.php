@@ -20,7 +20,7 @@ class StoreConversionRequest extends FormRequest
             /**
              * @example 42
              */
-            'conversation_id' => 'required|exists:conversations,id',
+            'conversation_id' => 'bail|required|integer|exists:conversations,id',
             /**
              * @example booked
              */
@@ -30,7 +30,7 @@ class StoreConversionRequest extends FormRequest
              *
              * @example 150
              */
-            'value' => 'nullable|numeric|min:0',
+            'value' => 'nullable|numeric|min:0|max:99999999.99',
         ];
     }
 }

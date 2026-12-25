@@ -10,6 +10,7 @@ use App\Domain\Conversation\Enums\Role;
 use App\Domain\Conversation\Models\Conversation;
 use App\Domain\Conversation\Models\Message;
 use App\Domain\Tracking\Enums\ConversionType;
+use App\Infrastructure\Llm\AiBudget;
 use App\Infrastructure\WhatsApp\BridgeClient;
 use App\Support\Deferred;
 use Illuminate\Support\Facades\Cache;
@@ -35,9 +36,15 @@ class WhatsappInbound
         Cache::put(self::RECENT, array_slice($rows, 0, 15), 86400 * 7);
     }
 
+    /** With the AI off or its daily ceiling used up, a customer gets silence (and the owner an alert), not a canned text. */
+    private function autoReply(): bool
+    {
+        return config('jw.whatsapp.auto_reply') && AiBudget::remaining() > 0;
+    }
+
     private function process(string $from, ?string $name, string $text, ?string $externalId, bool $fromMe, bool $lid = false): void
     {
-        $phone = preg_replace('/\D+/', '', $from);
+        $phone = substr(preg_replace('/\D+/', '', $from), 0, 32); // column length
         // رقم المالكة: تنبيهاتها وردودها ليست عميلة، إلا إن بدأت رسالتها بـ«تجربة» لتختبر المحادثة كعميلة.
         if ($this->alerts->isOwner($phone) && ! preg_match('/^\s*(تجربة|تجربه|test)\b/iu', $text)) {
             self::record($phone, 'owner_ignored');
@@ -96,7 +103,7 @@ class WhatsappInbound
         $this->tracking->event('whatsapp_conversation', $conv);
 
         $isNew ? $this->alerts->newCustomer($conv, $text) : $this->alerts->markUnanswered($conv);
-        $out = $this->conversations->handleUserMessage($conv, $text, $externalId, (bool) config('jw.whatsapp.auto_reply'));
+        $out = $this->conversations->handleUserMessage($conv, $text, $externalId, $this->autoReply());
         if ($out['reply']) {
             $this->bridge->send($phone, $out['reply']->content, 15, (bool) $conv->contact_is_lid);
         }

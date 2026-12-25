@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Application\Learning\DeepLearner;
 use App\Domain\Learning\Models\LearningLog;
-use App\Infrastructure\Llm\OpenRouterClient;
+use App\Infrastructure\Llm\LlmClient;
 use Illuminate\Console\Command;
 
 class LearnDeepCommand extends Command
@@ -15,8 +15,8 @@ class LearnDeepCommand extends Command
 
     public function handle(DeepLearner $learner): int
     {
-        if (OpenRouterClient::blockedUntil()) {
-            return self::SUCCESS; // الحدّ المجاني اليومي منتهٍ: ننتظر التجديد بلا أي طلب
+        if (LlmClient::blockedUntil()) {
+            return self::SUCCESS; // مزوّد النموذج حدّ الطلبات مؤقتاً: ننتظر بلا أي طلب
         }
         $log = LearningLog::where('kind', 'deep')->where('status', 'queued')->oldest('id')->first();
         if (! $log) {

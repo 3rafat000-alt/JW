@@ -52,7 +52,9 @@ class TrackingService
     {
         $conv = $this->conversion($c, $type, $value);
         if ($value !== null && ! $conv->wasRecentlyCreated) {
-            $conv->update(['value' => $value]);
+            // القيمة تغيّرت: نُعيد كتابة صف الورقة حتى لا يبقى المبلغ القديم في السجل
+            $conv->update(['value' => $value, 'sheet_synced_at' => null]);
+            app(SheetsSync::class)->queue($conv->refresh());
         }
         if ($type === ConversionType::Booked) {
             $c->update(['lead_stage' => LeadStage::Booked->value]);

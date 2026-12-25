@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Application\Notification\PushNotifier;
 use App\Domain\Notification\Models\PushSubscription;
 use App\Http\Controllers\Controller;
+use Closure;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\Response;
@@ -25,7 +26,16 @@ class PushController extends Controller
     public function subscribe(Request $r)
     {
         $d = $r->validate([
-            'endpoint' => 'required|url|max:1000', 'keys.p256dh' => 'required|string|max:200', 'keys.auth' => 'required|string|max:100',
+            'endpoint' => ['required', 'url:https', 'max:1000', function (string $attr, mixed $value, Closure $fail) {
+                $host = strtolower((string) parse_url((string) $value, PHP_URL_HOST));
+                $private = $host === '' || $host === 'localhost'
+                    || str_ends_with($host, '.local') || str_ends_with($host, '.internal')
+                    || (filter_var($host, FILTER_VALIDATE_IP) && ! filter_var($host, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE));
+                if ($private) {
+                    $fail('عنوان خدمة الإشعارات غير صالح.');
+                }
+            }],
+            'keys.p256dh' => 'required|string|max:200', 'keys.auth' => 'required|string|max:100',
             'prefs' => 'nullable|array',
         ]);
         $prefs = $this->prefs($d['prefs'] ?? []);

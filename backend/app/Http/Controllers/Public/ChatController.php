@@ -15,6 +15,7 @@ use App\Http\Resources\MessageResource;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\Response;
+use Illuminate\Support\Str;
 
 #[Group('Public - Chat', description: 'Anonymous website chat widget. A visitor starts a session (receiving an opaque `session_token`), exchanges messages with the AI assistant and can be handed off to WhatsApp.', weight: 1)]
 class ChatController extends Controller
@@ -23,6 +24,9 @@ class ChatController extends Controller
 
     private function find(string $token): Conversation
     {
+        // session_token is a uuid column: PostgreSQL errors on anything else
+        abort_unless(Str::isUuid($token), 404);
+
         return Conversation::where('session_token', $token)->firstOrFail();
     }
 

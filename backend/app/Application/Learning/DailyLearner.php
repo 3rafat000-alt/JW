@@ -6,7 +6,7 @@ use App\Application\Assistant\PromptBuilder;
 use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Conversation\Models\Conversation;
 use App\Domain\Learning\Models\LearningLog;
-use App\Infrastructure\Llm\OpenRouterClient;
+use App\Infrastructure\Llm\LlmClient;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -16,7 +16,7 @@ use Throwable;
  */
 class DailyLearner
 {
-    public function __construct(private OpenRouterClient $llm) {}
+    public function __construct(private LlmClient $llm) {}
 
     /** يحلّل محادثات يوم معيّن (افتباراً الأمس) ويحفظ النتيجة. */
     public function run(?string $day = null): LearningLog

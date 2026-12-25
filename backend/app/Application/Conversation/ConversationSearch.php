@@ -37,7 +37,7 @@ class ConversationSearch
     /** @param array{channel?:?string,status?:?string,segment?:?string,q?:?string,from?:?string,to?:?string} $filters */
     public function paginate(array $filters, int $perPage = 20): LengthAwarePaginator
     {
-        $q = Conversation::query()->whereHas('messages')->orderByDesc('last_message_at');
+        $q = Conversation::query()->whereHas('messages')->orderByDesc('last_message_at')->orderByDesc('id');
         foreach (['channel', 'status'] as $f) {
             if (! empty($filters[$f])) {
                 $q->where($f, $filters[$f]);
@@ -50,9 +50,11 @@ class ConversationSearch
             $q->whereBetween('last_message_at', [$range->from, $range->to]);
         }
         if (! empty($filters['q'])) {
-            $term = '%'.$filters['q'].'%';
-            $q->where(fn ($w) => $w->where('contact_name', 'like', $term)->orWhere('contact_phone', 'like', $term)->orWhere('ref_code', 'like', $term)
-                ->orWhereHas('messages', fn ($m) => $m->where('content', 'like', $term)));
+            // SQLite's LIKE ignores case and has no escape character; match that on PostgreSQL (ILIKE, backslash literal).
+            $needle = $q->getConnection()->getDriverName() === 'pgsql' ? str_replace('\\', '\\\\', $filters['q']) : $filters['q'];
+            $term = '%'.$needle.'%';
+            $q->where(fn ($w) => $w->whereLike('contact_name', $term)->orWhereLike('contact_phone', $term)->orWhereLike('ref_code', $term)
+                ->orWhereHas('messages', fn ($m) => $m->whereLike('content', $term)));
         }
 
         return $q->paginate($perPage);

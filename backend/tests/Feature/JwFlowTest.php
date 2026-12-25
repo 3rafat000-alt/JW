@@ -20,13 +20,13 @@ class JwFlowTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['jw.openrouter.key' => 'k', 'jw.bridge.secret' => 'sec']);
+        config(['jw.llm.key' => 'k', 'jw.bridge.secret' => 'sec']);
         AssistantSetting::current()->update(['whatsapp_number' => '+965 1234 5678']);
     }
 
     private function fakeLlm(string $text = 'أهلاً بكِ، كيف أساعدكِ؟'): void
     {
-        Http::fake(['openrouter.ai/*' => Http::response(['choices' => [['message' => ['content' => $text]]]]), '*/send' => Http::response(['ok' => true])]);
+        Http::fake(['api.subq.ai/*' => Http::response(['choices' => [['message' => ['content' => $text]]]]), '*/send' => Http::response(['ok' => true])]);
     }
 
     public function test_web_chat_flow_stores_attribution_and_guardrails_reach_the_prompt(): void
@@ -97,11 +97,11 @@ class JwFlowTest extends TestCase
 
         $send('a1');
         $this->assertDatabaseHas('messages', ['external_id' => 'a1']);
-        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'openrouter.ai') || str_ends_with($r->url(), '/send'));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), 'api.subq.ai') || str_ends_with($r->url(), '/send'));
 
         config(['jw.whatsapp.auto_reply' => true]);
         $send('a2');
-        Http::assertSent(fn ($r) => str_contains($r->url(), 'openrouter.ai'));
+        Http::assertSent(fn ($r) => str_contains($r->url(), 'api.subq.ai'));
     }
 
     public function test_login_locks_per_ip_and_per_account(): void

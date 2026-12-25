@@ -6,8 +6,9 @@ use App\Application\Assistant\PromptBuilder;
 use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Conversation\Models\Conversation;
 use App\Domain\Learning\Models\LearningLog;
-use App\Infrastructure\Llm\OpenRouterClient;
+use App\Infrastructure\Llm\LlmClient;
 use App\Infrastructure\Llm\QuotaExceededException;
+use App\Infrastructure\Llm\SpendCapException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -28,7 +29,7 @@ class DeepLearner
     /** حصة تُترك دائماً لردود الزائرات حين يكون الحدّ المجاني صغيراً (50 يومياً). */
     public const CHAT_RESERVE = 25;
 
-    public function __construct(private OpenRouterClient $llm) {}
+    public function __construct(private LlmClient $llm) {}
 
     /** يضع تدريباً عميقاً في الطابور (أو يعيد الجاري حالياً). */
     public function queue(): LearningLog
@@ -44,7 +45,7 @@ class DeepLearner
 
     public function process(LearningLog $log): LearningLog
     {
-        if ($until = OpenRouterClient::blockedUntil()) {
+        if ($until = LlmClient::blockedUntil()) {
             return $this->waitForQuota($log, $until);
         }
         $log->update(['status' => 'running', 'progress' => 'يجمع المحادثات…']);
@@ -116,6 +117,12 @@ class DeepLearner
 
             return $log;
         } catch (QuotaExceededException $e) {
+            if ($e instanceof SpendCapException) {
+                $log->update(['status' => 'queued', 'progress' => $e->getMessage()]);
+
+                return $log;
+            }
+
             return $this->waitForQuota($log, $e->resetsAt);
         } catch (Throwable $e) {
             Log::warning('deep_learning_failed', ['error' => $e->getMessage()]);
@@ -128,9 +135,9 @@ class DeepLearner
     /** كم دفعة يُسمح بها دون أن نُجوّع ردود الزائرات: كل دفعة طلب، والدمج النهائي طلب إضافي. */
     private function batchBudget(): int
     {
-        ['remaining' => $rem, 'limit' => $limit] = OpenRouterClient::quota();
-        if (config('jw.openrouter.paid') || ($limit ?? 50) >= 500) {
-            return self::MAX_BATCHES; // حصة كبيرة (حساب مشحون)
+        ['remaining' => $rem, 'limit' => $limit] = LlmClient::quota();
+        if (config('jw.llm.key') || ($limit ?? 0) >= 500) {
+            return self::MAX_BATCHES; // مزوّد مدفوع أو حصة كبيرة
         }
         $free = ($rem ?? ($limit ?? 50)) - self::CHAT_RESERVE - 2; // 2: الدمج النهائي وهامش
 
@@ -141,16 +148,16 @@ class DeepLearner
     /** الحصة اليومية لا تكفي لتدريب دون أن نأخذ من ردود الزائرات: يبقى في الطابور ويعيد المحاولة حين تتحسّن. */
     private function pauseForChatQuota(LearningLog $log): LearningLog
     {
-        $log->update(['status' => 'queued', 'progress' => 'متوقف مؤقتاً: بقيت حصة قليلة من الطلبات المجانية اليوم، وأتركها لردود الزائرات. يستأنف تلقائياً حين تتجدد.']);
+        $log->update(['status' => 'queued', 'progress' => 'متوقف مؤقتاً: بقيت حصة قليلة من الطلبات، وأتركها لردود الزائرات. يستأنف تلقائياً حين تتجدد.']);
 
         return $log;
     }
 
-    /** حدّ OpenRouter المجاني اليومي انتهى: يبقى التدريب في الطابور ويستأنف تلقائياً بعد التجديد (لا يهدر طلبات). */
+    /** مزوّد النموذج حدّ الطلبات مؤقتاً: يبقى التدريب في الطابور ويستأنف تلقائياً بعد انتهاء الحظر. */
     private function waitForQuota(LearningLog $log, int $resetsAt): LearningLog
     {
         $when = now()->setTimestamp($resetsAt)->timezone(config('app.timezone'))->format('H:i');
-        $log->update(['status' => 'queued', 'progress' => "انتهى حدّ الطلبات المجانية اليومي لدى OpenRouter؛ يستأنف التدريب تلقائياً بعد التجديد (نحو {$when} بتوقيت الخادم)."]);
+        $log->update(['status' => 'queued', 'progress' => "مزوّد النموذج (SubQ) حدّ الطلبات مؤقتاً؛ يستأنف التدريب تلقائياً بعد {$when} بتوقيت الخادم."]);
 
         return $log;
     }
