@@ -1,6 +1,7 @@
 "use client";
+
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { DEFAULT_RANGE, Range, loadRange, previous, saveRange } from "@/lib/date-range";
+import { DEFAULT_RANGE, Range, loadRange, previous, saveRange } from "@/domain/admin/dateRange";
 
 type Ctx = {
   range: Range;
@@ -10,12 +11,16 @@ type Ctx = {
   /** نفس الصيغة للفترة السابقة، أو null إن كانت المقارنة مطفأة */
   prevQs: string | null;
 };
+
 const RangeCtx = createContext<Ctx | null>(null);
 
 export function DateRangeProvider({ children }: { children: React.ReactNode }) {
   // يُنشأ داخل اللوحة بعد التحقق من الدخول (عميل فقط) فلا تعارض مع الإرسال من الخادم.
   const [range, setState] = useState<Range>(() => (typeof window === "undefined" ? DEFAULT_RANGE : loadRange()));
-  const setRange = useCallback((r: Range) => { setState(r); saveRange(r); }, []);
+  const setRange = useCallback((r: Range) => {
+    setState(r);
+    saveRange(r);
+  }, []);
 
   const value = useMemo<Ctx>(() => {
     const p = range.compare ? previous(range) : null;

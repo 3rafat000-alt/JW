@@ -2,6 +2,7 @@ import { GetPublicConfig } from "@/application/config/GetPublicConfig";
 import { RequestHandoff, ResumeChatSession, SendChatMessage, StartChatSession } from "@/application/chat/ChatUseCases";
 import { AttributionTracker } from "@/application/tracking/AttributionTracker";
 import { ConsentManager } from "@/application/tracking/ConsentManager";
+import { LocationSharer } from "@/application/tracking/LocationSharer";
 import { PresenceTracker } from "@/application/tracking/PresenceTracker";
 import { LaravelChatRepository } from "@/infrastructure/api/LaravelChatRepository";
 import { LaravelPublicConfigRepository } from "@/infrastructure/api/LaravelPublicConfigRepository";
@@ -24,6 +25,8 @@ const chatRepository = new LaravelChatRepository(httpClient);
 export const attributionTracker = new AttributionTracker(storage, trackingGateway, API_BASE_URL, () => consentRepository.get());
 export const consentManager = new ConsentManager(consentRepository, trackingGateway, attributionTracker);
 export const presenceTracker = new PresenceTracker(API_BASE_URL, storage);
+/** يطلب الموقع الجغرافي التقريبي ويُسجّله حدثًا منسوبًا للمحادثة الحالية. */
+export const locationSharer = new LocationSharer((params) => attributionTracker.track("cta_click", params));
 
 export const getPublicConfig = new GetPublicConfig(publicConfigRepository);
 export const chatUseCases = {

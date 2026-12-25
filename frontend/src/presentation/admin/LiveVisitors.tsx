@@ -1,19 +1,45 @@
 "use client";
+
 import { GlobeAltIcon } from "@heroicons/react/24/outline";
 import { countryName, duration, flagSrc, pathLabel } from "@/lib/countries";
 import { useLive } from "@/lib/live-store";
-import { Badge, Card, cx } from "./ui";
+import { Badge, Card, cx } from "@/presentation/admin/primitives";
 
 function Flag({ cc }: { cc: string | null }) {
-  if (!cc || !/^[A-Za-z]{2}$/.test(cc)) return <span className="grid h-5 w-7 shrink-0 place-items-center rounded-[3px] bg-sand text-ink-soft"><GlobeAltIcon className="size-4" aria-hidden="true" /></span>;
-  /* eslint-disable-next-line @next/next/no-img-element */
-  return <img src={flagSrc(cc, 40)} srcSet={`${flagSrc(cc, 40)} 1x, ${flagSrc(cc, 80)} 2x`} width={28} height={20} alt="" loading="lazy" className="h-5 w-7 shrink-0 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(43,38,32,0.15)]" />;
+  if (!cc || !/^[A-Za-z]{2}$/.test(cc)) {
+    return (
+      <span className="grid h-5 w-7 shrink-0 place-items-center rounded-[3px] bg-sand text-ink-soft">
+        <GlobeAltIcon className="size-4" aria-hidden="true" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={flagSrc(cc, 40)}
+      srcSet={`${flagSrc(cc, 40)} 1x, ${flagSrc(cc, 80)} 2x`}
+      width={28}
+      height={20}
+      alt=""
+      loading="lazy"
+      className="h-5 w-7 shrink-0 rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(43,38,32,0.15)]"
+    />
+  );
 }
 
 /** الزوار على الموقع الآن: عدد حيّ، وكل زائر بعلم دولته وصفحته ومصدره، يتجدّد كل 5 ثوانٍ. */
 export default function LiveVisitors() {
   const live = useLive();
-  if (!live) return null;
+  if (!live) {
+    return (
+      <Card className="mb-6">
+        <div className="flex items-center gap-3 text-ink-soft">
+          <h2 className="font-semibold text-ink">الزوار الآن</h2>
+          <span className="animate-pulse text-[14px]">جارٍ رصد الزوار…</span>
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card className="mb-6">
@@ -27,11 +53,15 @@ export default function LiveVisitors() {
           <span className="text-[1.6rem] font-semibold leading-none tabular-nums">{live.online}</span>
           <span className="text-[14px] text-ink-soft">{live.online === 1 ? "زائر على الموقع" : "زوار على الموقع"}</span>
         </p>
-        <p className="ms-auto text-[14px] text-ink-soft">آخر 24 ساعة: <b className="tabular-nums text-ink">{live.last_24h}</b> زيارة</p>
+        <p className="ms-auto text-[14px] text-ink-soft">
+          آخر 24 ساعة: <b className="tabular-nums text-ink">{live.last_24h}</b> زيارة
+        </p>
       </div>
 
       {live.visitors.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-sand/50 px-4 py-6 text-center text-[15px] text-ink-soft">لا زوار على الموقع في هذه اللحظة. سيظهر الزائر هنا فور دخوله، وتصلكِ إشعارة.</p>
+        <p className="mt-4 rounded-xl bg-sand/50 px-4 py-6 text-center text-[15px] text-ink-soft">
+          لا زوار على الموقع في هذه اللحظة. سيظهر الزائر هنا فور دخوله، وتصلكِ إشعار.
+        </p>
       ) : (
         <ul className="mt-4 divide-y divide-line/70">
           {live.visitors.map((v) => (
@@ -52,7 +82,9 @@ export default function LiveVisitors() {
           <span className="text-[13px] text-ink-soft">أكثر الدول (24 ساعة):</span>
           {live.countries.map((c) => (
             <span key={c.country ?? "?"} className="inline-flex items-center gap-1.5 rounded-full bg-sand/70 py-1 pe-3 ps-2 text-[13px]">
-              <Flag cc={c.country} />{countryName(c.country)}<b className="tabular-nums">{c.count}</b>
+              <Flag cc={c.country} />
+              {countryName(c.country)}
+              <b className="tabular-nums">{c.count}</b>
             </span>
           ))}
         </div>

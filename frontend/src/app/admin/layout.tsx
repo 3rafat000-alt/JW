@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
-import { AdminShell } from "@/components/admin/shell";
+import { AdminShell } from "@/presentation/admin/shell";
 
 // اللوحة تستخدم الوزن 700 (شعار الشريط الجانبي)؛ لا يُحمَّل مسبقاً ولا يصل للموقع العام.
 const plexAdmin = IBM_Plex_Sans_Arabic({

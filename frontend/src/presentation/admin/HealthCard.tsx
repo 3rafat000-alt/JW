@@ -1,11 +1,12 @@
 "use client";
+
 import Link from "next/link";
 import { ArrowPathIcon, CheckCircleIcon, ExclamationTriangleIcon, XCircleIcon } from "@heroicons/react/24/outline";
-import { get, fmtDate } from "@/lib/admin-api";
-import { Btn, Card, cx, useLoad } from "./ui";
-
-type Check = { key: string; label: string; status: "ok" | "warn" | "fail"; detail: string };
-type Report = { status: "ok" | "warn" | "fail"; checked_at: string; checks: Check[] };
+import type { HealthReport } from "@/domain/admin/types";
+import { fmtDate } from "@/domain/admin/labels";
+import { get } from "@/infrastructure/admin/AdminHttpClient";
+import { useResource } from "@/application/admin/useResource";
+import { Btn, Card, ErrorState, LoadingBlock, cx } from "@/presentation/admin/primitives";
 
 const LINK: Record<string, string> = { sheets: "/admin/conversions", llm: "/admin/assistant", whatsapp: "/admin/whatsapp", learning: "/admin/learning" };
 const ICON = { ok: CheckCircleIcon, warn: ExclamationTriangleIcon, fail: XCircleIcon };
@@ -14,9 +15,21 @@ const WORD = { ok: "سليم", warn: "انتباه", fail: "يحتاج إصلا�
 
 /** صحة النظام بلغة المالكة: كل بند بحالة وسبب وما يلزم، تتحدّث تلقائياً. الحالة بالأيقونة والكلمة معاً لا باللون وحده. */
 export default function HealthCard() {
-  const { data, error, loading, refresh } = useLoad(() => get<Report>("/admin/health"), [], 120000);
-  if (error && !data) return null; // فحص الصحة لا يُسقط الصفحة الرئيسية
-  if (loading && !data) return null;
+  const { data, error, loading, refresh, reload } = useResource(() => get<HealthReport>("/admin/health"), [], 120000);
+  if (loading && !data) {
+    return (
+      <Card className="mb-6">
+        <LoadingBlock label="يفحص صحة النظام…" />
+      </Card>
+    );
+  }
+  if (error && !data) {
+    return (
+      <Card className="mb-6">
+        <ErrorState message={`تعذّر فحص صحة النظام: ${error}`} onRetry={reload} />
+      </Card>
+    );
+  }
   if (!data) return null;
 
   const bad = data.checks.filter((c) => c.status !== "ok");
@@ -28,7 +41,9 @@ export default function HealthCard() {
           {data.status === "ok" ? "كل شيء يعمل تلقائياً" : `${bad.length} ${bad.length === 1 ? "بند يحتاج" : "بنود تحتاج"} انتباهكِ`}
         </span>
         <span className="text-[13px] text-ink-soft">آخر فحص {fmtDate(data.checked_at)}</span>
-        <Btn variant="ghost" size="sm" className="ms-auto" onClick={() => refresh()}><ArrowPathIcon className="size-4" />فحص الآن</Btn>
+        <Btn variant="ghost" size="sm" className="ms-auto" onClick={() => refresh()}>
+          <ArrowPathIcon className="size-4" />فحص الآن
+        </Btn>
       </div>
       <ul className="mt-3 divide-y divide-line/70">
         {data.checks.map((c) => {
@@ -38,10 +53,16 @@ export default function HealthCard() {
             <li key={c.key} className="flex items-start gap-3 py-2.5">
               <Icon className={cx("mt-0.5 size-5 shrink-0", TONE[c.status])} aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="text-[15px] font-medium">{c.label} <span className={cx("text-[13px] font-semibold", TONE[c.status])}>· {WORD[c.status]}</span></p>
+                <p className="text-[15px] font-medium">
+                  {c.label} <span className={cx("text-[13px] font-semibold", TONE[c.status])}>· {WORD[c.status]}</span>
+                </p>
                 <p className="text-[14px] leading-6 text-ink-soft">{c.detail}</p>
               </div>
-              {c.status !== "ok" && to && <Link href={to} className="shrink-0 self-center rounded-lg px-3 py-2 text-[14px] font-medium text-calm-deep hover:bg-sand">افتحي</Link>}
+              {c.status !== "ok" && to && (
+                <Link href={to} className="shrink-0 self-center rounded-lg px-3 py-2 text-[14px] font-medium text-calm-deep hover:bg-sand">
+                  افتحي
+                </Link>
+              )}
             </li>
           );
         })}

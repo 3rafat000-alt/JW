@@ -74,6 +74,7 @@ export function loadRange(): Range {
   } catch { /* تجاهل */ }
   return DEFAULT_RANGE;
 }
+
 export function saveRange(r: Range) {
   try { localStorage.setItem(KEY, JSON.stringify(r)); } catch { /* ignore */ }
 }

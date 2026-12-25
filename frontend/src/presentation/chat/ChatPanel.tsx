@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { InformationCircleIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ChatMessage } from "@/domain/chat/Chat";
-import { attributionTracker, chatUseCases } from "@/infrastructure/container";
+import { attributionTracker, chatUseCases, locationSharer } from "@/infrastructure/container";
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
 import { useSite } from "@/presentation/site/SiteProvider";
 
@@ -23,6 +23,9 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   const [booking, setBooking] = useState<{ ref: string } | null>(null);
   const [waiting, setWaiting] = useState(false);
   const [booting, setBooting] = useState(false);
+  const [geoPrompt, setGeoPrompt] = useState(false);
+  const [geoBusy, setGeoBusy] = useState(false);
+  const [geoNote, setGeoNote] = useState<string | null>(null);
   const started = useRef(false);
   const sentOnce = useRef(false);
   const endRef = useRef<HTMLDivElement>(null);
@@ -73,6 +76,54 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, typing, open]);
+
+  // طلب الوصول للموقع الجغرافي مرة واحدة مع فتح المحادثة (بعد جهوز الجلسة ليكون الحدث منسوبًا لها).
+  useEffect(() => {
+    if (!open || !token) return;
+    let decided: string | null = null;
+    try {
+      decided = sessionStorage.getItem("jw_geo_decision");
+    } catch {
+      /* ignore */
+    }
+    if (decided || !locationSharer.isSupported()) return;
+    const t = setTimeout(() => setGeoPrompt(true), 0);
+    return () => clearTimeout(t);
+  }, [open, token]);
+
+  async function allowGeo() {
+    setGeoBusy(true);
+    setGeoNote(null);
+    try {
+      await locationSharer.request();
+      try {
+        sessionStorage.setItem("jw_geo_decision", "granted");
+      } catch {
+        /* ignore */
+      }
+      setGeoPrompt(false);
+      setGeoNote("تم تحديد موقعك التقريبي — شكراً لثقتكِ 🤍");
+    } catch (e) {
+      try {
+        sessionStorage.setItem("jw_geo_decision", "denied");
+      } catch {
+        /* ignore */
+      }
+      setGeoPrompt(false);
+      setGeoNote(e instanceof Error ? e.message : "تعذّر تحديد الموقع الآن.");
+    } finally {
+      setGeoBusy(false);
+    }
+  }
+
+  function dismissGeo() {
+    try {
+      sessionStorage.setItem("jw_geo_decision", "denied");
+    } catch {
+      /* ignore */
+    }
+    setGeoPrompt(false);
+  }
 
   // أثناء تولّي الشيخة المحادثة نستعلم عن الردود الجديدة
   useEffect(() => {
@@ -183,6 +234,26 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         <InformationCircleIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span>{QUIET_NOTE}</span>
       </div>
+
+      {geoPrompt && token && (
+        <div className="border-b border-line bg-calm-wash/70 px-4 py-3 text-[0.92rem] leading-6 text-calm-deep" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
+          <p className="font-semibold">تسمحين لنا بمعرفة موقعك التقريبي؟</p>
+          <p className="mt-0.5 text-calm-deep/85">يساعدنا نعرف منطقتك لخدمتكِ بشكل أقرب، ولا يُشارك مع أحد.</p>
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-calm px-4 font-semibold text-white transition-colors hover:bg-calm-deep disabled:opacity-60">
+              {geoBusy ? "جارٍ تحديد الموقع…" : "السماح"}
+            </button>
+            <button type="button" onClick={dismissGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-calm/30 bg-paper px-4 font-medium text-calm-deep transition-colors hover:bg-calm-wash">
+              ليس الآن
+            </button>
+          </div>
+        </div>
+      )}
+      {geoNote && (
+        <p className="border-b border-line bg-sand/60 px-4 py-2 text-[0.9rem] text-ink-soft" role="status">
+          {geoNote}
+        </p>
+      )}
 
       <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
         {booting && messages.length === 0 && <p className="text-center text-ink-soft">لحظة من فضلك…</p>}

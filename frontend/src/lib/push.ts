@@ -1,15 +1,16 @@
 "use client";
-import { del, post } from "./admin-api";
+import { del, post } from "@/infrastructure/admin/AdminHttpClient";
 
 export const PUSH_CATEGORIES = [
   { key: "visits", label: "كل زيارة جديدة للموقع", hint: "بلد الزائر ومصدره. عند الازدحام تُجمَّع في إشعار واحد." },
   { key: "messages", label: "رسالة واتساب جديدة من عميلة", hint: "مرة كل 10 دقائق كحدٍّ أقصى لكل محادثة." },
   { key: "bookings", label: "استشارة جاهزة للتثبيت", hint: "حين توافق العميلة على الحجز." },
   { key: "payments", label: "دفعة جديدة", hint: "حين تسجّلين أول دفعة." },
+  { key: "ads", label: "اقتراحات وكيل الإعلانات", hint: "عند وصول اقتراحات جديدة تحتاج قبولك." },
   { key: "crisis", label: "تنبيه أمان عاجل", hint: "عبارات تستدعي تواصلاً بشرياً فوراً. يبقى ظاهراً حتى تفتحيه." },
 ] as const;
 export type PushPrefs = Record<(typeof PUSH_CATEGORIES)[number]["key"], boolean>;
-export const DEFAULT_PREFS: PushPrefs = { visits: true, messages: true, bookings: true, payments: true, crisis: true };
+export const DEFAULT_PREFS: PushPrefs = { visits: true, messages: true, bookings: true, payments: true, ads: true, crisis: true };
 
 const PREFS_KEY = "jw_push_prefs";
 

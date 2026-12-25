@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
-import { get } from "./admin-api";
+import { get } from "@/infrastructure/admin/AdminHttpClient";
 
 export type LiveVisitor = {
   id: string; country: string | null; path: string; source: string | null; is_ads: boolean;

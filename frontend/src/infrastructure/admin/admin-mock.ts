@@ -1,7 +1,7 @@
 /* طبقة تجريبية تعمل فقط عند NEXT_PUBLIC_MOCK=1 — بيانات وهمية للمعاينة */
 import type {
   AssistantSettings, ConversationDetail, ConversationItem, Conversion, KnowledgeDoc, Stats, WhatsappStatus,
-} from "./admin-api";
+} from "@/domain/admin/types";
 
 const wait = (ms = 220) => new Promise((r) => setTimeout(r, ms));
 const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
@@ -49,10 +49,10 @@ const conversations: ConversationDetail[] = [
 ];
 
 let conversions: Conversion[] = [
-  { id: 1, type: "booked", conversation_id: 5, gclid: "Cj0KCQ-demo-5", value: 150, currency: "USD", occurred_at: ago(2600), sheet_synced_at: null, ads_synced_at: null},
-  { id: 2, type: "whatsapp_conversation", conversation_id: 3, gclid: "Cj0KCQ-demo-3", value: null, currency: "USD", occurred_at: ago(190), sheet_synced_at: null, ads_synced_at: null},
-  { id: 3, type: "qualified_lead", conversation_id: 2, gclid: "Cj0KCQ-demo-2", value: null, currency: "USD", occurred_at: ago(60), sheet_synced_at: null, ads_synced_at: null},
-  { id: 4, type: "whatsapp_click", conversation_id: 1, gclid: null, value: null, currency: "USD", occurred_at: ago(5), sheet_synced_at: null, ads_synced_at: null},
+  { id: 1, type: "booked", conversation_id: 5, gclid: "Cj0KCQ-demo-5", value: 150, currency: "USD", occurred_at: ago(2600), sheet_synced_at: null, ads_synced_at: null },
+  { id: 2, type: "whatsapp_conversation", conversation_id: 3, gclid: "Cj0KCQ-demo-3", value: null, currency: "USD", occurred_at: ago(190), sheet_synced_at: null, ads_synced_at: null },
+  { id: 3, type: "qualified_lead", conversation_id: 2, gclid: "Cj0KCQ-demo-2", value: null, currency: "USD", occurred_at: ago(60), sheet_synced_at: null, ads_synced_at: null },
+  { id: 4, type: "whatsapp_click", conversation_id: 1, gclid: null, value: null, currency: "USD", occurred_at: ago(5), sheet_synced_at: null, ads_synced_at: null },
 ];
 
 let wa: WhatsappStatus = { state: "qr", qr: "mock-qr-payload-https://example.invalid/jw", phone: null };
@@ -106,7 +106,7 @@ export async function mockRequest(method: string, path: string, body: unknown): 
     { id: "e5f6a7b8", country: "KW", path: "/", source: "instagram", is_ads: false, seconds_on_site: 20, idle_seconds: 8 },
     { id: "c9d0e1f2", country: "TR", path: "/privacy", source: null, is_ads: false, seconds_on_site: 410, idle_seconds: 12 },
   ], countries: [{ country: "SA", count: 18 }, { country: "KW", count: 9 }, { country: "TR", count: 7 }, { country: "AE", count: 4 }, { country: null, count: 3 }] };
-  if (p === "/admin/push/config") return { public_key: null, devices: 0, categories: ["visits", "messages", "bookings", "crisis", "payments"] };
+  if (p === "/admin/push/config") return { public_key: null, devices: 0, categories: ["visits", "messages", "bookings", "crisis", "payments", "ads"] };
   if (p === "/admin/push/test") return { sent: 0 };
   if (p === "/admin/badges") return { unread_conversations: 2, pending_learning: 1, pending_ads: 0 };
 
@@ -136,8 +136,11 @@ export async function mockRequest(method: string, path: string, body: unknown): 
     if (st) list = list.filter((c) => c.status === st);
     if (s) list = list.filter((c) => `${c.contact_name ?? ""} ${c.contact_phone ?? ""} ${c.ref_code} ${c.last_message_preview}`.includes(s));
     list.sort((a, c) => +new Date(c.last_message_at) - +new Date(a.last_message_at));
-    return { data: list, meta: { current_page: 1, last_page: 1, total: list.length } };
+    const page = Number(q.get("page") ?? 1), per = 3;
+    const slice = list.slice((page - 1) * per, page * per);
+    return { data: slice, meta: { current_page: page, last_page: Math.max(1, Math.ceil(list.length / per)), total: list.length } };
   }
+  if (p === "/admin/conversations/counts") return { web: { total: 4, unread: 2 }, whatsapp: { total: 2, unread: 1 }, recent_whatsapp: [], history_import: null };
   if ((m = p.match(/^\/admin\/conversations\/(\d+)(\/(messages|takeover|release))?$/))) {
     const id = +m[1]; const c = conversations.find((x) => x.id === id);
     if (!c) throw Object.assign(new Error("غير موجودة"), { status: 404 });
@@ -158,7 +161,7 @@ export async function mockRequest(method: string, path: string, body: unknown): 
   }
   if (p === "/admin/conversions" && method === "POST") {
     const c = conversations.find((x) => x.id === Number(b.conversation_id));
-    const n: Conversion = { id: Date.now(), type: b.type as Conversion["type"], conversation_id: Number(b.conversation_id), gclid: c?.attribution?.gclid ?? null, value: b.value != null ? Number(b.value) : null, currency: "USD", occurred_at: new Date().toISOString(), sheet_synced_at: null, ads_synced_at: null};
+    const n: Conversion = { id: Date.now(), type: b.type as Conversion["type"], conversation_id: Number(b.conversation_id), gclid: c?.attribution?.gclid ?? null, value: b.value != null ? Number(b.value) : null, currency: "USD", occurred_at: new Date().toISOString(), sheet_synced_at: null, ads_synced_at: null };
     conversions = [n, ...conversions]; return n;
   }
 

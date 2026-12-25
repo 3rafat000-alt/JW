@@ -1,0 +1,265 @@
+/* =========================================================================
+   عقود أنواع لوحة الإدارة — مطابقة لما يرجعه Laravel (Admin API)
+   ========================================================================= */
+
+export type Role = "user" | "assistant" | "owner";
+export type LeadStage = "new" | "engaged" | "qualified" | "handed_off" | "booked" | "closed" | "lost";
+export type ConvStatus = "open" | "waiting" | "closed";
+export type Channel = "web" | "whatsapp";
+export type ConversionType =
+  | "chat_started"
+  | "qualified_lead"
+  | "whatsapp_click"
+  | "whatsapp_conversation"
+  | "booking_requested"
+  | "booked"
+  | "paid_customer";
+export type KnowledgeCategory = "service" | "price" | "faq" | "policy" | "style" | "script";
+
+export interface AdminUser {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface Stats {
+  totals: {
+    sessions: number;
+    conversations: number;
+    whatsapp_clicks: number;
+    handoffs: number;
+    qualified: number;
+    whatsapp_conversations: number;
+  };
+  by_day: { date: string; sessions: number; conversations: number; handoffs: number; clicks: number }[];
+  by_source: { source: string; campaign: string; sessions: number; handoffs: number }[];
+}
+
+export interface AssistantSettings {
+  name: string;
+  persona_prompt: string;
+  tone: string;
+  greeting: string;
+  rules: string[];
+  forbidden_topics: string;
+  model: string;
+  temperature: number;
+  max_reply_chars: number;
+  handoff_after_messages: number;
+  auto_reply_enabled: boolean;
+  whatsapp_number: string;
+  whatsapp_prefill: string;
+  disclosure: string;
+}
+
+export interface KnowledgeDoc {
+  id: number;
+  title: string;
+  category: KnowledgeCategory;
+  content: string;
+  is_active: boolean;
+  chunks_count: number;
+  updated_at: string;
+}
+
+export interface Message {
+  id: number;
+  role: Role;
+  content: string;
+  created_at: string;
+}
+
+export interface ConversationItem {
+  id: number;
+  channel: Channel;
+  status: ConvStatus;
+  lead_stage: LeadStage;
+  contact_name: string | null;
+  contact_phone: string | null;
+  last_message_preview: string;
+  last_message_at: string;
+  unread: number;
+  human_controlled: boolean;
+  ref_code: string;
+  tags: string[];
+  paid_total: number;
+  created_at: string | null;
+  contact_is_lid?: boolean;
+}
+
+export interface Attribution {
+  source?: string | null;
+  medium?: string | null;
+  campaign?: string | null;
+  term?: string | null;
+  content?: string | null;
+  gclid?: string | null;
+  landing_url?: string | null;
+  referrer?: string | null;
+}
+
+export interface ConversationEvent {
+  id?: number;
+  type?: string;
+  event?: string;
+  params?: Record<string, unknown> | null;
+  occurred_at?: string;
+  created_at?: string;
+}
+
+export interface ConversationDetail extends ConversationItem {
+  messages: Message[];
+  attribution: Attribution | null;
+  notes: string | null;
+  events: ConversationEvent[];
+}
+
+export interface Paginated<T> {
+  data: T[];
+  meta: { current_page: number; last_page: number; total: number };
+}
+
+export interface Conversion {
+  id: number;
+  type: ConversionType;
+  conversation_id: number;
+  gclid: string | null;
+  value: number | null;
+  currency: string;
+  occurred_at: string;
+  sheet_synced_at: string | null;
+  ads_synced_at: string | null;
+}
+
+export interface SheetsStatus {
+  connected: boolean;
+  enabled: boolean;
+  sheet_id: string | null;
+  tab_name: string | null;
+  ads_sheet_id: string | null;
+  ads_tab_name: string | null;
+  ads_currency: string | null;
+  service_account_email: string | null;
+  last_synced_at: string | null;
+  last_error: string | null;
+  pending: number;
+}
+
+export interface WhatsappStatus {
+  state: "disconnected" | "qr" | "connecting" | "connected";
+  qr: string | null;
+  phone: string | null;
+}
+
+export interface InboxCounts {
+  web: { total: number; unread: number };
+  whatsapp: { total: number; unread: number };
+  recent_whatsapp: { at: string; phone: string; outcome: string }[];
+  history_import?: { chats: number; messages: number; at: string } | null;
+}
+
+export interface LearningLog {
+  id: number;
+  run_date: string;
+  conversations_analyzed: number;
+  messages_analyzed: number;
+  summary: string | null;
+  applied_rules: string[] | null;
+  suggested_knowledge: { title: string; content: string }[] | null;
+  status: "applied" | "pending" | "rejected" | "skipped" | "failed" | "queued" | "running";
+  created_at: string;
+  kind?: "daily" | "deep";
+  progress?: string | null;
+}
+
+export type ProposalKind = "negative" | "promotion" | "pause_keyword" | "budget" | "advice";
+export type ProposalStatus = "pending" | "accepted" | "rejected" | "applied" | "failed";
+
+export interface AdsProposal {
+  id: number;
+  kind: ProposalKind;
+  title: string;
+  status: ProposalStatus;
+  error: string | null;
+  detail: Record<string, string | number>;
+  created_at: string;
+  decided_at: string | null;
+  applied_at: string | null;
+}
+
+export interface AdsTotals {
+  cost: number;
+  clicks: number;
+  impr: number;
+  conv: number;
+  cpa: number | null;
+  ctr: number;
+  cpc?: number | null;
+}
+
+export interface AdsDay {
+  date: string;
+  cost: number;
+  clicks: number;
+  impr: number;
+  conv: number;
+  cpc: number | null;
+}
+
+export interface AdsSlice {
+  name: string;
+  cost: number;
+  clicks: number;
+  conv: number;
+}
+
+export interface AdsOverview {
+  report: null | {
+    date: string;
+    updated_at: string;
+    insights: string[] | null;
+    summary: null | {
+      current_7d: AdsTotals;
+      previous_7d: AdsTotals;
+      devices: AdsSlice[];
+      hours: AdsSlice[];
+      ages: AdsSlice[];
+      groups: AdsSlice[];
+      days3?: AdsDay[];
+      budget?: number | null;
+    };
+  };
+  proposals: AdsProposal[];
+  last_contact_at: string | null;
+}
+
+export interface PushConfig {
+  public_key: string | null;
+  devices: number;
+}
+
+export interface Badges {
+  unread_conversations: number;
+  pending_learning: number;
+  pending_ads: number;
+}
+
+export type HealthCheck = { key: string; label: string; status: "ok" | "warn" | "fail"; detail: string };
+export type HealthReport = { status: "ok" | "warn" | "fail"; checked_at: string; checks: HealthCheck[] };
+
+export interface LiveVisitor {
+  id: string;
+  country: string | null;
+  path: string;
+  source: string | null;
+  is_ads: boolean;
+  seconds_on_site: number;
+  idle_seconds: number;
+}
+
+export interface LiveSnapshot {
+  online: number;
+  last_24h: number;
+  visitors: LiveVisitor[];
+  countries: { country: string | null; count: number }[];
+}
