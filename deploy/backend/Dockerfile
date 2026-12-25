@@ -28,7 +28,9 @@ COPY deploy/db/ /opt/jw/db/
 COPY --chmod=0755 deploy/backend/entrypoint.sh /usr/local/bin/jw-entrypoint
 COPY --chmod=0755 deploy/backend/healthcheck.sh /usr/local/bin/jw-healthcheck
 
-RUN rm -rf storage/logs/* tests && chown -R www-data:www-data storage bootstrap/cache
+RUN mkdir -p storage/logs storage/framework/cache/data storage/framework/sessions storage/framework/views storage/app/public bootstrap/cache \
+    && rm -rf storage/logs/* tests \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 USER 82:82
 ENTRYPOINT ["jw-entrypoint"]
