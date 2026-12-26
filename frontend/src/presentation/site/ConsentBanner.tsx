@@ -24,19 +24,19 @@ export default function ConsentBanner() {
     <div
       role="dialog"
       aria-label="الموافقة على ملفات الارتباط والقياس"
-      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto max-w-xl border border-ink bg-paper p-3.5 md:bottom-6"
+      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto max-w-xl border border-line bg-paper p-3.5 md:bottom-6"
     >
       <p className="text-[0.9rem] leading-[1.65] text-ink">
         نقيس زيارات إعلانات Google لنحسّن خدمتنا، ولا يحدث ذلك إلا بموافقتكِ، ويمكنكِ الرفض ومتابعة الموقع كاملاً.{" "}
-        <a href="/privacy" className="font-semibold text-calm-deep underline underline-offset-4">
+        <a href="/privacy" className="font-semibold text-[#e36a7e] underline underline-offset-4">
           سياسة الخصوصية
         </a>
       </p>
       <div className="mt-2.5 flex gap-2.5">
-        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-ink text-white hover:bg-[#2b2b28]`}>
+        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-[#c84458] text-white hover:bg-[#a52b40]`}>
           أوافق
         </button>
-        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-ink/40 bg-white text-ink hover:bg-sand`}>
+        <button type="button" onClick={() => choose("denied")} className={`${btn} border border-line bg-transparent text-ink hover:bg-sand`}>
           لا، شكراً
         </button>
       </div>

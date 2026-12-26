@@ -326,7 +326,7 @@ export function Privacy() {
     <SectionShell>
       <div className="grid gap-10 md:grid-cols-[.9fr_1.5fr] md:gap-16">
         <div>
-          <span className="mb-5 grid size-14 place-items-center border border-ink bg-white text-ink">
+          <span className="mb-5 grid size-14 place-items-center border border-white/20 bg-white text-black">
             <LockClosedIcon className="size-7" aria-hidden="true" />
           </span>
           <SectionHeading eyebrow={privacy.eyebrow} title={privacy.title} lead={privacy.lead} />

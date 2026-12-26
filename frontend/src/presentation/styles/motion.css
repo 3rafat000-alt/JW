@@ -44,17 +44,16 @@
 }
 
 .jw-reveal {
-  opacity: 0;
-  transform: translateY(16px);
+  opacity: 1;
+  transform: none;
   transition:
     opacity var(--jw-dur-slow) var(--jw-ease-out),
     transform var(--jw-dur-slow) var(--jw-ease-out);
-  will-change: opacity, transform;
 }
 
-.jw-reveal[data-visible="true"] {
-  opacity: 1;
-  transform: none;
+.jw-reveal[data-visible="false"] {
+  opacity: 0;
+  transform: translateY(16px);
 }
 
 .jw-breathe {

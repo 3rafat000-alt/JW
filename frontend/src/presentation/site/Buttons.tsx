@@ -99,7 +99,7 @@ export function WhatsAppNumberLine({ source, className = "" }: { source: string;
         rel="noopener noreferrer"
         dir="ltr"
         onClick={() => attributionTracker.track("whatsapp_click", { source })}
-        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#e36a7e] underline decoration-[#8a1d2f] underline-offset-4 transition-colors hover:text-[#f0b3bd]"
+        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#e36a7e] underline decoration-[#c84458] underline-offset-4 transition-colors hover:text-[#f0b3bd]"
       >
         {waDisplay}
       </a>

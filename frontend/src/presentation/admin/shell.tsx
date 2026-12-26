@@ -360,18 +360,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-white/55">{user?.email ?? ""}</span>
                     </span>
                   </div>
-                  <Link
-                    href="/admin/whatsapp"
-                    className={cx(
-                      "mb-2 flex items-center gap-2 rounded-2xl border px-3 py-2 text-[12px] font-medium transition-colors",
-                      waOk ? "border-white/25 bg-transparent text-white/85" : "border-[#c84458] bg-[#c84458]/25 text-[#f4c7ce]",
-                    )}
-                  >
-                    {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
-                    <span className="truncate">
-                      {waOk ? `واتساب متصل · ${wa.data?.phone ?? ""}` : "واتساب غير متصل"}
-                    </span>
-                  </Link>
+                  {wa.data ? (
+                    <Link
+                      href="/admin/whatsapp"
+                      className={cx(
+                        "mb-2 flex items-center gap-2 border px-3 py-2 text-[12px] font-medium transition-colors",
+                        waOk ? "border-white/20 bg-transparent text-white/85" : "border-[#c84458] bg-[#2a1519] text-[#f2b8c2]",
+                      )}
+                    >
+                      {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
+                      <span className="truncate">
+                        {waOk ? `واتساب متصل · ${wa.data.phone ?? ""}` : "واتساب غير متصل"}
+                      </span>
+                    </Link>
+                  ) : (
+                    <p className="mb-2 px-3 py-2 text-[12px] text-white/45">جارٍ التحقق من حالة واتساب…</p>
+                  )}
                 </>
               )}
               <button type="button" onClick={() => setConfirmLogout(true)} title="تسجيل الخروج" className={cx("adm-sidebar-btn", collapsed && "justify-center px-1")}>
@@ -445,7 +449,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/admin/whatsapp"
                   title={!waOk && wa.data.last_disconnect ? `آخر انقطاع: ${wa.data.last_disconnect.reason || wa.data.last_disconnect.code}` : "حالة جسر واتساب"}
-                  className={cx("adm-pill", waOk ? "adm-pill--ok" : "adm-pill--warn")}
+                  className={cx("adm-pill", waOk ? "" : "adm-pill--warn")}
                 >
                   {waOk ? <CheckCircleIcon className="size-5 shrink-0" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
                   <span className="hidden sm:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>

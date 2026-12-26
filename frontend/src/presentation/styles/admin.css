@@ -355,14 +355,14 @@
 .admin-root ::selection { background: var(--adm-accent); color: #ffffff; }
 
 /* ————— توحيد الأصناف القديمة في الصفحات مع الثيم الداكن ————— */
-.admin-root .bg-white,
-.admin-root .bg-white\/70,
-.admin-root .bg-white\/60,
+.admin-root .bg-white { background-color: var(--adm-surface) !important; }
 .admin-root .bg-white\/80 { background-color: var(--adm-surface) !important; }
+.admin-root .bg-white\/70,
+.admin-root .bg-white\/60 { background-color: transparent !important; }
 .admin-root .bg-white\/10 { background-color: rgba(255, 255, 255, 0.08) !important; }
 .admin-root .bg-sand\/50,
 .admin-root .bg-sand\/60,
-.admin-root .bg-sand\/40 { background-color: var(--adm-surface) !important; }
+.admin-root .bg-sand\/40 { background-color: transparent !important; }
 .admin-root .bg-calm-wash { background-color: var(--adm-surface) !important; }
 .admin-root .bg-paper { background-color: var(--adm-surface) !important; }
 .admin-root .text-calm-deep, .admin-root .text-calm { color: var(--adm-text) !important; }
