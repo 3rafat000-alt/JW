@@ -31,7 +31,7 @@ export default function ChatWidget({ open, onOpenChange }: { open: boolean; onOp
           className="jw-breathe fixed bottom-6 end-6 z-[var(--jw-z-sticky)] hidden min-h-[56px] items-center gap-2.5 rounded-full bg-ink px-6 text-[1.02rem] font-semibold text-paper shadow-[var(--jw-shadow-deep)] transition-colors hover:bg-bronze-deep md:inline-flex"
         >
           <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
-          اكتبي لي الآن
+          احكي لي هنا
         </button>
       )}
       {mounted && <ChatPanel open={open} onOpenChange={onOpenChange} />}

@@ -28,7 +28,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
               <p className="mt-6 text-[1.1rem] leading-[1.95] text-ink-soft">{landing.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-${landing.slug}-hero`} />
-                <ChatButton label="ابدئي محادثة الآن" source={`${country}-${landing.slug}-hero`} topic={landing.eyebrow} />
+                <ChatButton label="احكي لي هنا بهدوء" source={`${country}-${landing.slug}-hero`} topic={landing.eyebrow} />
               </div>
               <WhatsAppNumberLine source={`${country}-${landing.slug}-number`} className="mt-4" />
               <p className="mt-5 flex items-start gap-2 text-[0.95rem] text-ink-soft">

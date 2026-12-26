@@ -3,7 +3,8 @@
 import { GlobeAltIcon, MapPinIcon, SignalIcon } from "@heroicons/react/24/outline";
 import { countryName, duration, flagSrc, pathLabel } from "@/lib/countries";
 import { useLive } from "@/lib/live-store";
-import { fmtAgo } from "@/domain/admin/labels";
+import { eventSummary, eventTitle, fmtAgo, fmtDate } from "@/domain/admin/labels";
+import type { LiveVisitor } from "@/lib/live-store";
 import { Badge, Card, cx } from "@/presentation/admin/primitives";
 
 function Flag({ cc }: { cc: string | null }) {
@@ -40,6 +41,36 @@ export function MapLink({ lat, lng, className = "" }: { lat: number; lng: number
       <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
       {lat.toFixed(5)}, {lng.toFixed(5)}
     </a>
+  );
+}
+
+/** خط زمني صغير لآخر حركات الزائر على الموقع (صفحات، نقرات، محادثة، موقع). */
+export function JourneyTimeline({ visitor, limit = 8 }: { visitor: LiveVisitor; limit?: number }) {
+  const items = (visitor.journey ?? []).slice(0, limit);
+  if (!items.length) {
+    return <p className="mt-1 text-[12px] text-ink-soft/80">لم تُسجَّل حركات بعد لهذا الزائر (ستظهر خلال ثوانٍ من انتقاله).</p>;
+  }
+  return (
+    <ol className="mt-2 ms-2 space-y-1.5 border-s border-line/80 ps-4">
+      {items.map((e, i) => {
+        const ev = { event: e.event, params: e.params ?? undefined, created_at: e.at ?? undefined };
+        const summary = eventSummary(ev);
+        return (
+          <li key={`${e.at ?? ""}-${i}`} className="relative text-[12.5px] leading-6 text-ink-soft">
+            <span
+              aria-hidden="true"
+              className={cx(
+                "absolute -start-[1.39rem] top-2 size-2 rounded-full ring-2 ring-white",
+                e.event === "geolocation" ? "bg-bronze" : e.event === "whatsapp_click" || e.event === "whatsapp_handoff" ? "bg-calm" : "bg-sand-deep",
+              )}
+            />
+            <span className="font-semibold text-ink">{eventTitle(ev)}</span>
+            {summary && <span> · {summary}</span>}
+            <span className="ms-1.5 text-[11.5px] text-ink-soft/70">{e.at ? fmtDate(e.at) : ""}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -90,26 +121,30 @@ export default function LiveVisitors() {
       ) : (
         <ul className="divide-y divide-line/70">
           {live.visitors.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-              <Flag cc={v.country} />
-              <span className="min-w-[7rem] text-[14.5px] font-semibold">{countryName(v.country)}</span>
-              <span className="text-[13.5px] text-ink-soft">{pathLabel(v.path)}</span>
-              {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
-              {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
-              {v.geo && (
-                <a
-                  href={`https://www.google.com/maps?q=${v.geo.lat},${v.geo.lng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  dir="ltr"
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full bg-calm-wash px-2.5 text-[12px] font-semibold text-calm-deep hover:bg-calm-wash/70"
-                  title="موقع الزائر التقريبي (بسماح منه)"
-                >
-                  <MapPinIcon className="size-3.5" aria-hidden="true" />
-                  {v.geo.lat.toFixed(4)}, {v.geo.lng.toFixed(4)}
-                </a>
-              )}
-              <span className="ms-auto text-[13px] tabular-nums text-ink-soft">{duration(v.seconds_on_site)}</span>
+            <li key={v.id} className="py-3">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Flag cc={v.country} />
+                <span className="min-w-[7rem] text-[14.5px] font-semibold">{countryName(v.country)}</span>
+                <span className="text-[13.5px] text-ink-soft">{pathLabel(v.path)}</span>
+                {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
+                {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
+                {(v.journey?.length ?? 0) > 0 && <Badge tone="neutral">{v.journey!.length} حركة</Badge>}
+                {v.geo && (
+                  <a
+                    href={`https://www.google.com/maps?q=${v.geo.lat},${v.geo.lng}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    dir="ltr"
+                    className="inline-flex min-h-9 items-center gap-1 rounded-full bg-calm-wash px-2.5 text-[12px] font-semibold text-calm-deep hover:bg-calm-wash/70"
+                    title="موقع الزائر التقريبي (بسماح منه)"
+                  >
+                    <MapPinIcon className="size-3.5" aria-hidden="true" />
+                    {v.geo.lat.toFixed(4)}, {v.geo.lng.toFixed(4)}
+                  </a>
+                )}
+                <span className="ms-auto text-[13px] tabular-nums text-ink-soft">{duration(v.seconds_on_site)}</span>
+              </div>
+              <JourneyTimeline visitor={v} limit={6} />
             </li>
           ))}
         </ul>

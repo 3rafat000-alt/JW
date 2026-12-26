@@ -119,7 +119,13 @@ export class AttributionTracker {
     this.gateway.push({ event: gtmName, ...merged });
 
     try {
-      const body = JSON.stringify({ event, session_token: this.getSessionToken() ?? undefined, params: merged });
+      const visitorId = this.storage.getSession("jw_visitor");
+      const body = JSON.stringify({
+        event,
+        session_token: this.getSessionToken() ?? undefined,
+        ...(visitorId ? { visitor_id: visitorId } : {}),
+        params: merged,
+      });
       if (navigator.sendBeacon) {
         navigator.sendBeacon(`${this.apiBase}/public/events`, new Blob([body], { type: "application/json" }));
       } else {

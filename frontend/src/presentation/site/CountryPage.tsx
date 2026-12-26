@@ -38,7 +38,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
               <p className="mt-6 max-w-xl text-[1.1rem] leading-[1.95] text-ink-soft">{cfg.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-hero`} />
-                <ChatButton label="ابدئي الحديث هنا" source={`${country}-hero`} />
+                <ChatButton label="احكي لي هنا بهدوء" source={`${country}-hero`} />
               </div>
               <WhatsAppNumberLine source={`${country}-hero-number`} className="mt-4" />
               <p className="mt-6 flex items-start gap-2 text-[0.97rem] text-ink-soft">
@@ -72,7 +72,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                 </div>
                 <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
                   <ChatButton
-                    label="جرّبي تسأليني هنا"
+                    label="احكي لي هنا بهدوء"
                     source={`${country}-portrait`}
                     className="w-full !min-h-[56px] !rounded-2xl !border !border-line !bg-paper !text-ink !shadow-[var(--jw-shadow-lift)]"
                   />

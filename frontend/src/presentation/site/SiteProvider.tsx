@@ -4,8 +4,7 @@ import Script from "next/script";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PublicConfig } from "@/domain/chat/Chat";
 import { assistantDisplayName } from "@/domain/brand/Brand";
-import { attributionTracker, consentManager, getPublicConfig, presenceTracker, visitorLocation } from "@/infrastructure/container";
-import { VisitorLocation, type StoredGeo } from "@/application/tracking/VisitorLocation";
+import { attributionTracker, consentManager, getPublicConfig, presenceTracker } from "@/infrastructure/container";
 import ChatWidget from "@/presentation/chat/ChatWidget";
 import ConsentBanner from "@/presentation/site/ConsentBanner";
 import ReturningBanner from "@/presentation/site/ReturningBanner";
@@ -46,15 +45,6 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const [chatOpen, setChatOpen] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
   const [chatCtx, setChatCtx] = useState<ChatContextValue>({ nonce: 0 });
-  const [geo, setGeo] = useState<StoredGeo | null>(null);
-
-  useEffect(() => {
-    const stored = visitorLocation.get();
-    if (stored) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGeo(stored);
-    }
-  }, []);
 
   // الافتراضي «مرفوض» يجب أن يسبق تحميل GTM (Consent Mode v2).
   useEffect(() => {
@@ -67,9 +57,10 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
 
   useEffect(() => {
     attributionTracker.captureAttribution();
+    // نبدأ نبضة الحضور أولاً حتى يُنشأ معرّف جلسة المتصفح العشوائي وتُربط به كل أحداث الصفحة.
+    const stopPresence = presenceTracker.start();
     attributionTracker.track("page_view", { page_path: window.location.pathname });
     getPublicConfig.execute().then(setConfig).catch(() => {});
-    const stopPresence = presenceTracker.start();
 
     const hit = new Set<number>();
     const onScroll = () => {
@@ -92,25 +83,18 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const number = (config?.whatsapp_number || ENV_WA).replace(/\D/g, "");
   const gtm = config?.tracking.gtm_id || ENV_GTM;
 
+  // ملاحظة: الإحداثيات لا تُكتب في نص رسالة واتساب؛ تُحفظ في الخادم وتُرسل للمالكة مع رسالة وصول الزبونة على واتساب.
   const waUrl = useCallback(
-    (text = DEFAULT_WA_TEXT) => {
-      if (!number) return null;
-      // إن سمحت الزائرة بالموقع: تُرفق الإحداثيات تلقائياً مع أي رسالة واتساب.
-      const body = geo && !text.includes("maps.google") ? `${text}\n${VisitorLocation.whatsappLine(geo)}` : text;
-      return `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
-    },
-    [number, geo],
+    (text = DEFAULT_WA_TEXT) => (number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null),
+    [number],
   );
 
-  const openWhatsAppWithGeo = useCallback(
-    (g: StoredGeo) => {
-      const url = waUrl(`${DEFAULT_WA_TEXT}\n${VisitorLocation.whatsappLine(g)}`);
-      if (!url) return;
-      attributionTracker.track("whatsapp_click", { source: "visit_prompt" });
-      window.open(url, "_blank", "noopener,noreferrer");
-    },
-    [waUrl],
-  );
+  const openWhatsAppFromPrompt = useCallback(() => {
+    const url = waUrl();
+    if (!url) return;
+    attributionTracker.track("whatsapp_click", { source: "visit_prompt" });
+    window.open(url, "_blank", "noopener,noreferrer");
+  }, [waUrl]);
 
   const openChat = useCallback((source = "cta", opts?: { topic?: string; starter?: string }) => {
     attributionTracker.track("cta_click", { target: "chat", source });
@@ -139,7 +123,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
       <StickyBar />
       <ConsentBanner />
       <ReturningBanner />
-      <VisitorGeoPrompt onSaved={setGeo} onOpenWhatsApp={openWhatsAppWithGeo} />
+      <VisitorGeoPrompt onOpenWhatsApp={openWhatsAppFromPrompt} />
       <ChatWidget open={chatOpen} onOpenChange={setChatOpen} />
     </SiteContext.Provider>
   );

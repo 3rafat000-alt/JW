@@ -10,13 +10,11 @@ const PROMPT_KEY = "jw_geo_prompt";
 
 /**
  * عند أول زيارة: سؤال هادئ وواضح للسماح بقراءة الموقع التقريبي من المتصفح.
- * بعد السماح: تُعرض الإحداثيات ويُقترح إكمال المحادثة على واتساب (وتُرفق الإحداثيات مع الرسالة).
+ * الإحداثيات تُحفظ للإدارة فقط وتُرسل مع معلومات وصول الزبونة إلى واتساب الشيخة — لا تُكتب داخل الرسالة.
  */
 export default function VisitorGeoPrompt({
-  onSaved,
   onOpenWhatsApp,
 }: {
-  onSaved: (geo: StoredGeo) => void;
   onOpenWhatsApp: (geo: StoredGeo) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -47,7 +45,6 @@ export default function VisitorGeoPrompt({
       const pos = await locationSharer.request();
       const stored = visitorLocation.save(pos);
       setSaved(stored);
-      onSaved(stored);
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذّر تحديد الموقع الآن.");
     } finally {
@@ -97,7 +94,7 @@ export default function VisitorGeoPrompt({
               {saved.accuracy ? ` (دقة ±${saved.accuracy} م)` : ""}
             </p>
             <p className="mt-1 text-[14px] leading-6 text-ink-soft">
-              الموقع يُستخدم فقط لخدمتكِ بشكل أقرب، ولا يُشارك مع أحد. زر واتساب في الصفحة سيُرفق موقعكِ مع رسالتك.
+              موقعكِ يصل للإدارة مع طلبكِ فقط عندما تراسلين الشيخة على واتساب — لا يُكتب داخل رسالتكِ ولا يُشارك مع أي جهة أخرى.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button
@@ -120,7 +117,7 @@ export default function VisitorGeoPrompt({
             </span>
             <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">أهلاً فيج 🤍 وين موقعكِ تقريباً؟</h2>
             <p className="mt-2 text-[15px] leading-7 text-ink-soft">
-              نطلب الإحداثيات من متصفحكِ (بمتوسط الدقة) حتى نخدمكِ بشكل أقرب ونرسلها معكِ للشيخة على واتساب إن أردتِ. لا تُشارك مع أحد، ويمكنكِ الرفض ومتابعة الموقع كاملاً.
+              نطلب الإحداثيات التقريبية من متصفحكِ حتى نخدمكِ بشكل أقرب، وتصل للإدارة مع طلبكِ لحظة مراسلتنا على واتساب — لا تُكتب داخل الرسالة ولا تُشارك مع أحد. يمكنكِ الرفض ومتابعة الموقع كاملاً.
             </p>
             {error && (
               <p role="alert" className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-[14px] leading-6 text-danger">

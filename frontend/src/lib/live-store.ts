@@ -3,9 +3,14 @@ import { useSyncExternalStore } from "react";
 import { get } from "@/infrastructure/admin/AdminHttpClient";
 
 export type LiveGeo = { lat: number; lng: number; accuracy?: number | null; at?: string | null };
+export type LiveJourneyEvent = { event: string; params?: Record<string, unknown> | null; at?: string | null };
 export type LiveVisitor = {
   id: string; country: string | null; path: string; source: string | null; is_ads: boolean;
-  seconds_on_site: number; idle_seconds: number; geo?: LiveGeo | null;
+  seconds_on_site: number; idle_seconds: number; geo?: LiveGeo | null; journey?: LiveJourneyEvent[];
+};
+export type LiveFeedItem = {
+  visitor: string; country: string | null; event: string;
+  params?: Record<string, unknown> | null; at?: string | null;
 };
 export type LiveLocation = {
   id: string; country: string | null; path: string;
@@ -14,6 +19,7 @@ export type LiveLocation = {
 export type LiveSnapshot = {
   online: number; last_24h: number; visitors: LiveVisitor[];
   countries: { country: string | null; count: number }[]; locations?: LiveLocation[];
+  feed?: LiveFeedItem[];
 };
 
 /** مخزن واحد لحالة الزوار الأحياء: استطلاع واحد كل 5 ثوانٍ يخدم البطاقة وإشعارات اللوحة معاً. */

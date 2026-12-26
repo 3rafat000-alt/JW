@@ -30,7 +30,7 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
           <div className="grid gap-7 px-5 py-6 md:grid-cols-[1.2fr_1fr] md:gap-10 md:px-7">
             <div>
               <p className="max-w-[94%] rounded-2xl rounded-ss-sm bg-sand px-5 py-4 text-[1.05rem] leading-[1.9]">
-                أهلاً فيج 🤍 أراكِ تقرئين عن «{topic}». احكي لي بكلماتكِ وش اللي يصير معكِ وأنا سامعتكِ؛ ومتى ما حبّيتِ نكمّل بخصوصية على واتساب مع الشيخة جواهر.
+                أهلاً فيج 🤍 هل تقرئين عن «{topic}» وتحسّين إن هذا اللي يصير معكِ؟ احكي لي بكلماتكِ وش اللي ثقيل على قلبكِ، وأنا سامعتكِ؛ ومتى ما حبّيتِ نكمّل بسرّية على واتساب مع الشيخة جواهر.
               </p>
               <p className="mt-4 text-[0.9rem] text-ink-soft">كلامكِ سرّي، وما يُشارك مع أحد.</p>
             </div>
@@ -56,7 +56,7 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
                 className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl bg-calm px-6 text-[1.05rem] font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-calm-deep hover:shadow-[var(--jw-shadow-lift)]"
               >
                 <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
-                ابدئي المحادثة الآن
+                احكي لي هنا بهدوء
               </button>
               <WhatsAppNumberLine source={`${source}_number`} className="mt-4" />
             </div>

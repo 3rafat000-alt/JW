@@ -123,7 +123,7 @@ class ChatController extends Controller
     {
         $d = $r->validated();
         $c = isset($d['session_token']) ? Conversation::where('session_token', $d['session_token'])->first() : null;
-        $this->tracking->event($d['event'], $c, array_slice($d['params'] ?? [], 0, 20, true), $d['session_token'] ?? null);
+        $this->tracking->event($d['event'], $c, array_slice($d['params'] ?? [], 0, 20, true), $d['session_token'] ?? null, null, $d['visitor_id'] ?? null);
 
         return ['ok' => true];
     }

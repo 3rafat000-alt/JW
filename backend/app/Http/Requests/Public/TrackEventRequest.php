@@ -29,6 +29,12 @@ class TrackEventRequest extends FormRequest
              */
             'session_token' => 'nullable|uuid',
             /**
+             * Anonymous browser-session id (same as the presence heartbeat) so the visitor's journey can be reconstructed.
+             *
+             * @example 7c0a9a3e-6f1b-4d52-9d1e-1f6c2b8a4e10
+             */
+            'visitor_id' => 'nullable|uuid',
+            /**
              * Free-form event parameters (max 20 keys kept).
              *
              * @example {"button": "hero"}

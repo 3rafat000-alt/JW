@@ -4,6 +4,7 @@ namespace App\Application\Notification;
 
 use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Conversation\Models\Conversation;
+use App\Domain\Tracking\Models\TrackingEvent;
 use App\Infrastructure\WhatsApp\BridgeClient;
 use App\Support\Deferred;
 use Illuminate\Support\Facades\Cache;
@@ -40,14 +41,92 @@ class OwnerAlerts
         return $n !== null && preg_replace('/\D+/', '', $phone) === $n;
     }
 
-    /** زبونة جديدة على واتساب: تنبيه فوري، ولا تنبيه ثانٍ عن انتظار الرد في الدقيقة نفسها. */
+    /** أسماء الأحداث كما تُعرض في رسالة وصول الزبونة على واتساب. */
+    private const EVENT_TEXT = [
+        'page_view' => 'فتحت الصفحة',
+        'chat_open' => 'فتحت المحادثة',
+        'chat_started' => 'كتبت للمساعدة',
+        'cta_click' => 'نقرت زراً',
+        'whatsapp_click' => 'ضغطت زر واتساب',
+        'whatsapp_handoff' => 'انتقلت إلى واتساب',
+        'whatsapp_received' => 'وصلت رسالتها إلى واتساب',
+        'geolocation' => 'شاركت موقعها',
+        'booking_ready' => 'طلبت استشارة',
+    ];
+
+    /**
+     * زبونة جديدة على واتساب: تنبيه فوري أنيق للمالكة يتضمّن الإحداثيات (إن سمحت بها) ومسار حركتها على الموقع،
+     * ولا تنبيه ثانٍ عن انتظار الرد في الدقيقة نفسها. المعلومات تُرسل هنا فقط — أي بعد وصول الزبونة فعلاً إلى واتساب.
+     */
     public function newCustomer(Conversation $c, string $text): void
     {
         $c->forceFill(['unanswered_since' => now(), 'unanswered_alerted_at' => now()])->saveQuietly();
         $who = $c->contact_name ?: ('+'.$c->contact_phone);
         $preview = mb_substr(trim($text), 0, 90);
-        $this->send('new'.$c->id, 86400 * 30, "زبونة جديدة على واتساب\nمن: {$who} ({$c->ref_code})\n«{$preview}»",
+        $this->send('new'.$c->id, 86400 * 30, $this->arrivalText($c, $text),
             'messages', 'زبونة جديدة على واتساب', "{$who}: {$preview}", '/admin/conversations', 'new-'.$c->id);
+    }
+
+    /** رسالة وصول أنيقة: من هي، ماذا كتبت، أين موقعها (إن سمحت)، وماذا فعلت على الموقع قبل واتساب. */
+    private function arrivalText(Conversation $c, string $text): string
+    {
+        $lines = [];
+        $lines[] = '🤍 وصلت زبونة جديدة على واتساب';
+        $lines[] = 'الاسم: '.($c->contact_name ?: 'غير معروف');
+        $lines[] = 'الرقم: +'.$c->contact_phone.($c->contact_is_lid ? ' (رقم مخفي من واتساب)' : '');
+        $lines[] = 'المرجع: '.$c->ref_code;
+        $lines[] = 'الرسالة: «'.mb_substr(trim($text), 0, 120).'»';
+
+        // الإحداثيات: من حدث السماح بالموقع داخل هذه المحادثة، أو من نفس جلسة المتصفح (visitor_id) إن سمحت قبل بدء المحادثة.
+        $geo = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->orderByDesc('id')->first();
+        if (! $geo) {
+            $visitorId = TrackingEvent::where('conversation_id', $c->id)->whereNotNull('visitor_id')->value('visitor_id');
+            if ($visitorId) {
+                $geo = TrackingEvent::where('visitor_id', $visitorId)->where('event', 'geolocation')->orderByDesc('id')->first();
+            }
+        }
+        $gp = $geo?->params ?? [];
+        if (isset($gp['geo_lat'], $gp['geo_lng']) && is_numeric($gp['geo_lat']) && is_numeric($gp['geo_lng'])) {
+            $lat = (float) $gp['geo_lat'];
+            $lng = (float) $gp['geo_lng'];
+            $acc = isset($gp['geo_accuracy']) ? ' (دقة ±'.$gp['geo_accuracy'].' م)' : '';
+            $lines[] = '';
+            $lines[] = "📍 الموقع التقريبي: {$lat}, {$lng}{$acc}";
+            $lines[] = "🗺️ الخريطة: https://maps.google.com/?q={$lat},{$lng}";
+        }
+
+        // آخر 6 حركات على الموقع قبل وصولها لواتساب.
+        $events = TrackingEvent::where('conversation_id', $c->id)
+            ->whereIn('event', array_keys(self::EVENT_TEXT))
+            ->orderBy('id')->get()->take(-6);
+        if ($events->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '🚶 مسار زيارتها على الموقع:';
+            foreach ($events as $e) {
+                $ep = $e->params ?? [];
+                $label = self::EVENT_TEXT[$e->event] ?? $e->event;
+                if ($e->event === 'page_view' && ! empty($ep['page_path'])) {
+                    $label .= ' '.$ep['page_path'];
+                } elseif ($e->event === 'cta_click' && ! empty($ep['source'])) {
+                    $label .= ' ('.$ep['source'].')';
+                }
+                $lines[] = '• '.($e->created_at?->format('H:i') ?? '—').' — '.$label;
+            }
+        } else {
+            $lines[] = '';
+            $lines[] = '🚶 مسار زيارتها على الموقع: غير متوفر';
+        }
+
+        $a = $c->attribution ?? [];
+        $source = trim((string) ($a['source'] ?? ''));
+        $campaign = trim((string) ($a['campaign'] ?? ''));
+        $term = trim((string) ($a['term'] ?? ''));
+        if ($source !== '' || $campaign !== '' || $term !== '') {
+            $lines[] = '';
+            $lines[] = '📣 المصدر: '.($source !== '' ? $source : '—').($campaign !== '' ? ' · الحملة: '.$campaign : '').($term !== '' ? ' · الكلمة: '.$term : '');
+        }
+
+        return implode("\n", $lines);
     }
 
     /** رسالة من زبونة قائمة: يبدأ عدّاد 60 ثانية حتى تردّ المالكة (تنبيه واحد لكل انتظار). */

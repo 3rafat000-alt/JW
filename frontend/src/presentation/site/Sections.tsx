@@ -17,8 +17,8 @@ import {
 import { BRAND } from "@/domain/brand/Brand";
 import type { FaqItem } from "@/domain/consultation/Faq";
 import type { ServiceDoor } from "@/domain/consultation/ServiceDoor";
-import { assistant, about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors } from "@/content/home";
-import { homeFaq } from "@/content/faqs";
+import { assistant, about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro } from "@/content/home";
+import { homeFaq, prepare } from "@/content/faqs";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import { Ornament, SectionShell, SectionHeading } from "@/presentation/site/Layout";
 import Reveal from "@/presentation/site/Reveal";
@@ -136,7 +136,7 @@ export function Hero() {
             </div>
             <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
               <ChatButton
-                label="جرّبي تسأليني هنا"
+                label="احكي لي هنا بهدوء"
                 source="hero_portrait"
                 className="w-full !min-h-[56px] !rounded-2xl !border !border-line !bg-paper !text-ink !shadow-[var(--jw-shadow-lift)]"
               />
@@ -181,12 +181,12 @@ export function Services() {
   return (
     <SectionShell id="services">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-        <SectionHeading eyebrow="أبواب المجلس" title="من أي باب تحبين نبدأ؟" lead="كل باب يشرح بصدق وش نقدّمه وش ما نقدّمه. اختاري الأقرب لقلبكِ، وإذا ما عرفتِ من وين تبدأين — اكتبي لي وأنا أدلّك." />
+        <SectionHeading eyebrow={servicesIntro.eyebrow} title={servicesIntro.title} lead={servicesIntro.lead} />
         <Link
-          href="/s"
+          href={servicesIntro.allHref}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-bronze/50 px-5 text-[0.97rem] font-semibold text-bronze-deep transition-colors hover:bg-sand"
         >
-          كل الأقسام
+          {servicesIntro.allLabel}
           <span aria-hidden="true">←</span>
         </Link>
       </div>
@@ -427,11 +427,11 @@ export function Prepare() {
           <span className="mb-5 grid size-14 place-items-center rounded-2xl bg-paper text-bronze-deep">
             <PencilSquareIcon className="size-7" aria-hidden="true" />
           </span>
-          <SectionHeading eyebrow="قبل الرسالة" title="إن حبّيتِ تجهّزين رسالتك" lead="ما تحتاجين شيء معقّد. هذي أسئلة تساعدكِ تبدأين بسهولة." />
+          <SectionHeading eyebrow={prepare.eyebrow} title={prepare.title} lead={prepare.lead} />
         </div>
         <div>
           <ol className="border-t border-line">
-            {["شو اللي يوجعك أكثر الآن، بجملة أو جملتين؟", "من متى بدأ الشعور؟", "شو تتمنين تخرجي به من الجلسة؟", "جرّبتِ شي قبل كذا، وكيف كان؟", "شو وقت يناسبكِ ويريحكِ للجلسة؟"].map((item, i) => (
+            {prepare.items.map((item, i) => (
               <li key={item} className="flex gap-4 border-b border-line py-4 leading-[1.85]">
                 <span className="font-semibold text-bronze-deep" aria-hidden="true">{i + 1}</span>
                 {item}
@@ -440,7 +440,7 @@ export function Prepare() {
           </ol>
           <p className="mt-5 flex gap-2 text-[0.97rem] text-ink-soft">
             <ShieldExclamationIcon className="mt-1 size-5 shrink-0" aria-hidden="true" />
-            إن ما حبّيتِ تجاوبين على شيء، تجاوزيه. أنتِ من يقرر وش تشاركينه.
+            {prepare.note}
           </p>
         </div>
       </div>

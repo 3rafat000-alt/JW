@@ -380,7 +380,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         {geoReady && (
           <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.85rem] text-ink-soft">
             <MapPinIcon className="size-4 shrink-0 text-bronze" aria-hidden="true" />
-            سيُرفق موقعكِ التقريبي مع الرسالة على واتساب.
+            موقعكِ التقريبي يوصل للإدارة مع رسالتكِ لحظة إرسالها على واتساب.
           </p>
         )}
         {config?.whatsapp && !config.whatsapp.connected && (
