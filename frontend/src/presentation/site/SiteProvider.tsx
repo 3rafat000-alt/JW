@@ -3,6 +3,7 @@
 import Script from "next/script";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PublicConfig } from "@/domain/chat/Chat";
+import type { ConsentState } from "@/domain/tracking/Tracking";
 import { assistantDisplayName } from "@/domain/brand/Brand";
 import { attributionTracker, consentManager, getPublicConfig, presenceTracker } from "@/infrastructure/container";
 import ChatWidget from "@/presentation/chat/ChatWidget";
@@ -44,15 +45,22 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const [config, setConfig] = useState<PublicConfig | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
+  const [consent, setConsent] = useState<ConsentState | null>(null);
   const [chatCtx, setChatCtx] = useState<ChatContextValue>({ nonce: 0 });
 
-  // الافتراضي «مرفوض» يجب أن يسبق تحميل GTM (Consent Mode v2).
+  // الافتراضي «مرفوض» يجب أن يسبق تحميل GTM (Consent Mode v2)، ولا يُحمَّل GTM إلا بعد موافقة صريحة.
   useEffect(() => {
     const timer = setTimeout(() => {
       consentManager.init();
+      setConsent(consentManager.current());
       setConsentReady(true);
     }, 0);
-    return () => clearTimeout(timer);
+    const onConsent = (e: Event) => setConsent((e as CustomEvent<ConsentState>).detail);
+    window.addEventListener("jw:consent", onConsent);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("jw:consent", onConsent);
+    };
   }, []);
 
   useEffect(() => {
@@ -69,7 +77,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
       for (const mark of SCROLL_MARKS) {
         if (pct >= mark && !hit.has(mark)) {
           hit.add(mark);
-          attributionTracker.track("scroll_depth", { percent: mark });
+          attributionTracker.track("scroll_depth", { percent: mark, page_path: window.location.pathname });
         }
       }
     };
@@ -116,7 +124,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
 
   return (
     <SiteContext.Provider value={value}>
-      {gtm && consentReady && (
+      {gtm && consentReady && consent === "granted" && (
         <Script id="gtm" strategy="afterInteractive">{`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtm}');`}</Script>
       )}
       {children}

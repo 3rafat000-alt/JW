@@ -128,7 +128,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       setGeoReady(true);
       return;
     }
-    if (decided || !locationSharer.isSupported()) return;
+    let prompted: string | null = null;
+    try {
+      prompted = sessionStorage.getItem("jw_geo_prompt");
+    } catch {
+      /* ignore */
+    }
+    if (decided || prompted || !locationSharer.isSupported()) return;
     const t = setTimeout(() => setGeoPrompt(true), 0);
     return () => clearTimeout(t);
   }, [open, token]);

@@ -26,5 +26,6 @@ export class ConsentManager {
     this.gateway.updateConsent(state);
     if (state === "granted") this.tracker.promoteClickIds();
     this.tracker.track(state === "granted" ? "consent_granted" : "consent_denied");
+    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("jw:consent", { detail: state }));
   }
 }

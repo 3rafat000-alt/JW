@@ -63,7 +63,7 @@ export function eventTitle(e: ConversationEvent): string {
   const p = (e.params ?? {}) as Record<string, unknown>;
   if (key === "cta_click" && p.target === "geolocation") return "السماح بقراءة الموقع الجغرافي";
   if (key === "geolocation" && p.source === "visit_prompt") return "السماح بقراءة الموقع الجغرافي (نافذة الزيارة)";
-  if (key === "scroll_depth" && p.percent != null) return `وصول ${p.percent}% من الصفحة`;
+  if (key === "scroll_depth") return "التمرير في الصفحة";
   if (key === "cta_click" && p.target) return `نقر زر (${p.target})`;
   return eventLabel(key);
 }
@@ -83,6 +83,7 @@ export function eventLocation(e: ConversationEvent): { lat: number; lng: number;
 export function eventSummary(e: ConversationEvent): string | null {
   const p = (e.params ?? {}) as Record<string, unknown>;
   const bits: string[] = [];
+  if (p.page_path) bits.push(String(p.page_path));
   if (p.utm_source) bits.push(`المصدر: ${String(p.utm_source)}`);
   if (p.utm_term) bits.push(`الكلمة: ${String(p.utm_term)}`);
   if (p.utm_campaign) bits.push(`الحملة: ${String(p.utm_campaign)}`);

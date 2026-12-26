@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { XMarkIcon } from "@heroicons/react/24/outline";
-import { attributionTracker } from "@/infrastructure/container";
+import type { ConsentState } from "@/domain/tracking/Tracking";
+import { attributionTracker, consentManager } from "@/infrastructure/container";
 import { WhatsAppButton } from "@/presentation/site/Buttons";
 
 /** للعميلة التي تواصلت سابقاً: لا تبدأ من جديد، تكمل محادثتها على واتساب برقم استشارتها. */
 export default function ReturningBanner() {
   const [ref, setRef] = useState<string | null | undefined>(undefined);
+  const [consent, setConsent] = useState<ConsentState | null>(null);
   useEffect(() => {
     let hidden = false;
     try {
@@ -19,9 +21,14 @@ export default function ReturningBanner() {
     // يُقرأ التخزين بعد التركيب فقط (لا تطابق مع HTML الخادم)
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setRef(!hidden && r.contacted ? (r.ref ?? null) : undefined);
+    // لا يظهر بانر العودة فوق شريط الموافقة أبداً: ننتظر قرار الموافقة أولاً.
+    setConsent(consentManager.current());
+    const onConsent = (e: Event) => setConsent((e as CustomEvent<ConsentState>).detail);
+    window.addEventListener("jw:consent", onConsent);
+    return () => window.removeEventListener("jw:consent", onConsent);
   }, []);
 
-  if (ref === undefined) return null;
+  if (ref === undefined || consent === null) return null;
 
   return (
     <div
@@ -42,7 +49,7 @@ export default function ReturningBanner() {
       <button
         type="button"
         aria-label="إغلاق"
-        className="grid size-9 shrink-0 place-items-center rounded-lg text-ink-soft hover:bg-sand"
+        className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-sand"
         onClick={() => {
           try {
             sessionStorage.setItem("jw_returning_hidden", "1");
