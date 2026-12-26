@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { CheckCircleIcon, ExclamationTriangleIcon, InboxIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { CheckCircleIcon, ChevronDownIcon, ExclamationTriangleIcon, InboxIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
@@ -78,12 +78,16 @@ const CARD_TONES = {
 };
 
 export function Card({
-  children, className, pad = true, title, subtitle, icon, actions, tone = "paper",
+  children, className, pad = true, title, subtitle, icon, actions, tone = "paper", collapsible = true, defaultOpen = true,
 }: {
   children: React.ReactNode; className?: string; pad?: boolean;
   title?: React.ReactNode; subtitle?: React.ReactNode; icon?: React.ReactNode; actions?: React.ReactNode;
-  tone?: keyof typeof CARD_TONES;
+  tone?: keyof typeof CARD_TONES; collapsible?: boolean; defaultOpen?: boolean;
 }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const bodyId = useId();
+  const canCollapse = !!title && collapsible;
+  const expanded = !canCollapse || open;
   return (
     <section className={cx("adm-card", CARD_TONES[tone], pad && "adm-card--pad", className)}>
       {(title || actions) && (
@@ -91,15 +95,97 @@ export function Card({
           <div className="flex min-w-0 items-start gap-2.5">
             {icon && <span className="adm-icon-chip" aria-hidden="true">{icon}</span>}
             <div className="min-w-0">
-              {title && <h2 className="adm-card-title">{title}</h2>}
+              {title && (
+                <h2 className="adm-card-title">
+                  {canCollapse ? (
+                    <button
+                      type="button"
+                      onClick={() => setOpen((v) => !v)}
+                      aria-expanded={open}
+                      aria-controls={bodyId}
+                      className="inline-flex items-center gap-2 text-start hover:text-[var(--adm-accent-soft)]"
+                    >
+                      <span>{title}</span>
+                      <ChevronDownIcon className={cx("size-4 shrink-0 transition-transform", open && "rotate-180")} aria-hidden="true" />
+                    </button>
+                  ) : title}
+                </h2>
+              )}
               {subtitle && <p className="adm-card-sub">{subtitle}</p>}
             </div>
           </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            {canCollapse && (
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-controls={bodyId}
+                className="adm-btn adm-btn--ghost adm-btn--sm !px-2"
+                title={open ? "إغلاق القسم" : "فتح القسم"}
+              >
+                {open ? "إغلاق" : "فتح"}
+              </button>
+            )}
+          </div>
         </div>
       )}
-      {children}
+      <div id={bodyId} hidden={!expanded}>{expanded ? children : null}</div>
     </section>
+  );
+}
+
+/** حقل بحث موحّد لصفحات الإدارة. */
+export function SearchField({
+  value, onChange, placeholder, ariaLabel, className,
+}: {
+  value: string; onChange: (v: string) => void; placeholder: string; ariaLabel: string; className?: string;
+}) {
+  return (
+    <div className={cx("relative", className)}>
+      <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        className={inputCls + " !ps-10"}
+      />
+    </div>
+  );
+}
+
+/** مجموعة أزرار تصفية (واحدة مفعّلة في كل مرة). */
+export function Segmented<T extends string>({
+  options, value, onChange, ariaLabel,
+}: {
+  options: { value: T; label: string; count?: number }[];
+  value: T; onChange: (v: T) => void; ariaLabel: string;
+}) {
+  return (
+    <div role="group" aria-label={ariaLabel} className="flex flex-wrap gap-1.5">
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            onClick={() => onChange(o.value)}
+            aria-pressed={on}
+            className={cx(
+              "inline-flex min-h-11 items-center gap-1.5 border px-3.5 text-[13.5px] font-semibold transition-colors",
+              on ? "border-[var(--adm-accent)] bg-[var(--adm-accent)] text-white" : "border-line bg-transparent text-ink-soft hover:border-ink hover:text-ink",
+            )}
+          >
+            {o.label}
+            {o.count !== undefined && (
+              <span className={cx("text-[12px] tabular-nums", on ? "text-white/80" : "text-ink-soft")} dir="ltr">{o.count}</span>
+            )}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 

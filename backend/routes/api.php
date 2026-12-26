@@ -12,6 +12,7 @@ Route::prefix('public')->group(function () {
     Route::post('chat/sessions/{token}/messages', [P\ChatController::class, 'send'])->middleware('throttle:30,1,chat-send');
     Route::post('chat/sessions/{token}/handoff', [P\ChatController::class, 'handoff'])->middleware('throttle:10,1,chat-handoff');
     Route::post('events', [P\ChatController::class, 'event'])->middleware('throttle:120,1,events');
+    Route::post('whatsapp-intent', [P\WhatsappIntentController::class, 'store'])->middleware('throttle:30,1,chat-start');
     Route::post('presence', [P\PresenceController::class, 'store'])->middleware('throttle:20,1,presence');
     // إشعارات الزائرات: الاشتراك مرتبط بجلسة المحادثة حتى يصل تنبيه ردّ الشيخة بعد مغادرتها
     Route::post('push/subscribe', [P\PublicPushController::class, 'subscribe'])->middleware('throttle:30,1,push-sub');

@@ -2,6 +2,7 @@
 
 namespace App\Application\Tracking;
 
+use App\Application\Conversation\CustomerProfile;
 use App\Domain\Tracking\Enums\ConversionType;
 use App\Domain\Tracking\Models\Conversion;
 use App\Infrastructure\Retrieval\ArabicText;
@@ -71,7 +72,10 @@ class ConversionFeed
     /** @return array<int, string> */
     public function logHeader(): array
     {
-        return ['اسم التحويل', 'وقت التحويل', 'معرّف الإعلان (GCLID)', 'رقم الواتساب', 'المصدر', 'الخدمة', 'القيمة'];
+        return [
+            'اسم التحويل', 'وقت التحويل', 'معرّف الإعلان (GCLID)', 'رقم الواتساب', 'المرجع', 'المصدر', 'الخدمة', 'القيمة',
+            'تصنيف الزبونة', 'عدد الدفعات', 'إجمالي المدفوع',
+        ];
     }
 
     /** @return array<int, string> */
@@ -82,15 +86,23 @@ class ConversionFeed
         $source = ! empty($a['source'])
             ? $a['source'].(! empty($a['campaign']) ? ' / '.$a['campaign'] : '')
             : ($conv?->channel === 'whatsapp' ? 'واتساب مباشر' : 'مباشر');
+        $payments = ($conv?->conversions ?? collect())->where('type', ConversionType::Booked->value);
+        $paymentsCount = $payments->count();
+        $paidTotal = (float) $payments->sum('value');
+        $class = $conv ? CustomerProfile::classFrom($conv, $paymentsCount) : 'visitor';
 
         return [
             ConversionType::from($c->type)->googleName(),
             $c->occurred_at->copy()->setTimezone($this->offset())->format('Y-m-d H:i:s'),
             (string) ($c->gclid ?? $c->wbraid ?? $c->gbraid ?? ''),
             (string) ($conv?->contact_phone ?? ''),
+            (string) ($conv?->ref_code ?? ''),
             $source,
             $this->guessService($conv?->messages->where('role', 'user')->pluck('content')->implode(' ') ?? ''),
             $c->value !== null ? (string) $c->value : '',
+            CustomerProfile::label($class),
+            (string) $paymentsCount,
+            $paidTotal > 0 ? (string) $paidTotal : '',
         ];
     }
 

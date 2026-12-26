@@ -1,7 +1,6 @@
 "use client";
 
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
-import { attributionTracker } from "@/infrastructure/container";
 import { useSite } from "@/presentation/site/SiteProvider";
 
 export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
@@ -26,7 +25,7 @@ export function WhatsAppButton({
   variant?: "solid" | "light" | "dark";
   className?: string;
 }) {
-  const { waUrl } = useSite();
+  const { waUrl, openWhatsApp } = useSite();
   const url = waUrl();
   const style =
     variant === "solid"
@@ -41,11 +40,9 @@ export function WhatsAppButton({
       rel="noopener noreferrer"
       aria-disabled={!url}
       onClick={(e) => {
-        if (!url) {
-          e.preventDefault();
-          return;
-        }
-        attributionTracker.track("whatsapp_click", { source });
+        e.preventDefault();
+        if (!url) return;
+        void openWhatsApp(source);
       }}
       className={`${BASE} ${style} ${!url ? "opacity-60" : ""} ${className}`}
     >
@@ -87,7 +84,7 @@ export function ChatButton({
 
 /** الرقم ظاهراً كنص (يبحث كثيرون عن «رقم»): ضغطة تفتح واتساب وتُحتسب نقرة واتساب. */
 export function WhatsAppNumberLine({ source, className = "" }: { source: string; className?: string }) {
-  const { waUrl, waDisplay } = useSite();
+  const { waUrl, waDisplay, openWhatsApp } = useSite();
   const url = waUrl();
   if (!waDisplay || !url) return null;
   return (
@@ -98,7 +95,10 @@ export function WhatsAppNumberLine({ source, className = "" }: { source: string;
         target="_blank"
         rel="noopener noreferrer"
         dir="ltr"
-        onClick={() => attributionTracker.track("whatsapp_click", { source })}
+        onClick={(e) => {
+          e.preventDefault();
+          void openWhatsApp(source);
+        }}
         className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#e36a7e] underline decoration-[#c84458] underline-offset-4 transition-colors hover:text-[#f0b3bd]"
       >
         {waDisplay}

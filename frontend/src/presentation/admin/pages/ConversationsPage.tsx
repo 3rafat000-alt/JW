@@ -17,10 +17,11 @@ import {
 } from "@/presentation/admin/primitives";
 import { earthUrl } from "@/presentation/admin/LiveVisitors";
 
-type Segment = "" | "new" | "potential" | "paid" | "old" | "vip" | "fake" | "unread" | "mine";
+type Segment = "" | "new" | "potential" | "paid" | "buyer" | "old" | "vip" | "fake" | "unread" | "mine";
 const SEGMENTS: { key: Segment; label: string }[] = [
-  { key: "", label: "الكل" }, { key: "new", label: "جديدة" }, { key: "potential", label: "محتملة" }, { key: "paid", label: "مدفوعة" },
-  { key: "vip", label: "غنية" }, { key: "old", label: "قديمة" }, { key: "fake", label: "غير جادة" }, { key: "unread", label: "غير مقروءة" }, { key: "mine", label: "بيدكِ" },
+  { key: "", label: "الكل" }, { key: "new", label: "جديدة" }, { key: "potential", label: "محتملة" }, { key: "paid", label: "دفعت" },
+  { key: "buyer", label: "مشترية" }, { key: "vip", label: "VIP (متكررة)" }, { key: "old", label: "قديمة" }, { key: "fake", label: "غير جادة" },
+  { key: "unread", label: "غير مقروءة" }, { key: "mine", label: "بيدكِ" },
 ];
 const TAG: Record<string, { label: string; tone: "calm" | "bronze" | "danger" | "neutral" }> = {
   vip: { label: "غنية", tone: "bronze" }, fake: { label: "غير جادة", tone: "danger" }, follow: { label: "للمتابعة", tone: "calm" },
@@ -223,10 +224,15 @@ export default function ConversationsPage() {
                           <span className="block truncate text-[14px] text-ink-soft" dir="auto">{c.last_message_preview}</span>
                           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                             <Badge tone={stageTone(c.lead_stage)}>{STAGE_LABEL[c.lead_stage]}</Badge>
-                            {c.tags.map((t) => (
+                            {c.customer_class_label && (
+                              <Badge tone={c.customer_class === "vip" ? "bronze" : c.customer_class === "first_buyer" ? "calm" : "neutral"}>
+                                {c.customer_class_label}
+                              </Badge>
+                            )}
+                            {c.tags.filter((t) => t !== "vip").map((t) => (
                               <Badge key={t} tone={TAG[t]?.tone ?? "neutral"}>{TAG[t]?.label ?? t}</Badge>
                             ))}
-                            {c.paid_total > 0 && <Badge tone="calm">دفعت {c.paid_total}</Badge>}
+                            {c.paid_total > 0 && <Badge tone="calm">دفعت {c.paid_total}{c.payments_count && c.payments_count > 1 ? ` · ${c.payments_count} مرات` : ""}</Badge>}
                             {c.human_controlled && <Badge tone="ink"><HandRaisedIcon className="size-3" />بيدكِ</Badge>}
                             {c.unread > 0 && <Badge tone="danger">{c.unread} جديدة</Badge>}
                           </span>
@@ -493,8 +499,41 @@ function InfoTab({
 
   const geoEvent = (c.events ?? []).map((e) => ({ e, loc: eventLocation(e) })).find((x) => x.loc);
 
+  const prof = c.profile;
+
   return (
     <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
+      {prof && (
+        <div className="border border-line bg-[var(--adm-surface)] p-4" aria-label="تحليل سلوك الزبونة">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <h3 className="font-semibold">تحليل السلوك والتصنيف</h3>
+            <Badge tone={prof.class === "vip" ? "bronze" : prof.class === "first_buyer" ? "calm" : "neutral"}>{prof.class_label}</Badge>
+            {prof.whatsapp_received && <Badge tone="calm">وصلت رسالة واتساب</Badge>}
+            {prof.geo && <Badge tone="neutral">شاركت موقعها</Badge>}
+          </div>
+          <p className="text-[13.5px] leading-7 text-ink-soft">{prof.summary}</p>
+          <dl className="mt-3 grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الدفعات</dt><dd className="font-semibold tabular-nums">{prof.payments_count}</dd></div>
+            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">إجمالي المدفوع</dt><dd className="font-semibold tabular-nums">{prof.paid_total}</dd></div>
+            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">رسائل الزبونة</dt><dd className="font-semibold tabular-nums">{prof.messages_count}</dd></div>
+            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">أحداث مسجّلة</dt><dd className="font-semibold tabular-nums">{prof.events_count}</dd></div>
+          </dl>
+          {prof.interests.length > 0 && (
+            <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px]">
+              <span className="text-ink-soft">الاهتمامات:</span>
+              {prof.interests.map((t) => <Badge key={t} tone="bronze">{t}</Badge>)}
+            </p>
+          )}
+          {prof.milestones.length > 0 && (
+            <ol className="mt-3 space-y-1.5 border-s border-line ps-3 text-[12.5px] text-ink-soft">
+              {prof.milestones.map((m) => (
+                <li key={m.key}><span className="font-semibold text-ink">{m.label}</span> · {fmtDate(m.at)}</li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="الاسم" htmlFor="cn">
           <input id="cn" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} placeholder="اسم الزائرة" />

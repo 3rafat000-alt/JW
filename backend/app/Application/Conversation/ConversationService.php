@@ -6,6 +6,7 @@ use App\Application\Assistant\AssistantReplier;
 use App\Application\Notification\OwnerAlerts;
 use App\Application\Notification\PushNotifier;
 use App\Application\Tracking\TrackingService;
+use App\Application\Tracking\WhatsappIntents;
 use App\Domain\Assistant\Models\AssistantSetting;
 use App\Domain\Conversation\Enums\Channel;
 use App\Domain\Conversation\Enums\LeadStage;
@@ -23,7 +24,12 @@ class ConversationService
 
     private const INTENT = ['واتساب', 'احجز', 'حجز', 'موعد', 'جلسه', 'جلسة', 'سعر', 'كم تكلف', 'اتواصل', 'أتواصل', 'الشيخة'];
 
-    public function __construct(private AssistantReplier $replier, private TrackingService $tracking, private OwnerAlerts $alerts) {}
+    public function __construct(
+        private AssistantReplier $replier,
+        private TrackingService $tracking,
+        private OwnerAlerts $alerts,
+        private WhatsappIntents $intents,
+    ) {}
 
     public function startWeb(array $attribution): Conversation
     {
@@ -181,6 +187,10 @@ class ConversationService
         $this->advance($c, LeadStage::HandedOff);
         $this->tracking->event('whatsapp_handoff', $c);
         $this->tracking->conversion($c, ConversionType::WhatsappClick);
+
+        // نية واتساب خفية: أول رسالة واردة من رقم جديد خلال 20 دقيقة تُربط بهذه المحادثة تلقائياً.
+        $visitorId = \App\Domain\Tracking\Models\TrackingEvent::where('conversation_id', $c->id)->whereNotNull('visitor_id')->orderByDesc('id')->value('visitor_id');
+        $this->intents->open($c, $visitorId ? (string) $visitorId : null, [], null);
 
         return $this->whatsappUrl($c);
     }

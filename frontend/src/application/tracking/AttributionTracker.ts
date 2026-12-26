@@ -8,6 +8,7 @@ const SESSION_KEY = "jw_session";
 const PENDING_KEY = "jw_click_pending";
 const WA_KEY = "jw_wa_at";
 const REF_KEY = "jw_last_ref";
+const REF_CODE_KEY = "jw_ref_code";
 const REPEAT_WINDOW_MS = 30 * 24 * 3600 * 1000;
 
 const KEYS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "wbraid", "gbraid"] as const;
@@ -89,6 +90,15 @@ export class AttributionTracker {
 
   setSessionToken(token: string): void {
     this.storage.set(SESSION_KEY, token);
+  }
+
+  /** الرقم المرجعي للمحادثة الحالية (JW-XXXXXX) ليُربط زر واتساب المباشر بجلسة الموقع. */
+  getRefCode(): string | null {
+    return this.storage.get(REF_CODE_KEY);
+  }
+
+  setRefCode(ref: string): void {
+    this.storage.set(REF_CODE_KEY, ref);
   }
 
   track(event: TrackName, params: TrackParams = {}): void {

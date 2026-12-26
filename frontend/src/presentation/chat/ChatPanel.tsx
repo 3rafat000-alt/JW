@@ -48,6 +48,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       if (existing) {
         try {
           const session = await chatUseCases.resume.execute(existing);
+          attributionTracker.setRefCode(session.ref_code);
           setToken(session.session_token);
           setMessages(session.messages);
           setBooting(false);
@@ -58,6 +59,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       }
       const session = await chatUseCases.start.execute(attributionTracker.captureAttribution(), chatCtx.topic);
       attributionTracker.setSessionToken(session.session_token);
+      attributionTracker.setRefCode(session.ref_code);
       setToken(session.session_token);
       setMessages(session.messages.length ? session.messages : [{ id: "g", role: "assistant", content: session.greeting || greeting }]);
     } catch {

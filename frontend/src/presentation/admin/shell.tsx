@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   AcademicCapIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon, Bars3Icon,
   BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon, CheckCircleIcon, ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon, ExclamationTriangleIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon,
+  ChevronDoubleRightIcon, Cog6ToothIcon, ExclamationTriangleIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon,
   QrCodeIcon, SparklesIcon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { AdminUser, Badges, WhatsappStatus } from "@/domain/admin/types";
@@ -44,7 +44,6 @@ const GROUPS: NavGroup[] = [
     label: "واتساب",
     items: [
       { href: "/admin/whatsapp", label: "ربط واتساب", short: "واتساب", icon: QrCodeIcon, description: "QR والجلسة والتشخيص", primary: true },
-      { href: "/admin/notifications", label: "الإشعارات والتثبيت", short: "الإشعارات", icon: BellAlertIcon, description: "تنبيهات الجوال والصوت" },
     ],
   },
   {
@@ -61,6 +60,14 @@ const GROUPS: NavGroup[] = [
     label: "التسويق",
     items: [
       { href: "/admin/ads", label: "وكيل الإعلانات", short: "الإعلانات", icon: MegaphoneIcon, description: "تقرير الحملة والاقتراحات", badge: "pending_ads" },
+    ],
+  },
+  {
+    id: "settings",
+    label: "الإعدادات",
+    items: [
+      { href: "/admin/settings", label: "الإعدادات", short: "الإعدادات", icon: Cog6ToothIcon, description: "الاتصال والتنبيهات والعرض" },
+      { href: "/admin/notifications", label: "الإشعارات والتثبيت", short: "الإشعارات", icon: BellAlertIcon, description: "تنبيهات الجوال والصوت" },
     ],
   },
 ];
@@ -232,6 +239,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setCollapsed(localStorage.getItem("jw_admin_sidebar") === "collapsed");
+      // تطبيق تفضيلات العرض المحفوظة (الكثافة وأوصاف القائمة) من صفحة الإعدادات.
+      const rootEl = document.querySelector(".admin-root");
+      if (rootEl) {
+        rootEl.setAttribute("data-density", localStorage.getItem("jw_admin_density") || "comfortable");
+        rootEl.setAttribute("data-nav-desc", localStorage.getItem("jw_admin_descriptions") || "on");
+      }
     } catch {
       /* ignore */
     }

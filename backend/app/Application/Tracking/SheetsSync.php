@@ -34,7 +34,7 @@ class SheetsSync
 
     public function pushById(int $id): void
     {
-        if ($c = Conversion::with('conversation.messages')->find($id)) {
+        if ($c = Conversion::with('conversation.messages', 'conversation.conversions')->find($id)) {
             $this->push($c);
         }
     }
@@ -51,7 +51,7 @@ class SheetsSync
             $client = new GoogleSheetsClient($conn->credentials);
 
             if (! $c->sheet_synced_at && in_array($c->type, $this->feed->sheetTypeValues(), true)) {
-                $client->append($conn->sheet_id, $this->quote($conn->tab_name).'!A:G', [$this->feed->logRow($c)]);
+                $client->append($conn->sheet_id, $this->quote($conn->tab_name).'!A:K', [$this->feed->logRow($c)]);
                 $c->sheet_synced_at = now();
             }
             if (! $c->ads_synced_at && $this->feed->isAdsEligible($c)) {
@@ -84,7 +84,7 @@ class SheetsSync
         if (! config('jw.outbound_enabled')) {
             return ['sent' => 0, 'failed' => 0];
         }
-        foreach ($this->pendingQuery()->with('conversation.messages')->orderBy('occurred_at')->limit($limit)->get() as $c) {
+        foreach ($this->pendingQuery()->with('conversation.messages', 'conversation.conversions')->orderBy('occurred_at')->limit($limit)->get() as $c) {
             $this->push($c) ? $sent++ : $failed++;
             if ($failed >= 3) {
                 break; // خطأ دائم (صلاحية/ورقة): لا نكرره مئات المرات
@@ -104,11 +104,11 @@ class SheetsSync
     {
         $client = new GoogleSheetsClient($conn->credentials);
 
-        $log = Conversion::with('conversation.messages')->whereIn('type', $this->feed->sheetTypeValues())->orderBy('occurred_at')->get();
+        $log = Conversion::with('conversation.messages', 'conversation.conversions')->whereIn('type', $this->feed->sheetTypeValues())->orderBy('occurred_at')->get();
         $values = [$this->feed->logHeader(), ...$log->map(fn (Conversion $c) => $this->feed->logRow($c))->all()];
         $tab = $this->quote($conn->tab_name);
         $client->clear($conn->sheet_id, $tab.'!A:Z');
-        $client->write($conn->sheet_id, $tab.'!A1:G'.count($values), $values);
+        $client->write($conn->sheet_id, $tab.'!A1:K'.count($values), $values);
 
         $ads = Conversion::whereIn('type', $this->feed->adsTypeValues())->whereNotNull('gclid')->where('gclid', '!=', '')
             ->where('occurred_at', '>=', $this->feed->windowStart())->orderBy('occurred_at')->get();
@@ -136,7 +136,8 @@ class SheetsSync
         if (! in_array($conn->tab_name, $info['tabs'], true)) {
             throw new RuntimeException('اسم تبويب السجل غير موجود. التبويبات المتاحة: '.implode('، ', $info['tabs']));
         }
-        $this->ensureHeader($client, $conn->sheet_id, $conn->tab_name, 'G', $this->feed->logHeader());
+        // نُحدّث صف عناوين السجل دائماً حتى تظهر الأعمدة الجديدة (التصنيف، عدد الدفعات، الإجمالي، المرجع).
+        $this->writeHeader($client, $conn->sheet_id, $conn->tab_name, 'K', $this->feed->logHeader());
 
         $adsId = $this->adsSheetId($conn);
         if ($adsId === $conn->sheet_id && $conn->ads_tab_name === $conn->tab_name) {
@@ -158,6 +159,12 @@ class SheetsSync
         if ($client->read($sheetId, $range) === []) {
             $client->write($sheetId, $range, [$header]);
         }
+    }
+
+    /** @param  array<int, string>  $header */
+    private function writeHeader(GoogleSheetsClient $client, string $sheetId, string $tabName, string $lastCol, array $header): void
+    {
+        $client->write($sheetId, $this->quote($tabName).'!A1:'.$lastCol.'1', [$header]);
     }
 
     private function pendingQuery()

@@ -10,10 +10,20 @@ use Illuminate\Database\Eloquent\Builder;
 /** Admin inbox query: filter by channel/status/segment and free-text search over contact, ref code and message bodies. */
 class ConversationSearch
 {
-    /** الشرائح: new جديدة | potential محتملة | paid مدفوعة | old قديمة | vip غنية | fake غير جادة | unread | mine بيدها */
-    public const SEGMENTS = ['new', 'potential', 'paid', 'old', 'vip', 'fake', 'unread', 'mine'];
+    /** الشرائح: new جديدة | potential محتملة | paid دفعت | buyer مشترية | old قديمة | vip VIP (دفعت مرتين+) | fake غير جادة | unread | mine بيدها */
+    public const SEGMENTS = ['new', 'potential', 'paid', 'buyer', 'old', 'vip', 'fake', 'unread', 'mine'];
 
     private const PAID_TYPES = ['booked', 'paid_customer'];
+
+    /** معرّفات المحادثات التي دفعت أكثر من مرة (VIP تلقائياً). */
+    private static function repeatBuyers()
+    {
+        return \App\Domain\Tracking\Models\Conversion::query()
+            ->select('conversation_id')
+            ->where('type', 'booked')
+            ->groupBy('conversation_id')
+            ->havingRaw('count(*) >= 2');
+    }
 
     /** @param Builder<Conversation> $q */
     public static function applySegment(Builder $q, string $segment): Builder
@@ -25,8 +35,10 @@ class ConversationSearch
             'new' => $q->where('created_at', '>=', now()->subHours(48))->whereIn('lead_stage', ['new', 'engaged'])->where(fn ($w) => $notFake($w)),
             'potential' => $q->whereIn('lead_stage', ['qualified', 'handed_off'])->where(fn ($w) => $unpaid($w))->where(fn ($w) => $notFake($w)),
             'paid' => $q->where(fn ($w) => $w->whereHas('conversions', fn ($c) => $c->whereIn('type', self::PAID_TYPES))->orWhere('lead_stage', 'booked')),
+            'buyer' => $q->whereHas('conversions', fn ($c) => $c->where('type', 'booked')),
             'old' => $q->where('last_message_at', '<', now()->subDays(7))->where(fn ($w) => $unpaid($w)),
-            'vip' => $q->where('tags', 'like', '%"vip"%'),
+            // VIP = وُسمت يدوياً أو دفعت أكثر من مرة (التصنيف التلقائي).
+            'vip' => $q->where(fn ($w) => $w->where('tags', 'like', '%"vip"%')->orWhereIn('id', self::repeatBuyers())),
             'fake' => $q->where('tags', 'like', '%"fake"%'),
             'unread' => $q->where('unread', '>', 0),
             'mine' => $q->where('human_controlled', true),

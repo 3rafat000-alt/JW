@@ -4,6 +4,7 @@ namespace App\Application\Conversation;
 
 use App\Application\Notification\OwnerAlerts;
 use App\Application\Tracking\TrackingService;
+use App\Application\Tracking\WhatsappIntents;
 use App\Domain\Conversation\Enums\Channel;
 use App\Domain\Conversation\Enums\LeadStage;
 use App\Domain\Conversation\Enums\Role;
@@ -18,7 +19,13 @@ use Illuminate\Support\Facades\Cache;
 /** يستقبل رسائل واتساب القادمة من الجسر المحلي ويربطها بمحادثة الويب عبر الرقم المرجعي. */
 class WhatsappInbound
 {
-    public function __construct(private ConversationService $conversations, private TrackingService $tracking, private BridgeClient $bridge, private OwnerAlerts $alerts) {}
+    public function __construct(
+        private ConversationService $conversations,
+        private TrackingService $tracking,
+        private BridgeClient $bridge,
+        private OwnerAlerts $alerts,
+        private WhatsappIntents $intents,
+    ) {}
 
     /** يجري أصلاً بعد إرسال الرد للجسر، فالأعمال الجانبية (تنبيه المالكة، كتابة الورقة) تُنفَّذ فيه مباشرة. */
     public function handle(string $from, ?string $name, string $text, ?string $externalId, bool $fromMe, bool $lid = false): void
@@ -65,9 +72,23 @@ class WhatsappInbound
             $web = Conversation::where('ref_code', $m[0])->first();
             if ($web) {
                 // نحتفظ بمحادثة الويب كما هي (إسناد الإعلان وتاريخها) ونجعلها محادثة واتساب.
-                $web->update(['channel' => Channel::Whatsapp->value, 'contact_phone' => $phone, 'contact_name' => $web->contact_name ?: $name]);
+                $web->update(['channel' => Channel::Whatsapp->value, 'contact_phone' => $phone, 'contact_is_lid' => $lid, 'contact_name' => $web->contact_name ?: $name]);
+                $this->intents->claimForConversation($web);
                 $conv = $web;
                 $isNew = true;
+            }
+        }
+        // الربط الخفي: نية واتساب سُجّلت من الموقع (بلا أي نص إضافي في رسالة الزائرة) تُطابَق بأحدث رسالة خلال 20 دقيقة.
+        if (! $conv) {
+            $intent = $this->intents->claimLatest();
+            if ($intent && $intent->conversation_id) {
+                $web = Conversation::find($intent->conversation_id);
+                if ($web) {
+                    $web->update(['channel' => Channel::Whatsapp->value, 'contact_phone' => $phone, 'contact_is_lid' => $lid, 'contact_name' => $web->contact_name ?: $name]);
+                    $this->intents->attachGeo($web, $intent);
+                    $conv = $web;
+                    $isNew = true;
+                }
             }
         }
         if (! $conv) {
@@ -101,6 +122,9 @@ class WhatsappInbound
         $this->tracking->conversion($conv, ConversionType::WhatsappConversation);
         $this->conversations->advance($conv, LeadStage::HandedOff);
         $this->tracking->event('whatsapp_conversation', $conv);
+        if (! $conv->events()->where('event', 'whatsapp_received')->exists()) {
+            $this->tracking->event('whatsapp_received', $conv, ['text_preview' => mb_substr(trim($text), 0, 200)]);
+        }
 
         $isNew ? $this->alerts->newCustomer($conv, $text) : $this->alerts->markUnanswered($conv);
         $out = $this->conversations->handleUserMessage($conv, $text, $externalId, $this->autoReply());

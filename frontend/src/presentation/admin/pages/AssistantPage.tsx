@@ -146,9 +146,9 @@ export default function AssistantPage() {
                 <Field label="اقتراح واتساب بعد (رسائل)" htmlFor="hf" hint="عدد رسائل الزائرة قبل أن يقترح التحدث معكِ.">
                   <input id="hf" type="number" min={1} max={30} dir="ltr" value={form.handoff_after_messages} onChange={(e) => set("handoff_after_messages", Number(e.target.value))} className={inputCls + " text-left"} />
                 </Field>
-                <Field label="رقم واتساب (بالصيغة الدولية)" htmlFor="wn">
-                  <input id="wn" dir="ltr" inputMode="tel" placeholder="9665XXXXXXXX" value={form.whatsapp_number} onChange={(e) => set("whatsapp_number", e.target.value)} className={inputCls + " text-left"} />
-                </Field>
+                <div className="rounded-xl border border-line bg-sand/50 px-3.5 py-3 text-[13.5px] leading-6 text-ink-soft">
+                  <b className="text-ink">رقم واتساب الأزرار:</b> يُضبط تلقائياً من رقم الجسر المرتبط عند ربط واتساب — لا حاجة لإدخاله يدوياً. لإدارة الربط افتحي صفحة «ربط واتساب».
+                </div>
               </div>
               <Field label="رسالة واتساب الجاهزة" htmlFor="wp" hint="استخدمي {ref_code} ليُدرَج الرقم المرجعي ويربط المحادثة بالإعلان.">
                 <textarea id="wp" rows={2} value={form.whatsapp_prefill} onChange={(e) => set("whatsapp_prefill", e.target.value)} className={inputCls} />

@@ -350,6 +350,15 @@
   -webkit-backdrop-filter: none;
 }
 
+/* تفضيلات العرض من صفحة الإعدادات */
+.admin-root[data-density="compact"] .adm-card--pad { padding: 0.6rem 0 0.9rem; }
+.admin-root[data-density="compact"] .adm-card-head { margin-bottom: 0.65rem; }
+.admin-root[data-density="compact"] .adm-navlink { min-height: 2.75rem; }
+.admin-root[data-density="compact"] .adm-main { padding-top: 1rem !important; }
+.admin-root[data-density="compact"] .adm-table td { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
+.admin-root[data-nav-desc="off"] .adm-navlink__desc { display: none; }
+.admin-root[data-nav-desc="off"] .adm-navlink { min-height: 2.9rem; }
+
 /* بلا حركات ظهور */
 .adm-rise { animation: none; }
 .admin-root ::selection { background: var(--adm-accent); color: #ffffff; }

@@ -50,6 +50,7 @@ export interface AssistantSettings {
   whatsapp_number: string;
   whatsapp_prefill: string;
   disclosure: string;
+  owner_alert_number?: string;
 }
 
 export interface KnowledgeDoc {
@@ -83,6 +84,9 @@ export interface ConversationItem {
   ref_code: string;
   tags: string[];
   paid_total: number;
+  payments_count?: number;
+  customer_class?: string;
+  customer_class_label?: string;
   created_at: string | null;
   contact_is_lid?: boolean;
 }
@@ -107,11 +111,28 @@ export interface ConversationEvent {
   created_at?: string;
 }
 
+export interface CustomerProfile {
+  class: string;
+  class_label: string;
+  payments_count: number;
+  paid_total: number;
+  whatsapp_received: boolean;
+  whatsapp_received_at: string | null;
+  pages: string[];
+  interests: string[];
+  messages_count: number;
+  events_count: number;
+  geo: { lat: number; lng: number; accuracy?: number | null } | null;
+  milestones: { key: string; label: string; at: string }[];
+  summary: string;
+}
+
 export interface ConversationDetail extends ConversationItem {
   messages: Message[];
   attribution: Attribution | null;
   notes: string | null;
   events: ConversationEvent[];
+  profile?: CustomerProfile | null;
 }
 
 export interface Paginated<T> {
