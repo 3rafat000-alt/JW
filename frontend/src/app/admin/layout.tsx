@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { AdminShell } from "@/presentation/admin/shell";
+import "@/presentation/styles/admin.css";
 
 // اللوحة تستخدم الوزن 700 (شعار الشريط الجانبي)؛ لا يُحمَّل مسبقاً ولا يصل للموقع العام.
 const plexAdmin = IBM_Plex_Sans_Arabic({
@@ -21,5 +22,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#2f5d50" };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  return <div className={plexAdmin.className}><AdminShell>{children}</AdminShell></div>;
+  return (
+    <div className={`${plexAdmin.className} admin-root`}>
+      <AdminShell>{children}</AdminShell>
+    </div>
+  );
 }

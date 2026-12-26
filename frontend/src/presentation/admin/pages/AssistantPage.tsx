@@ -160,7 +160,7 @@ export default function AssistantPage() {
         <Playground />
       </div>
 
-      <div className="sticky -bottom-6 z-30 -mx-4 mt-6 border-t border-line bg-paper px-4 pb-6 pt-3 sm:-mx-8 sm:px-8 lg:-bottom-10 lg:-mx-10 lg:px-10 lg:pb-10">
+      <div className="sticky -bottom-6 z-30 -mx-4 mt-6 border-t border-line bg-paper/95 px-4 pb-6 pt-3 shadow-[0_-12px_30px_-24px_rgba(33,29,25,0.45)] backdrop-blur sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10">
         <div className="flex items-center justify-between gap-3">
           <span className="text-[14px] text-ink-soft">{dirty ? "لديكِ تعديلات غير محفوظة" : "كل شيء محفوظ"}</span>
           <div className="flex gap-2">

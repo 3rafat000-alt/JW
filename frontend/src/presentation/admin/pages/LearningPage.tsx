@@ -6,7 +6,7 @@ import { fmtDate } from "@/domain/admin/labels";
 import { get, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import {
-  Badge, Btn, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, StaleNotice, useToast,
+  Badge, Btn, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard, StaleNotice, useToast,
 } from "@/presentation/admin/primitives";
 
 const STATUS: Record<LearningLog["status"], { label: string; tone: "calm" | "bronze" | "neutral" }> = {
@@ -65,23 +65,14 @@ export default function LearningPage() {
 
       {!!data?.length && (
         <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Card className="!p-4">
-            <p className="text-[13px] text-ink-soft">جلسات التدريب</p>
-            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{data.length}</p>
-          </Card>
-          <Card className="!p-4">
-            <p className="text-[13px] text-ink-soft">بانتظار موافقتكِ</p>
-            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums text-bronze-deep">{data.filter((l) => l.status === "pending").length}</p>
-          </Card>
-          <Card className="!p-4">
-            <p className="text-[13px] text-ink-soft">مطبَّقة</p>
-            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums text-calm-deep">{data.filter((l) => l.status === "applied").length}</p>
-          </Card>
-          <Card className="!p-4">
-            <p className="text-[13px] text-ink-soft">آخر تدريب</p>
-            <p className="mt-1.5 text-[15px] font-semibold">{data[0] ? fmtDate(data[0].run_date, false) : "—"}</p>
-            <p className="text-[12px] text-ink-soft">{data[0] ? `${data[0].conversations_analyzed} محادثة · ${data[0].messages_analyzed} رسالة` : ""}</p>
-          </Card>
+          <StatCard label="جلسات التدريب" value={data.length} />
+          <StatCard label="بانتظار موافقتكِ" value={data.filter((l) => l.status === "pending").length} tone="bronze" />
+          <StatCard label="مطبَّقة" value={data.filter((l) => l.status === "applied").length} tone="calm" />
+          <StatCard
+            label="آخر تدريب"
+            value={<span className="text-[1.05rem]">{data[0] ? fmtDate(data[0].run_date, false) : "—"}</span>}
+            hint={data[0] ? `${data[0].conversations_analyzed} محادثة · ${data[0].messages_analyzed} رسالة` : undefined}
+          />
         </div>
       )}
 

@@ -139,29 +139,29 @@ export default function OverviewPage() {
                 </ol>
               </Card>
 
-              <Card title="المصادر والحملات" subtitle="بحسب وسائط UTM أو معرّف النقرة." pad={false}>
+              <Card title="المصادر والحملات" subtitle="بحسب وسائط UTM أو معرّف النقرة.">
                 {data.by_source.length === 0 ? (
                   <EmptyState title="لا مصادر بعد" text="ستظهر مصادر الزيارات هنا بعد أول زيارة من حملة." />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="w-full text-[15px]">
+                    <table className="adm-table w-full text-[15px]">
                       <thead>
                         <tr className="border-y border-line bg-sand/50 text-[13px] text-ink-soft">
-                          <th className="px-5 py-2 text-start font-medium">المصدر</th>
+                          <th className="px-3 py-2 text-start font-medium">المصدر</th>
                           <th className="px-2 py-2 text-start font-medium">الحملة</th>
                           <th className="px-2 py-2 text-end font-medium">جلسات</th>
                           <th className="px-2 py-2 text-end font-medium">تحويلات</th>
-                          <th className="px-5 py-2 text-end font-medium">نسبة التحويل</th>
+                          <th className="px-3 py-2 text-end font-medium">نسبة التحويل</th>
                         </tr>
                       </thead>
                       <tbody>
                         {data.by_source.map((s, i) => (
                           <tr key={i} className="border-b border-line/70 last:border-0">
-                            <td className="px-5 py-2.5 font-medium" dir="auto">{s.source}</td>
+                            <td className="px-3 py-2.5 font-medium" dir="auto">{s.source}</td>
                             <td className="px-2 py-2.5 text-ink-soft" dir="auto">{s.campaign}</td>
                             <td className="px-2 py-2.5 text-end tabular-nums">{num(s.sessions)}</td>
                             <td className="px-2 py-2.5 text-end tabular-nums">{num(s.handoffs)}</td>
-                            <td className="px-5 py-2.5 text-end tabular-nums text-ink-soft">
+                            <td className="px-3 py-2.5 text-end tabular-nums text-ink-soft">
                               {s.sessions > 0 ? `${Math.round((s.handoffs / s.sessions) * 100)}%` : "—"}
                             </td>
                           </tr>

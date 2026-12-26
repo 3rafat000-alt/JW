@@ -8,7 +8,7 @@ import { get, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import { useDateRange } from "@/presentation/admin/date-range";
 import {
-  Badge, Btn, Card, Dialog, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, StaleNotice, inputCls, useToast,
+  Badge, Btn, Card, Dialog, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, StatCard, StaleNotice, inputCls, useToast,
 } from "@/presentation/admin/primitives";
 import SheetsConnect from "@/presentation/admin/pages/SheetsConnect";
 import AdsGuide from "@/presentation/admin/pages/AdsGuide";
@@ -69,23 +69,10 @@ export default function ConversionsPage() {
       <StaleNotice message={staleError} />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card className="!p-4">
-          <p className="text-[13px] text-ink-soft">إجمالي التحويلات (الفترة)</p>
-          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.total}</p>
-        </Card>
-        <Card className="!p-4">
-          <p className="text-[13px] text-ink-soft">حملت gclid</p>
-          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.withGclid}</p>
-          <p className="text-[12px] text-ink-soft">صالحة للإرسال لـGoogle Ads</p>
-        </Card>
-        <Card className="!p-4">
-          <p className="text-[13px] text-ink-soft">كُتبت في الورقة</p>
-          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.synced}</p>
-        </Card>
-        <Card className="!p-4">
-          <p className="text-[13px] text-ink-soft">إجمالي القيمة المسجّلة</p>
-          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.totalValue}</p>
-        </Card>
+        <StatCard label="إجمالي التحويلات (الفترة)" value={summary.total} />
+        <StatCard label="حملت gclid" value={summary.withGclid} hint="صالحة للإرسال لـGoogle Ads" tone="calm" />
+        <StatCard label="كُتبت في الورقة" value={summary.synced} />
+        <StatCard label="إجمالي القيمة المسجّلة" value={summary.totalValue} tone="bronze" />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -119,7 +106,7 @@ export default function ConversionsPage() {
           <EmptyState title="لا نتائج للبحث" text="جرّبي مسح نص البحث أو تغيير النوع." />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[44rem] text-[15px]">
+            <table className="adm-table w-full min-w-[44rem] text-[15px]">
               <thead>
                 <tr className="border-b border-line bg-sand/50 text-[13px] text-ink-soft">
                   <th className="px-4 py-2.5 text-start font-medium">النوع</th>

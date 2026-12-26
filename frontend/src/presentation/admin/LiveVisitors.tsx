@@ -1,6 +1,6 @@
 "use client";
 
-import { GlobeAltIcon, MapPinIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, MapPinIcon, SignalIcon } from "@heroicons/react/24/outline";
 import { countryName, duration, flagSrc, pathLabel } from "@/lib/countries";
 import { useLive } from "@/lib/live-store";
 import { fmtAgo } from "@/domain/admin/labels";
@@ -60,33 +60,40 @@ export default function LiveVisitors() {
   const located = live.locations ?? [];
 
   return (
-    <Card className="mb-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h2 className="font-semibold">الزوار الآن</h2>
-        <p className="flex items-center gap-2" aria-live="polite">
-          <span className="relative flex size-2.5" aria-hidden="true">
-            {live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-calm/50 motion-reduce:animate-none" />}
-            <span className={cx("relative inline-flex size-2.5 rounded-full", live.online > 0 ? "bg-calm" : "bg-ink-soft/40")} />
+    <Card
+      className="mb-6"
+      icon={<SignalIcon className="size-5" />}
+      title={
+        <span className="flex flex-wrap items-center gap-2.5">
+          الزوار الآن
+          <span className="inline-flex items-center gap-2 rounded-full bg-calm-wash px-2.5 py-0.5 text-[14px] font-bold text-calm-deep" aria-live="polite">
+            <span className="relative flex size-2.5" aria-hidden="true">
+              {live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-calm/50 motion-reduce:animate-none" />}
+              <span className={cx("relative inline-flex size-2.5 rounded-full", live.online > 0 ? "bg-calm" : "bg-ink-soft/40")} />
+            </span>
+            <span className="tabular-nums">{live.online}</span>
+            <span>{live.online === 1 ? "زائر" : "زوار"}</span>
           </span>
-          <span className="text-[1.6rem] font-semibold leading-none tabular-nums">{live.online}</span>
-          <span className="text-[14px] text-ink-soft">{live.online === 1 ? "زائر على الموقع" : "زوار على الموقع"}</span>
-        </p>
-        <p className="ms-auto text-[14px] text-ink-soft">
+        </span>
+      }
+      subtitle="يتجدّد تلقائياً كل 5 ثوانٍ — تُظهر الإحداثية فقط بعد سماح الزائرة."
+      actions={
+        <span className="text-[13px] text-ink-soft">
           آخر 24 ساعة: <b className="tabular-nums text-ink">{live.last_24h}</b> زيارة
-        </p>
-      </div>
-
+        </span>
+      }
+    >
       {live.visitors.length === 0 ? (
-        <p className="mt-4 rounded-xl bg-sand/50 px-4 py-6 text-center text-[15px] text-ink-soft">
+        <p className="rounded-2xl bg-sand/50 px-4 py-6 text-center text-[14.5px] text-ink-soft">
           لا زوار على الموقع في هذه اللحظة. سيظهر الزائر هنا فور دخوله، وتصلكِ إشعار.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-line/70">
+        <ul className="divide-y divide-line/70">
           {live.visitors.map((v) => (
             <li key={v.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
               <Flag cc={v.country} />
-              <span className="min-w-[7rem] font-medium">{countryName(v.country)}</span>
-              <span className="text-[14px] text-ink-soft">{pathLabel(v.path)}</span>
+              <span className="min-w-[7rem] text-[14.5px] font-semibold">{countryName(v.country)}</span>
+              <span className="text-[13.5px] text-ink-soft">{pathLabel(v.path)}</span>
               {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
               {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
               {v.geo && (
@@ -95,7 +102,7 @@ export default function LiveVisitors() {
                   target="_blank"
                   rel="noreferrer"
                   dir="ltr"
-                  className="inline-flex min-h-9 items-center gap-1 rounded-full bg-calm-wash px-2.5 text-[12px] font-medium text-calm-deep hover:bg-calm-wash/70"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full bg-calm-wash px-2.5 text-[12px] font-semibold text-calm-deep hover:bg-calm-wash/70"
                   title="موقع الزائر التقريبي (بسماح منه)"
                 >
                   <MapPinIcon className="size-3.5" aria-hidden="true" />
@@ -115,7 +122,7 @@ export default function LiveVisitors() {
             {located.slice(0, 6).map((l) => (
               <li key={`${l.id}-${l.at ?? l.seen_at ?? ""}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
                 <Flag cc={l.country} />
-                <span className="text-[14px] font-medium">{countryName(l.country)}</span>
+                <span className="text-[14px] font-semibold">{countryName(l.country)}</span>
                 <span className="text-[13px] text-ink-soft">{pathLabel(l.path)}</span>
                 <MapLink lat={l.lat} lng={l.lng} className="!min-h-9 !px-2.5 !text-[12px]" />
                 {l.accuracy != null && <span className="text-[12px] text-ink-soft">±{l.accuracy} م</span>}

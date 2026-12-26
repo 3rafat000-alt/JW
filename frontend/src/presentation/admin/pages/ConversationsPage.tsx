@@ -202,8 +202,8 @@ export default function ConversationsPage() {
                         onClick={() => setSelected(c.id)}
                         aria-current={selected === c.id}
                         className={cx(
-                          "flex w-full gap-3 border-b border-line/70 px-4 py-3.5 text-start transition-colors hover:bg-sand/60",
-                          selected === c.id && "bg-sand",
+                          "flex w-full gap-3 border-b border-line/70 border-s-[3px] px-4 py-3.5 text-start transition-colors hover:bg-sand/60",
+                          selected === c.id ? "border-s-bronze bg-sand" : "border-s-transparent",
                         )}
                       >
                         <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-sand-deep/70 text-bronze-deep">
@@ -316,9 +316,9 @@ function ConversationView({ id, onBack, onChanged }: { id: number; onBack: () =>
           <ArrowRightIcon className="size-5" />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold" dir="auto">{contactTitle(c)}</p>
-          <p className="flex flex-wrap items-center gap-2 text-[13px] text-ink-soft">
-            {c.channel === "whatsapp" ? "واتساب" : "الموقع"} · <span dir="ltr">{c.ref_code}</span>
+          <p className="truncate text-[15px] font-bold" dir="auto">{contactTitle(c)}</p>
+          <p className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-soft">
+            {c.channel === "whatsapp" ? "واتساب" : "الموقع"} · <span dir="ltr">{c.ref_code}</span> · {c.messages.length} رسالة
             {c.human_controlled
               ? <Badge tone="ink"><HandRaisedIcon className="size-3" />بيدكِ</Badge>
               : <Badge tone="calm"><SparklesIcon className="size-3" />بيد المساعد</Badge>}

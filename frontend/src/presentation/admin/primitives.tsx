@@ -22,19 +22,21 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[var(--jw-z-toast,70)] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[var(--jw-z-toast,70)] flex flex-col items-center gap-2 px-4 lg:bottom-7" aria-live="polite">
         {list.map((t) => (
           <div
             key={t.id}
             role="status"
             className={cx(
-              "pointer-events-auto flex w-full max-w-md items-start gap-2 rounded-2xl border px-4 py-3 text-[15px] leading-6 shadow-[var(--jw-shadow-lift)]",
-              t.kind === "ok" ? "border-calm/30 bg-calm-wash text-calm-deep" : "border-danger/30 bg-[#f6e6e2] text-danger",
+              "pointer-events-auto flex w-full max-w-md items-start gap-2.5 rounded-2xl border px-4 py-3 text-[15px] leading-6 shadow-[var(--adm-shadow-lg)] backdrop-blur",
+              t.kind === "ok" ? "border-calm/30 bg-calm-wash/95 text-calm-deep" : "border-danger/30 bg-[#f9e9e5]/95 text-danger",
             )}
           >
-            {t.kind === "ok" ? <CheckCircleIcon className="mt-0.5 size-5 shrink-0" /> : <ExclamationTriangleIcon className="mt-0.5 size-5 shrink-0" />}
+            <span className={cx("mt-0.5 grid size-6 shrink-0 place-items-center rounded-full", t.kind === "ok" ? "bg-calm text-white" : "bg-danger text-white")}>
+              {t.kind === "ok" ? <CheckCircleIcon className="size-4" aria-hidden="true" /> : <ExclamationTriangleIcon className="size-4" aria-hidden="true" />}
+            </span>
             <span className="min-w-0 flex-1">{t.text}</span>
-            <button type="button" onClick={() => dismiss(t.id)} aria-label="إغلاق التنبيه" className="grid size-7 shrink-0 place-items-center rounded-lg hover:bg-black/5">
+            <button type="button" onClick={() => dismiss(t.id)} aria-label="إغلاق التنبيه" className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-black/5">
               <XMarkIcon className="size-4" />
             </button>
           </div>
@@ -45,23 +47,34 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 }
 
 /* ——— ترويسة الصفحة ——— */
-export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+export function PageHeader({
+  title, subtitle, actions, eyebrow,
+}: {
+  title: string; subtitle?: string; actions?: React.ReactNode; eyebrow?: string;
+}) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-5">
+    <div className="adm-page-head">
       <div className="min-w-0">
-        <h1 className="text-[1.6rem] font-semibold leading-tight tracking-tight text-ink md:text-[1.85rem]">{title}</h1>
-        {subtitle && <p className="mt-1.5 max-w-3xl text-[15px] leading-7 text-ink-soft">{subtitle}</p>}
+        {eyebrow !== "" && (
+          <p className="adm-page-eyebrow">
+            <span className="inline-block h-px w-6 bg-bronze" aria-hidden="true" />
+            {eyebrow ?? "مساحة جواهر"}
+          </p>
+        )}
+        <h1 className="adm-page-title">{title}</h1>
+        {subtitle && <p className="adm-page-sub">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
+/* ——— البطاقة ——— */
 const CARD_TONES = {
-  paper: "bg-white/85",
-  sand: "bg-sand/50",
-  calm: "bg-calm-wash",
-  ink: "bg-ink text-paper",
+  paper: "",
+  sand: "adm-card--sand",
+  calm: "adm-card--calm",
+  ink: "adm-card--ink",
 };
 
 export function Card({
@@ -72,14 +85,14 @@ export function Card({
   tone?: keyof typeof CARD_TONES;
 }) {
   return (
-    <section className={cx("rounded-2xl border border-line shadow-[var(--jw-shadow-soft)]", CARD_TONES[tone], pad && "p-5", className)}>
+    <section className={cx("adm-card", CARD_TONES[tone], pad && "adm-card--pad", className)}>
       {(title || actions) && (
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <div className="adm-card-head">
           <div className="flex min-w-0 items-start gap-2.5">
-            {icon && <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-sand text-bronze-deep" aria-hidden="true">{icon}</span>}
+            {icon && <span className="adm-icon-chip" aria-hidden="true">{icon}</span>}
             <div className="min-w-0">
-              {title && <h2 className="font-semibold leading-tight text-ink">{title}</h2>}
-              {subtitle && <p className="mt-0.5 text-[13px] leading-6 text-ink-soft">{subtitle}</p>}
+              {title && <h2 className="adm-card-title">{title}</h2>}
+              {subtitle && <p className="adm-card-sub">{subtitle}</p>}
             </div>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -90,27 +103,30 @@ export function Card({
   );
 }
 
-/** بطاقة مؤشّر: عنوان + قيمة كبيرة + تلميح + دلتا اختيارية. */
+/* ——— بطاقة مؤشّر ——— */
 export function StatCard({
   label, value, hint, icon, delta, tone = "default",
 }: {
   label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode; delta?: React.ReactNode;
   tone?: "default" | "calm" | "bronze" | "ink";
 }) {
-  const tones = {
-    default: "bg-white/85",
-    calm: "bg-calm-wash/70",
-    bronze: "bg-[#f7efe4]",
-    ink: "bg-ink text-paper",
-  };
+  const tones = { default: "", calm: "adm-stat--calm", bronze: "adm-stat--bronze", ink: "adm-stat--ink" };
+  const light = tone === "ink";
   return (
-    <section className={cx("rounded-2xl border border-line p-4 shadow-[var(--jw-shadow-soft)]", tones[tone])}>
+    <section className={cx("adm-stat adm-rise", tones[tone])}>
       <div className="flex items-center gap-2">
-        {icon && <span className={cx("grid size-8 place-items-center rounded-lg", tone === "ink" ? "bg-white/10 text-paper" : "bg-sand text-bronze-deep")} aria-hidden="true">{icon}</span>}
-        <p className={cx("text-[13px] font-medium", tone === "ink" ? "text-paper/75" : "text-ink-soft")}>{label}</p>
+        {icon && (
+          <span
+            className={cx("grid size-8 shrink-0 place-items-center rounded-lg", light ? "bg-white/10 text-paper" : "bg-white/80 text-bronze-deep ring-1 ring-line/70")}
+            aria-hidden="true"
+          >
+            {icon}
+          </span>
+        )}
+        <p className={cx("text-[12.5px] font-semibold", light ? "text-paper/80" : "text-ink-soft")}>{label}</p>
       </div>
-      <p className="mt-2 text-[1.9rem] font-semibold leading-none tabular-nums">{value}</p>
-      {hint && <p className={cx("mt-1 text-[12px]", tone === "ink" ? "text-paper/65" : "text-ink-soft/90")}>{hint}</p>}
+      <p className="adm-stat__value">{value}</p>
+      {hint && <p className={cx("mt-1 text-[12px]", light ? "text-paper/65" : "text-ink-soft/90")}>{hint}</p>}
       {delta}
     </section>
   );
@@ -124,23 +140,18 @@ type BtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 export function Btn({ variant = "secondary", size = "md", loading, className, children, disabled, ...rest }: BtnProps) {
   const v = {
-    primary: "bg-calm text-white hover:bg-calm-deep",
-    bronze: "bg-bronze text-white hover:bg-bronze-deep",
-    secondary: "border border-line bg-white text-ink hover:bg-sand",
-    ghost: "text-ink-soft hover:bg-sand hover:text-ink",
-    danger: "border border-danger/30 bg-white text-danger hover:bg-[#f6e6e2]",
+    primary: "adm-btn--primary",
+    bronze: "adm-btn--bronze",
+    secondary: "adm-btn--secondary",
+    ghost: "adm-btn--ghost",
+    danger: "adm-btn--danger",
   }[variant];
   return (
     <button
       type="button"
       {...rest}
       disabled={disabled || loading}
-      className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        size === "sm" ? "min-h-11 px-3.5 text-[14px]" : "min-h-12 px-5 text-[15px]",
-        v,
-        className,
-      )}
+      className={cx("adm-btn", size === "sm" && "adm-btn--sm", v, className)}
     >
       {loading && <Spinner className="size-4" />}
       {children}
@@ -159,32 +170,27 @@ export function Spinner({ className }: { className?: string }) {
 
 /* ——— الشارات ——— */
 const TONES = {
-  neutral: "bg-sand text-ink-soft",
-  calm: "bg-calm-wash text-calm-deep",
-  bronze: "bg-[#efe3d3] text-bronze-deep",
-  danger: "bg-[#f6e6e2] text-danger",
-  ink: "bg-ink text-paper",
+  neutral: "adm-badge--neutral",
+  calm: "adm-badge--calm",
+  bronze: "adm-badge--bronze",
+  danger: "adm-badge--danger",
+  ink: "adm-badge--ink",
 };
 export function Badge({ tone = "neutral", children, className }: { tone?: keyof typeof TONES; children: React.ReactNode; className?: string }) {
-  return (
-    <span className={cx("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12px] font-medium", TONES[tone], className)}>
-      {children}
-    </span>
-  );
+  return <span className={cx("adm-badge", TONES[tone], className)}>{children}</span>;
 }
 
 /* ——— الحقول ——— */
-export const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30";
+export const inputCls = "adm-input";
 
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; children: React.ReactNode; htmlFor?: string }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block text-[15px] font-medium text-ink">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold text-ink">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1.5 text-[13px] leading-6 text-ink-soft">{hint}</p>}
+      {hint && <p className="mt-1.5 text-[12.5px] leading-6 text-ink-soft">{hint}</p>}
     </div>
   );
 }
@@ -202,11 +208,11 @@ export function LoadingBlock({ label = "جارٍ التحميل…" }: { label?:
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-      <span className="grid size-12 place-items-center rounded-full bg-sand text-bronze">
-        <InboxIcon className="size-6" aria-hidden="true" />
+      <span className="grid size-14 place-items-center rounded-2xl bg-sand text-bronze" aria-hidden="true">
+        <InboxIcon className="size-7" />
       </span>
       <h3 className="font-semibold text-ink">{title}</h3>
-      {text && <p className="max-w-sm text-[15px] leading-7 text-ink-soft">{text}</p>}
+      {text && <p className="max-w-sm text-[14.5px] leading-7 text-ink-soft">{text}</p>}
       {action && <div className="mt-2">{action}</div>}
     </div>
   );
@@ -215,8 +221,8 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-14 text-center" role="alert">
-      <span className="grid size-12 place-items-center rounded-full bg-[#f6e6e2] text-danger">
-        <ExclamationTriangleIcon className="size-6" aria-hidden="true" />
+      <span className="grid size-14 place-items-center rounded-2xl bg-[#f7e3df] text-danger" aria-hidden="true">
+        <ExclamationTriangleIcon className="size-7" />
       </span>
       <p className="max-w-md text-[15px] leading-7 text-ink">{message}</p>
       {onRetry && (
@@ -257,7 +263,7 @@ export function Dialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 p-0 sm:items-center sm:p-6"
+      className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -268,11 +274,11 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl bg-paper shadow-2xl outline-none sm:rounded-3xl"
+        className="adm-rise flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-3xl border border-line bg-paper shadow-[var(--adm-shadow-lg)] outline-none sm:rounded-3xl"
       >
         <header className="flex items-center justify-between border-b border-line px-5 py-4">
-          <h2 className="text-lg font-semibold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="إغلاق" className="grid size-11 place-items-center rounded-lg text-ink-soft hover:bg-sand">
+          <h2 className="text-lg font-bold text-ink">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="إغلاق" className="grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-sand">
             <XMarkIcon className="size-5" />
           </button>
         </header>
@@ -316,7 +322,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center"
+      className="relative inline-flex h-11 w-14 shrink-0 items-center justify-center rounded-full"
     >
       <span className={cx("relative h-7 w-12 rounded-full transition-colors", checked ? "bg-calm" : "bg-sand-deep")}>
         <span className={cx("absolute top-0.5 size-6 rounded-full bg-white shadow transition-all duration-200", checked ? "right-[1.375rem]" : "right-0.5")} />
