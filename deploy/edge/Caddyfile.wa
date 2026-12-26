@@ -1,0 +1,69 @@
+# The only path between the application and the WhatsApp bridge (service wa-gate). The bridge shares no network
+# with the application. Never published.
+{
+	admin off
+	auto_https off
+	persist_config off
+	# no trusted_proxies: no forwarding header is ever believed here
+}
+
+http://:8089 {
+	bind 127.0.0.1
+	respond "ok" 200
+}
+
+# bridge -> application: POST /api/whatsapp/<name> and nothing else. The application still checks the secret.
+http://:8082 {
+	# raw request line: no encoding, dot segments or double slash can match
+	@whatsapp {
+		method POST
+		vars_regexp {http.request.orig_uri} ^/api/whatsapp/[A-Za-z0-9_-]+(\?[^#]*)?$
+	}
+	route {
+		request_body @whatsapp {
+			max_size 25MiB
+		}
+		request_header -CF-Connecting-IP
+		request_header -True-Client-IP
+		request_header -X-Real-IP
+		request_header -X-Forwarded-*
+		request_header -Forwarded
+		request_header -X-Original-URL
+		request_header -X-Rewrite-URL
+		request_header -X-HTTP-Method-Override
+		request_header -Proxy
+		reverse_proxy @whatsapp backend:9000 {
+			# the proxy would add its own forwarding headers: the application gets none
+			header_up -X-Forwarded-For
+			header_up -X-Forwarded-Host
+			header_up -X-Forwarded-Proto
+			transport fastcgi {
+				root /var/www/public
+				env SCRIPT_FILENAME /var/www/public/index.php
+				env SCRIPT_NAME /index.php
+				# the peer itself, never a header
+				env REMOTE_ADDR {remote_host}
+				env HTTPS "{$JW_HTTPS_FLAG}"
+				read_timeout 160s
+			}
+		}
+		respond 404
+	}
+}
+
+# application -> bridge: only the routes the application uses. The bridge still checks the secret.
+http://:3101 {
+	@status {
+		method GET
+		path /status
+	}
+	@command {
+		method POST
+		path /send /resolve /restart /logout
+	}
+	route {
+		reverse_proxy @status wa-bridge:3101
+		reverse_proxy @command wa-bridge:3101
+		respond 404
+	}
+}

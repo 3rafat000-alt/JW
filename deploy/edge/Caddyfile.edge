@@ -1,0 +1,284 @@
+# PUBLIC edge of the JW server stack. Port of ../../nginx-public.conf (CASE-20261129-037) to Caddy.
+# DEFAULT DENY: only paths in the map below are served. API docs, ads-agent, whatsapp webhooks and bridge,
+# sanctum, /up and storage are not listed. TLS ends before this proxy (tunnel later, ssh -L for the trial).
+{
+	admin off
+	auto_https off
+	persist_config off
+	order rate_limit before request_body
+	servers {
+		# The only published port is on the server's 127.0.0.1: the local tunnel and ssh arrive from the ingress
+		# network's gateway. Other containers do not, so their CF-Connecting-IP is ignored. Limit: any local
+		# process on the server also arrives from that address.
+		trusted_proxies static {$JW_TRUSTED_PEER:127.0.0.1/32}
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+(jw_headers) {
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=()"
+		Content-Security-Policy "{jw_csp}"
+		-X-Powered-By
+		-Access-Control-Allow-Origin
+		-Server
+		-Via
+		defer
+	}
+	# admin responses are never cached; everything else keeps what the app sent
+	header @jw_admin {
+		Cache-Control "no-store, private"
+		defer
+	}
+}
+
+(jw_maps) {
+	map {path} {jw_csp} {
+		~^/(api/)?admin(/|$) "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://flagcdn.com; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+		default "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
+	}
+}
+
+(jw_upstream) {
+	header_up Host {host}
+	header_up X-Forwarded-Proto {$JW_PUBLIC_PROTO:https}
+	header_up X-Forwarded-Host {host}
+	header_up X-Forwarded-For {client_ip}
+	# the API throttles on this header: give it exactly the address the edge limited
+	header_up CF-Connecting-IP {client_ip}
+	header_up -Forwarded
+	header_up -X-Original-URL
+	header_up -X-Rewrite-URL
+	header_up -X-HTTP-Method-Override
+	header_up -X-Middleware-Subrequest
+	header_up -Next-Action
+}
+
+# container healthcheck only (loopback inside the container)
+http://:8089 {
+	bind 127.0.0.1
+	respond "ok" 200
+}
+
+http://:8080 {
+	@jw_admin path_regexp ^/(api/)?admin(/|$)
+	import jw_maps
+
+	# ---- route table: path -> class and allowed methods. Anything not listed is "deny" ----
+	# methods are space separated (a space cannot occur inside a request method)
+	map {path} {jw_class} {jw_methods} {
+		~^/$                                                   page       " GET HEAD "
+		~^/(privacy|s)$                                        page       " GET HEAD "
+		~^/s/[a-z0-9-]+$                                       page       " GET HEAD "
+		~^/(k|q|u)$                                             page       " GET HEAD "
+		~^/(k|q|u)/[a-z0-9-]+$                                  page       " GET HEAD "
+		~^/(sitemap\.xml|favicon\.ico|brand/[A-Za-z0-9_-]+\.(svg|jpg|png|webp))$ page " GET HEAD "
+		~^/_next/static/[A-Za-z0-9_~./-]+$                     nextstatic " GET HEAD "
+		~^/admin(/(login|ads|assistant|conversations|conversions|knowledge|learning|notifications|whatsapp))?$ page " GET HEAD "
+		~^/admin/(manifest\.webmanifest|sw\.js)$               page       " GET HEAD "
+		~^/admin-icons/(icon-192|icon-512|maskable-512|badge-72)\.png$ page " GET HEAD "
+
+		~^/api/admin/login$                                    login      " POST "
+		~^/api/admin/(me|stats|badges|health|live|ads|push/config|conversations|conversations/counts|whatsapp/status)$ admin " GET HEAD "
+		~^/api/admin/(logout|push/test|whatsapp/restart|whatsapp/logout)$ admin " POST "
+		~^/api/admin/ads/proposals/(accept-all|[0-9]+/(accept|reject))$ admin " POST "
+		~^/api/admin/push/subscribe$                           admin      " POST DELETE "
+		~^/api/admin/push/prefs$                               admin      " PUT "
+		~^/api/admin/assistant$                                admin_big  " GET HEAD PUT "
+		~^/api/admin/assistant/test$                           admin_big_slow " POST "
+		~^/api/admin/learning$                                 admin      " GET HEAD "
+		~^/api/admin/learning/(run|[0-9]+/(approve|reject))$   admin_slow " POST "
+		~^/api/admin/knowledge$                                admin_big  " GET HEAD POST "
+		~^/api/admin/knowledge/[0-9]+$                         admin_big  " PUT DELETE "
+		~^/api/admin/conversations/[0-9]+$                     admin      " GET HEAD PATCH "
+		~^/api/admin/conversations/[0-9]+/(messages|takeover|release)$ admin " POST "
+		~^/api/admin/conversions$                              admin      " GET HEAD POST "
+		~^/api/admin/sheets$                                   admin_big_slow " GET HEAD PUT DELETE "
+		~^/api/admin/sheets/(backfill|rebuild)$                admin_slow " POST "
+
+		~^/api/public/config$                                  api        " GET HEAD "
+		~^/api/public/events$                                  events     " POST "
+		~^/api/public/presence$                                api        " POST "
+		~^/api/public/chat/sessions$                           start      " POST "
+		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}$          api        " GET HEAD "
+		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}/messages$ chat       " POST "
+		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}/handoff$  handoff    " POST "
+		default                                                deny       ""
+	}
+	# login limiter key: IPv6 grouped by /64 when written uncompressed
+	map {client_ip} {jw_login_key} {
+		~^((?:[0-9A-Fa-f]{1,4}:){4}) "${1}"
+		default "{client_ip}"
+	}
+
+	import jw_headers
+
+	# host names this edge answers for (public name, plus loopback for the private trial)
+	@badhost not host {$JW_EDGE_HOSTS:jw.zanjour.com 127.0.0.1 localhost}
+	# raw request line: encoded ASCII, backslash, double slash, dot segments, .php, ";"
+	@raw vars_regexp {http.request.orig_uri} "^[^?]*(%[0-7][0-9A-Fa-f]|\\\\|//|/\.\.?(/|\?|$)|\.[Pp][Hh][Pp]|;)"
+
+	@robots {
+		path_regexp ^/robots\.txt$
+	}
+	@denied vars {jw_class} deny
+	@page_method expression `{jw_class} in ["page", "nextstatic"] && !string({jw_methods}).contains(" " + {method} + " ")`
+	@api_method expression `!({jw_class} in ["page", "nextstatic", "deny"]) && !string({jw_methods}).contains(" " + {method} + " ")`
+
+	@c_page vars {jw_class} page
+	@c_nextstatic vars {jw_class} nextstatic
+	@c_login vars {jw_class} login
+	@c_admin vars {jw_class} admin admin_big admin_slow admin_big_slow
+	@c_api vars {jw_class} api
+	@c_events vars {jw_class} events
+	@c_start vars {jw_class} start
+	@c_handoff vars {jw_class} handoff
+	@c_chat vars {jw_class} chat
+
+	@big vars {jw_class} admin_big admin_big_slow
+	@small vars {jw_class} login
+	@normal not vars {jw_class} login admin_big admin_big_slow
+
+	@web vars {jw_class} page nextstatic
+	@api_slow vars {jw_class} admin_slow admin_big_slow
+	@api_fast vars {jw_class} login admin admin_big api events start handoff chat
+
+	route {
+		respond @raw 404
+		respond @badhost 404
+		header @robots Content-Type "text/plain; charset=utf-8"
+		respond @robots "User-agent: *
+Disallow: /
+" 200
+		respond @denied 404
+		respond @page_method 403
+		respond @api_method 405
+
+		# limits: nginx "rate r, burst b nodelay" becomes b+1 requests per (b+1)/r seconds (sliding window).
+		# In memory, reset when this container restarts.
+		rate_limit @c_page {
+			zone page {
+				key {client_ip}
+				events 61
+				window 2s
+			}
+		}
+		rate_limit @c_nextstatic {
+			zone nextstatic {
+				key {client_ip}
+				events 151
+				window 5s
+			}
+		}
+		# login: per visitor first, then a ceiling for everybody (a per-visitor refusal does not consume it)
+		rate_limit @c_login {
+			zone login {
+				key {jw_login_key}
+				events 5
+				window 60s
+			}
+		}
+		rate_limit @c_login {
+			zone login_all {
+				key all
+				events 21
+				window 63s
+			}
+		}
+		rate_limit @c_admin {
+			zone admin {
+				key {client_ip}
+				events 41
+				window 4s
+			}
+		}
+		rate_limit @c_api {
+			zone api {
+				key {client_ip}
+				events 21
+				window 4s
+			}
+		}
+		rate_limit @c_events {
+			zone events {
+				key {client_ip}
+				events 31
+				window 6s
+			}
+		}
+		rate_limit @c_start {
+			zone start {
+				key {client_ip}
+				events 6
+				window 36s
+			}
+		}
+		rate_limit @c_start {
+			zone start_all {
+				key all
+				events 11
+				window 110s
+			}
+		}
+		rate_limit @c_handoff {
+			zone handoff {
+				key {client_ip}
+				events 4
+				window 48s
+			}
+		}
+		# المحادثة الذكية تستهلك الـ AI المدفوع: حدّ لكل زائر ثم سقف عام للجميع
+		rate_limit @c_chat {
+			zone chat {
+				key {client_ip}
+				events 21
+				window 60s
+			}
+		}
+		rate_limit @c_chat {
+			zone chat_all {
+				key all
+				events 11
+				window 330s
+			}
+		}
+
+		request_body @small {
+			max_size 4KiB
+		}
+		request_body @big {
+			max_size 256KiB
+		}
+		request_body @normal {
+			max_size 64KiB
+		}
+
+		reverse_proxy @web web:3000 {
+			import jw_upstream
+		}
+		reverse_proxy @api_slow api:8081 {
+			import jw_upstream
+			transport http {
+				response_header_timeout 150s
+			}
+		}
+		reverse_proxy @api_fast api:8081 {
+			import jw_upstream
+			transport http {
+				response_header_timeout 90s
+			}
+		}
+		respond 404
+	}
+
+	handle_errors {
+		import jw_maps
+		import jw_headers
+		respond "{err.status_code}" {err.status_code}
+	}
+}

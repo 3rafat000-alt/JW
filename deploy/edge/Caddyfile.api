@@ -1,0 +1,42 @@
+# Internal API front for php-fpm (port of ../../nginx-api.conf). Never published: only the edge reaches it
+# (network edge_api). The WhatsApp bridge uses Caddyfile.wa and never this listener.
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		# CF-Connecting-IP is believed from the edge container's fixed address only
+		trusted_proxies static {$JW_EDGE_API_IP:127.0.0.1}/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+http://:8089 {
+	bind 127.0.0.1
+	respond "ok" 200
+}
+
+http://:8081 {
+	request_body {
+		max_size 25MiB
+	}
+	@dot path_regexp /\.
+	route {
+		respond @dot 403
+		handle_path /storage/* {
+			root * /srv/storage/app/public
+			file_server
+		}
+		reverse_proxy backend:9000 {
+			transport fastcgi {
+				root /var/www/public
+				env SCRIPT_FILENAME /var/www/public/index.php
+				env SCRIPT_NAME /index.php
+				# client address as limited by the edge: the app throttles logins on it
+				env REMOTE_ADDR {client_ip}
+				env HTTPS "{$JW_HTTPS_FLAG}"
+				read_timeout 160s
+			}
+		}
+	}
+}
