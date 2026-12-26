@@ -28,7 +28,7 @@ export default function ChatWidget({ open, onOpenChange }: { open: boolean; onOp
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="fixed bottom-6 end-6 z-[var(--jw-z-sticky)] hidden min-h-[56px] items-center gap-2.5 bg-ink px-6 text-[1rem] font-semibold text-paper transition-colors hover:bg-[#8a1d2f] md:inline-flex"
+          className="fixed bottom-6 end-6 z-[var(--jw-z-sticky)] hidden min-h-[56px] items-center gap-2.5 bg-[#c84458] px-6 text-[1rem] font-semibold text-white transition-colors hover:bg-[#a52b40] md:inline-flex"
         >
           <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
           احكي لي هنا

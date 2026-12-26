@@ -78,7 +78,7 @@ const isActive = (path: string, href: string) => (href === "/admin" ? path === "
 
 function NavCount({ n, label, collapsed }: { n: number; label: string; collapsed?: boolean }) {
   if (!n) return null;
-  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#8a1d2f] ring-2 ring-paper" />;
+  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#c84458] ring-2 ring-paper" />;
   return (
     <span aria-label={`${n} ${label}`} className="adm-count">
       {n > 99 ? "99+" : n}
@@ -163,7 +163,7 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
   const safeIndex = Math.min(active, Math.max(0, matches.length - 1));
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-ink/50 p-4 pt-[9vh] backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-black/70 p-4 pt-[9vh] backdrop-blur-[3px]" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label="بحث سريع في صفحات اللوحة" className="adm-rise w-full max-w-lg overflow-hidden rounded-3xl border border-line bg-paper shadow-[var(--adm-shadow-lg)]">
         <div className="flex items-center gap-2.5 border-b border-line px-4">
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sand text-bronze-deep"><MagnifyingGlassIcon className="size-5" aria-hidden="true" /></span>
@@ -352,7 +352,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {!collapsed && (
                 <>
                   <div className="adm-sidebar-card mb-2 flex items-center gap-2.5">
-                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-[#0a0a0a]">
+                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f6f4ef] text-sm font-bold text-[#0a0a0a]">
                       {(user?.name ?? "م").slice(0, 1)}
                     </span>
                     <span className="min-w-0 flex-1">
@@ -364,7 +364,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     href="/admin/whatsapp"
                     className={cx(
                       "mb-2 flex items-center gap-2 rounded-2xl border px-3 py-2 text-[12px] font-medium transition-colors",
-                      waOk ? "border-white/25 bg-transparent text-white/85" : "border-[#8a1d2f] bg-[#8a1d2f]/25 text-[#f4c7ce]",
+                      waOk ? "border-white/25 bg-transparent text-white/85" : "border-[#c84458] bg-[#c84458]/25 text-[#f4c7ce]",
                     )}
                   >
                     {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
@@ -502,7 +502,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
           {/* ——— درج القائمة للجوال والتابلت ——— */}
           {drawerOpen && (
-            <div className="fixed inset-0 z-[70] bg-ink/50 backdrop-blur-[2px] lg:hidden" onClick={() => setDrawerOpen(false)}>
+            <div className="fixed inset-0 z-[70] bg-black/70 lg:hidden" onClick={() => setDrawerOpen(false)}>
               <aside
                 role="dialog"
                 aria-modal="true"

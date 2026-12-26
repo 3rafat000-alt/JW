@@ -30,9 +30,9 @@ export function WhatsAppButton({
   const url = waUrl();
   const style =
     variant === "solid"
-      ? "bg-[#8a1d2f] text-white hover:bg-[#651420]"
+      ? "bg-[#c84458] text-white hover:bg-[#a52b40]"
       : variant === "dark"
-        ? "border border-paper/40 bg-transparent text-paper hover:bg-paper hover:text-ink"
+        ? "border border-white/40 bg-transparent text-white hover:bg-white hover:text-black"
         : "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand";
   return (
     <a
@@ -72,7 +72,7 @@ export function ChatButton({
   const style =
     variant === "outline"
       ? "border border-ink/35 text-ink hover:border-ink hover:bg-sand"
-      : "border border-paper/40 text-paper hover:bg-paper hover:text-ink";
+      : "border border-white/40 text-white hover:bg-white hover:text-black";
   return (
     <button
       type="button"
@@ -99,7 +99,7 @@ export function WhatsAppNumberLine({ source, className = "" }: { source: string;
         rel="noopener noreferrer"
         dir="ltr"
         onClick={() => attributionTracker.track("whatsapp_click", { source })}
-        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#8a1d2f] underline decoration-[#8a1d2f] underline-offset-4 transition-colors hover:text-[#651420]"
+        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#e36a7e] underline decoration-[#8a1d2f] underline-offset-4 transition-colors hover:text-[#f0b3bd]"
       >
         {waDisplay}
       </a>

@@ -99,7 +99,7 @@ export default function WhatsappPage() {
           <Card title="حالة الاتصال" subtitle={meta.hint} icon={<DevicePhoneMobileIcon className="size-5" />}>
             {st.state === "qr" && (
               <div className="flex flex-col items-center gap-4 text-center">
-                <div className="grid size-72 place-items-center rounded-3xl border border-line bg-white p-2 shadow-[var(--jw-shadow-soft)]">
+                <div className="grid size-72 place-items-center rounded-3xl border border-line bg-[#ffffff] p-2 shadow-[var(--jw-shadow-soft)]">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={img} alt="رمز QR لربط واتساب" className="size-full" />

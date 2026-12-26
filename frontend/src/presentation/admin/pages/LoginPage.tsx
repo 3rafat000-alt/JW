@@ -51,7 +51,7 @@ export default function LoginPage() {
           <ul className="mt-10 space-y-3 text-[13.5px] text-white/80">
             {POINTS.map((p) => (
               <li key={p} className="flex items-start gap-3">
-                <span aria-hidden="true" className="mt-2.5 block size-1.5 shrink-0 bg-[#8a1d2f]" />
+                <span aria-hidden="true" className="mt-2.5 block size-1.5 shrink-0 bg-[#c84458]" />
                 <span className="leading-7">{p}</span>
               </li>
             ))}
@@ -60,7 +60,7 @@ export default function LoginPage() {
 
         {/* نموذج الدخول */}
         <form onSubmit={submit} className="flex flex-col justify-center p-7 sm:p-9">
-          <p className="mb-2 text-[0.72rem] font-bold tracking-[0.06em] text-[#8a1d2f]">دخول خاص</p>
+          <p className="mb-2 text-[0.72rem] font-bold tracking-[0.06em] text-[#e36a7e]">دخول خاص</p>
           <h2 className="text-[1.55rem] font-bold leading-tight text-ink">أهلاً بعودتكِ 🤍</h2>
           <p className="mb-7 mt-2 text-[14px] leading-7 text-ink-soft">أدخلي كلمة المرور للدخول إلى لوحة إدارة مجلس نهلى الخاص.</p>
 
@@ -90,7 +90,7 @@ export default function LoginPage() {
               </div>
             </Field>
             {err && (
-              <p role="alert" className="border-s-2 border-[#8a1d2f] bg-[#f5e8ea] px-3.5 py-2.5 text-[13.5px] leading-6 text-[#651420]">
+              <p role="alert" className="border-s-2 border-[#c84458] bg-[#2a1519] px-3.5 py-2.5 text-[13.5px] leading-6 text-[#f0b3bd]">
                 {err}
               </p>
             )}

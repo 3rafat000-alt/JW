@@ -1,39 +1,38 @@
 /* =========================================================================
    Brand Tokens — «مجلس نهلى الخاص» — نهلى آل شامان
-   هوية أحادية فاخرة: أبيض/عاجي أساس، أسود/رمادي فحمي، ولون مميز واحد للجذب.
-   توزيع اللون المطبَّق: 60% مساحات بيضاء · 30% أسود ورمادي محايد · 10% عنّابي مميّز.
-   لا تدرّجات لونية ولا ظلال ثقيلة — خطوط حادّة وتباين عالٍ.
-   المصدر الوحيد للحقيقة للألوان والمسافات والحركة.
+   هوية داكنة فاخرة حادّة: أسود عميق + أبيض ناصع + رمادي هادئ + لون مميز واحد (عنّابي).
+   توزيع اللون المطبَّق: 60% أسود/فحمي عميق · 30% أبيض/رمادي محايد · 10% عنّابي للجذب.
+   لا تدرّجات لونية، بلا ظلال، حواف حادّة وتباين عالٍ.
    ========================================================================= */
 :root {
-  /* ----- Palette — Neutral Luxury ----- */
-  --jw-ivory: #ffffff;
-  --jw-ivory-deep: #f6f5f2;
-  --jw-sand: #f0efeb;
-  --jw-sand-deep: #e1dfd8;
-  --jw-paper: #ffffff;
+  /* ----- Palette — Dark Luxury Neutral ----- */
+  --jw-ivory: #0b0b0b;
+  --jw-ivory-deep: #111110;
+  --jw-sand: #151514;
+  --jw-sand-deep: #1e1e1c;
+  --jw-paper: #121211;
 
-  --jw-ink: #0a0a0a;
-  --jw-ink-soft: #4a4946;
-  --jw-ink-muted: #7c7a74;
+  --jw-ink: #f6f4ef;
+  --jw-ink-soft: #aaa8a2;
+  --jw-ink-muted: #7e7c77;
 
-  --jw-line: #d6d3cc;
-  --jw-line-soft: #e9e7e1;
+  --jw-line: #2c2c29;
+  --jw-line-soft: #20201e;
 
   /* اللون المميز الوحيد (10%): عنّابي فاخر يجذب العين للزر والنقطة المهمة */
-  --jw-accent: #8a1d2f;
-  --jw-accent-deep: #651420;
-  --jw-accent-wash: #f5e8ea;
+  --jw-accent: #c84458;
+  --jw-accent-deep: #a52b40;
+  --jw-accent-wash: #2a1519;
 
   /* أسماء قديمة محفوظة للتوافق مع المكوّنات — كلها محايدة أو اللون المميز */
   --jw-bronze: var(--jw-accent);
-  --jw-bronze-deep: var(--jw-accent-deep);
-  --jw-gold: var(--jw-accent);
-  --jw-olive: var(--jw-ink);
-  --jw-olive-deep: #242422;
-  --jw-olive-wash: #f2f1ed;
+  --jw-bronze-deep: #e36a7e;
+  --jw-gold: #e36a7e;
+  --jw-olive: var(--jw-accent);
+  --jw-olive-deep: var(--jw-accent-deep);
+  --jw-olive-wash: #1b1417;
   --jw-rose: var(--jw-accent);
-  --jw-danger: var(--jw-accent);
+  --jw-danger: #e36a7e;
 
   /* ----- Semantic aliases ----- */
   --jw-surface: var(--jw-ivory);
@@ -56,14 +55,14 @@
   --jw-text-4xl: 3.15rem;
   --jw-leading-body: 1.9;
 
-  /* ----- Radii — حادّة بلا استدارة تقريبًا ----- */
+  /* ----- Radii — حادّة ----- */
   --jw-radius-sm: 0px;
   --jw-radius-md: 0px;
   --jw-radius-lg: 0px;
   --jw-radius-xl: 0px;
   --jw-radius-pill: 2px;
 
-  /* ----- Elevation — بلا ظلال (خطوط فقط) ----- */
+  /* ----- Elevation — بلا ظلال ----- */
   --jw-shadow-soft: none;
   --jw-shadow-lift: none;
   --jw-shadow-deep: none;

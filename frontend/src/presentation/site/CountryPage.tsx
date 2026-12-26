@@ -49,7 +49,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 max-w-xl border-s-2 border-[#8a1d2f] bg-paper px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
+              <p className="mt-6 max-w-xl border-s-2 border-[#c84458] bg-paper px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
                 {cfg.areas}
               </p>
             </div>
@@ -59,7 +59,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                 <div className="overflow-hidden border border-ink bg-white p-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/brand/portrait.jpg"
+                    src="/brand/portrait-nahla.jpg"
                     alt="الشيخة نهلى آل شامان"
                     width={400}
                     height={500}
