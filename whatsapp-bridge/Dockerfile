@@ -5,6 +5,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
+COPY scripts ./scripts
+RUN node scripts/patch-baileys.mjs
 COPY src ./src
 RUN mkdir /data && chown node:node /data
 USER node

@@ -1,8 +1,9 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import pino from 'pino';
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, Browsers } from '@whiskeysockets/baileys';
+import makeWASocket, { useMultiFileAuthState, fetchLatestBaileysVersion, Browsers } from '@whiskeysockets/baileys';
 import { config } from './config.js';
+import { decideReconnect } from './reconnect.js';
 import { digits, toJid, safeEqual, extractText, typingDelay, groupHistory, chunkHistory, pnUser } from './util.js';
 
 const log = pino({ level: process.env.LOG_LEVEL || 'info' });
@@ -11,6 +12,18 @@ let sock = null;
 let stopping = false;
 let attempts = 0; // محاولات إعادة الاتصال المتتالية (تأخير تدريجي حتى لا نُغرق واتساب)
 const sentIds = new Set(); // رسائل أرسلها الجسر نفسه، كي لا تُحسب كرسائل الشيخة
+let scheduled = null; // مؤقّت إعادة الاتصال الوحيد (يمنع فتح جلسات متوازية)
+let last515At = 0; // وقت آخر «إعادة التشغيل مطلوبة» — يحدث مباشرة بعد نجاح المسح
+let postPairingRetryUsed = false;
+
+const lidFlagPath = () => `${config.authDir}/.login-with-lid`;
+const usingLid = () => fs.existsSync(lidFlagPath());
+
+function scheduleConnect(delay) {
+  if (stopping) return;
+  if (scheduled) clearTimeout(scheduled);
+  scheduled = setTimeout(() => { scheduled = null; connect().catch((e) => log.error(e)); }, delay);
+}
 
 async function notifyLaravel(payload) {
   try {
@@ -67,35 +80,57 @@ async function connect() {
   // الجلسة المسجّلة سابقاً تُترك بهويتها الأصلية (تغيير هويتها يجعل واتساب يغلق الاتصال بـ428).
   // مطفأة افتراضياً (WA_FULL_HISTORY=1 لتفعيلها): هوية سطح المكتب قد ترفضها واتساب (428) فتعطّل الاتصال كله.
   const fresh = !auth.creds?.registered && process.env.WA_FULL_HISTORY === '1';
-  sock = makeWASocket({ version, auth, logger: pino({ level: 'silent' }), markOnlineOnConnect: false, syncFullHistory: fresh, ...(fresh ? { browser: Browsers.macOS('Desktop') } : {}) });
+  const loginWithLid = usingLid() && !!auth.creds?.me?.lid;
+  const socket = makeWASocket({ version, auth, logger: pino({ level: 'silent' }), markOnlineOnConnect: false, syncFullHistory: fresh, loginWithLid, ...(fresh ? { browser: Browsers.macOS('Desktop') } : {}) });
+  sock = socket;
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
+    if (sock !== socket) return; // event from an old, superseded socket
     if (qr) { state.state = 'qr'; state.qr = qr; }
     if (connection === 'connecting' && !qr) state.state = 'connecting';
     if (connection === 'open') {
-      attempts = 0;
-      state.state = 'connected'; state.qr = null; state.phone = digits(sock.user?.id?.split(':')[0]);
-      log.info({ phone: state.phone }, 'whatsapp connected');
+      attempts = 0; last515At = 0; postPairingRetryUsed = false;
+      state.state = 'connected'; state.qr = null; state.phone = digits(socket.user?.id?.split(':')[0]);
+      log.info({ phone: state.phone, login: loginWithLid ? 'lid' : 'phone' }, 'whatsapp connected');
     }
     if (connection === 'close') {
       state.state = 'disconnected'; state.qr = null;
       const code = lastDisconnect?.error?.output?.statusCode;
-      log.warn({ code, reason: lastDisconnect?.error?.message }, 'connection closed');
-      const conflict = /conflict|replaced/i.test(String(lastDisconnect?.error?.message || ''));
-      if (conflict) {
-        // جلسة أخرى بالحساب نفسه (جهاز مرتبط آخر أو مسح مزدوج): ليس خروجاً، فلا نمسح الجلسة ولا نُغرق بالمحاولات.
-        log.warn('session conflict: another linked device is using this account; retrying slowly');
-        if (!stopping) setTimeout(() => connect().catch((e) => log.error(e)), 20000);
-      } else if (code === DisconnectReason.loggedOut) {
+      const reason = String(lastDisconnect?.error?.message || '');
+      log.warn({ code, reason }, 'connection closed');
+      const postPairing = last515At > 0 && Date.now() - last515At < 180000;
+      const decision = decideReconnect({
+        code,
+        loginWithLid,
+        hasLid: !!auth.creds?.me?.lid,
+        postPairing,
+        postPairingRetryUsed,
+        attempts,
+      });
+      if (decision.action === 'restart') {
+        // 515: نجح المسح — نعيد الاتصال فوراً بالبيانات المحفوظة.
+        last515At = Date.now(); postPairingRetryUsed = false;
+        log.info('pairing completed (515); reconnecting with saved credentials');
+      } else if (decision.action === 'replaced') {
+        // 440: جهاز آخر أخذ الجلسة (ليس خروجاً).
+        log.warn('session replaced by another client; retrying slowly');
+      } else if (decision.action === 'switch-to-lid') {
+        // 401 بعد المسح مع دخول برقم الهاتف: نجرب دخول LID (Baileys #2248).
+        log.warn('post-pairing 401 with phone login; retrying with LID login');
+        try { fs.writeFileSync(lidFlagPath(), new Date().toISOString()); } catch (e) { log.error({ err: e.message }, 'lid flag write failed'); }
+      } else if (decision.action === 'post-pairing-retry') {
+        // 401 مؤقّت بعد 515 (Evolution API #2498): محاولة واحدة قبل مسح الجلسة.
+        postPairingRetryUsed = true;
+        log.warn('post-pairing 401; retrying once before clearing auth');
+      } else if (decision.action === 'clear-auth') {
         // فُصل الرقم من الهاتف: الجلسة ميتة. نمسحها ونعيد الاتصال ليظهر QR جديد دون تدخل.
         log.warn('logged out; clearing auth dir and restarting pairing');
         try { fs.rmSync(config.authDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { log.error({ err: e.message }, 'auth cleanup failed'); }
-        if (!stopping) setTimeout(() => connect().catch((e) => log.error(e)), 1500);
-      } else if (!stopping) {
-        const delay = Math.min(60000, 3000 * 2 ** Math.min(attempts++, 5));
-        setTimeout(() => connect().catch((e) => log.error(e)), delay);
+      } else {
+        attempts = Math.min(attempts + 1, 10);
       }
+      scheduleConnect(decision.delay);
     }
   });
 
@@ -164,14 +199,18 @@ const server = http.createServer(async (req, res) => {
       return reply(200, { map });
     }
     if (req.method === 'POST' && req.url === '/restart') {
-      try { sock?.end(undefined); } catch { /* already closed */ }
+      // إعادة تشغيل حقيقية: نغلق المقبس الحالي ثم نفتح اتصالاً جديداً حتى لو كان مغلقاً أصلاً.
+      const old = sock; sock = null;
+      try { old?.end(undefined); } catch { /* already closed */ }
+      scheduleConnect(500);
       return reply(200, { ok: true });
     }
     if (req.method === 'POST' && req.url === '/logout') {
       stopping = true;
+      if (scheduled) { clearTimeout(scheduled); scheduled = null; }
       try { await sock?.logout(); } catch { /* ignore */ }
       state.state = 'disconnected'; state.qr = null; state.phone = null;
-      stopping = false; setTimeout(() => connect().catch((e) => log.error(e)), 1500);
+      stopping = false; scheduleConnect(1500);
       return reply(200, { ok: true });
     }
     return reply(404, { error: 'not found' });
