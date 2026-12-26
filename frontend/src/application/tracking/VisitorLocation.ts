@@ -36,7 +36,7 @@ export class VisitorLocation {
   }
 
   static mapsUrl(g: Pick<GeoPosition, "lat" | "lng">): string {
-    return `https://maps.google.com/?q=${g.lat},${g.lng}`;
+    return `https://earth.google.com/web/@${g.lat},${g.lng},0a,1500d,35y,0h,0t,0r`;
   }
 
   static whatsappLine(g: Pick<GeoPosition, "lat" | "lng">): string {

@@ -12,11 +12,11 @@ const plexAdmin = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "مساحة جواهر | لوحة التحكم",
+  title: "مساحة نهلى | لوحة التحكم",
   robots: { index: false, follow: false },
   manifest: "/admin/manifest.webmanifest",
   icons: { icon: "/admin-icons/icon-192.png", apple: "/admin-icons/icon-192.png" },
-  appleWebApp: { capable: true, title: "مساحة جواهر", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "مساحة نهلى", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = { themeColor: "#2f5d50" };

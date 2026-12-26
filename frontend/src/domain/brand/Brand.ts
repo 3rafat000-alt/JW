@@ -8,9 +8,9 @@ export type Brand = {
 };
 
 export const BRAND: Brand = {
-  name: "جواهر آل بندر",
+  name: "نهلى آل شامان",
   tagline: "مجلس خاص للإصغاء والإرشاد",
-  consultantName: "الشيخة جواهر آل بندر",
+  consultantName: "الشيخة نهلى آل شامان",
   consultantTitle: "استشارة روحانية للنساء — رقية شرعية وسرّية تامة",
   assistantFallbackName: "أمينة",
   disclaimer:

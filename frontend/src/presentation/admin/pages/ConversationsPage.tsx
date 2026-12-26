@@ -15,6 +15,7 @@ import { useDateRange } from "@/presentation/admin/date-range";
 import {
   Badge, Btn, Card, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, StaleNotice, cx, inputCls, useToast,
 } from "@/presentation/admin/primitives";
+import { earthUrl } from "@/presentation/admin/LiveVisitors";
 
 type Segment = "" | "new" | "potential" | "paid" | "old" | "vip" | "fake" | "unread" | "mine";
 const SEGMENTS: { key: Segment; label: string }[] = [
@@ -576,12 +577,12 @@ function InfoTab({
           </p>
           <p className="mt-1 text-[13px] text-ink-soft">الوقت: {fmtDate(geoEvent.e.occurred_at ?? geoEvent.e.created_at)}</p>
           <a
-            href={`https://www.google.com/maps?q=${geoEvent.loc.lat},${geoEvent.loc.lng}`}
+            href={earthUrl(geoEvent.loc.lat, geoEvent.loc.lng)}
             target="_blank"
             rel="noreferrer"
             className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-4 text-[14px] font-medium text-calm-deep hover:bg-sand"
           >
-            فتح على الخريطة ↗
+            فتح على Google Earth ↗
           </a>
         </div>
       )}

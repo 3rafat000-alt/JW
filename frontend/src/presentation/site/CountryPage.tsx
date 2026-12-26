@@ -14,7 +14,7 @@ export function countryMetadata(key: CountryKey): Metadata {
   const cfg = GULF[key];
   return {
     title: `شيخة روحانية للنساء في ${cfg.name} | ${BRAND.name}`,
-    description: `مجلس خاص للنساء في ${cfg.name}: استشارة روحانية هادئة بالرقية الشرعية والأسباب المشروعة — فك السحر، الخلافات الزوجية، رجوع الزوج، عودة المودّة، تيسير الزواج. أمينة تردّ عليكِ فوراً ثم تكملين مع الشيخة جواهر على واتساب. بلا وعود ولا ضغط.`,
+    description: `مجلس خاص للنساء في ${cfg.name}: استشارة روحانية هادئة بالرقية الشرعية والأسباب المشروعة — فك السحر، الخلافات الزوجية، رجوع الزوج، عودة المودّة، تيسير الزواج. أمينة تردّ عليكِ فوراً ثم تكملين مع الشيخة نهلى على واتساب. بلا وعود ولا ضغط.`,
     alternates: { canonical: `/${cfg.key}` },
   };
 }
@@ -26,11 +26,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
     <SiteProvider>
       <PageHeader source={`${country}-header`} />
       <main>
-        <section id="top" className="relative overflow-hidden bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-40 start-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-calm-wash/70 blur-3xl md:start-1/3"
-          />
+        <section id="top" className="relative bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
           <div className="jw-shell relative grid items-center gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-16">
             <div className="unfold">
               <span className="jw-eyebrow mb-5">{cfg.eyebrow}</span>
@@ -53,28 +49,28 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 max-w-xl rounded-2xl border border-line bg-paper/70 px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
+              <p className="mt-6 max-w-xl border-s-2 border-[#8a1d2f] bg-paper px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
                 {cfg.areas}
               </p>
             </div>
 
             <div className="relative">
               <div className="relative mx-auto w-full max-w-[330px]">
-                <div className="soft-lift overflow-hidden rounded-t-[10rem] rounded-b-[1.75rem] border border-line bg-sand-deep p-2">
+                <div className="overflow-hidden border border-ink bg-white p-1.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/brand/portrait.jpg"
-                    alt="الشيخة جواهر آل بندر"
+                    alt="الشيخة نهلى آل شامان"
                     width={400}
                     height={500}
-                    className="aspect-[4/5] w-full rounded-t-[9rem] rounded-b-[1.25rem] object-cover object-[50%_22%]"
+                    className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
                   />
                 </div>
                 <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
                   <ChatButton
                     label="احكي لي هنا بهدوء"
                     source={`${country}-portrait`}
-                    className="w-full !min-h-[56px] !rounded-2xl !border !border-line !bg-paper !text-ink !shadow-[var(--jw-shadow-lift)]"
+                    className="w-full !min-h-[56px] !border !border-ink !bg-paper !text-ink"
                   />
                 </div>
               </div>

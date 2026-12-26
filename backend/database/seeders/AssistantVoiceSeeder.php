@@ -9,7 +9,7 @@ use App\Domain\Knowledge\Models\KnowledgeDocument;
 use Illuminate\Database\Seeder;
 
 /**
- * يضبط «صوت جواهر» (لهجة خليجية دافئة وإفصاح هادئ غير مباشر) دون المساس ببقية المعرفة التي عدّلتها المالكة.
+ * يضبط «صوت نهلى» (لهجة خليجية دافئة وإفصاح هادئ غير مباشر) دون المساس ببقية المعرفة التي عدّلتها المالكة.
  * آمن لإعادة التشغيل: يحدّث وثيقتين بعنوانهما فقط ويدمج القواعد دون تكرار.
  */
 class AssistantVoiceSeeder extends Seeder
@@ -18,7 +18,7 @@ class AssistantVoiceSeeder extends Seeder
     {
         $s = AssistantSetting::current();
         $s->update([
-            'name' => 'جواهر آل بندر',
+            'name' => 'نهلى آل شامان',
             'tone' => Voice::TONE,
             'persona_prompt' => Voice::PERSONA,
             'greeting' => Voice::GREETING,

@@ -1,43 +1,48 @@
 /* =========================================================================
-   JW Brand Tokens — «مجلس جواهر الخاص»
+   Brand Tokens — «مجلس نهلى الخاص» — نهلى آل شامان
+   هوية أحادية فاخرة: أبيض/عاجي أساس، أسود/رمادي فحمي، ولون مميز واحد للجذب.
+   توزيع اللون المطبَّق: 60% مساحات بيضاء · 30% أسود ورمادي محايد · 10% عنّابي مميّز.
+   لا تدرّجات لونية ولا ظلال ثقيلة — خطوط حادّة وتباين عالٍ.
    المصدر الوحيد للحقيقة للألوان والمسافات والحركة.
-   لا تُكتب قيم لونية خام داخل المكوّنات؛ استخدم هذه المتغيّرات أو أدوات Tailwind المبنية عليها.
    ========================================================================= */
 :root {
-  /* ----- Palette (Brand) ----- */
-  --jw-ivory: #fbf7f0;
-  --jw-ivory-deep: #f4ede1;
-  --jw-sand: #efe6d6;
-  --jw-sand-deep: #e2d5bf;
+  /* ----- Palette — Neutral Luxury ----- */
+  --jw-ivory: #ffffff;
+  --jw-ivory-deep: #f6f5f2;
+  --jw-sand: #f0efeb;
+  --jw-sand-deep: #e1dfd8;
   --jw-paper: #ffffff;
 
-  --jw-ink: #211d19;
-  --jw-ink-soft: #5a5147;
-  --jw-ink-muted: #8a7e70;
+  --jw-ink: #0a0a0a;
+  --jw-ink-soft: #4a4946;
+  --jw-ink-muted: #7c7a74;
 
-  --jw-line: #dacfbe;
-  --jw-line-soft: #ece4d6;
+  --jw-line: #d6d3cc;
+  --jw-line-soft: #e9e7e1;
 
-  --jw-bronze: #8d704b;
-  --jw-bronze-deep: #6f5738;
-  --jw-gold: #c3a06a;
+  /* اللون المميز الوحيد (10%): عنّابي فاخر يجذب العين للزر والنقطة المهمة */
+  --jw-accent: #8a1d2f;
+  --jw-accent-deep: #651420;
+  --jw-accent-wash: #f5e8ea;
 
-  --jw-olive: #2f5d50;
-  --jw-olive-deep: #234a3f;
-  --jw-olive-wash: #e6efe9;
-
-  --jw-rose: #b47b6d;
-  --jw-danger: #9b3b2e;
+  /* أسماء قديمة محفوظة للتوافق مع المكوّنات — كلها محايدة أو اللون المميز */
+  --jw-bronze: var(--jw-accent);
+  --jw-bronze-deep: var(--jw-accent-deep);
+  --jw-gold: var(--jw-accent);
+  --jw-olive: var(--jw-ink);
+  --jw-olive-deep: #242422;
+  --jw-olive-wash: #f2f1ed;
+  --jw-rose: var(--jw-accent);
+  --jw-danger: var(--jw-accent);
 
   /* ----- Semantic aliases ----- */
   --jw-surface: var(--jw-ivory);
   --jw-surface-alt: var(--jw-sand);
   --jw-text: var(--jw-ink);
   --jw-text-muted: var(--jw-ink-soft);
-  --jw-accent: var(--jw-bronze);
-  --jw-accent-strong: var(--jw-bronze-deep);
-  --jw-cta: var(--jw-olive);
-  --jw-cta-strong: var(--jw-olive-deep);
+  --jw-accent-strong: var(--jw-accent-deep);
+  --jw-cta: var(--jw-accent);
+  --jw-cta-strong: var(--jw-accent-deep);
 
   /* ----- Typography ----- */
   --jw-font-sans: var(--font-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -51,24 +56,24 @@
   --jw-text-4xl: 3.15rem;
   --jw-leading-body: 1.9;
 
-  /* ----- Radii ----- */
-  --jw-radius-sm: 0.75rem;
-  --jw-radius-md: 1rem;
-  --jw-radius-lg: 1.5rem;
-  --jw-radius-xl: 2rem;
-  --jw-radius-pill: 999px;
+  /* ----- Radii — حادّة بلا استدارة تقريبًا ----- */
+  --jw-radius-sm: 0px;
+  --jw-radius-md: 0px;
+  --jw-radius-lg: 0px;
+  --jw-radius-xl: 0px;
+  --jw-radius-pill: 2px;
 
-  /* ----- Elevation ----- */
-  --jw-shadow-soft: 0 1px 2px rgba(33, 29, 25, 0.04), 0 10px 28px -18px rgba(33, 29, 25, 0.35);
-  --jw-shadow-lift: 0 18px 40px -24px rgba(33, 29, 25, 0.45);
-  --jw-shadow-deep: 0 34px 64px -32px rgba(33, 29, 25, 0.55);
+  /* ----- Elevation — بلا ظلال (خطوط فقط) ----- */
+  --jw-shadow-soft: none;
+  --jw-shadow-lift: none;
+  --jw-shadow-deep: none;
 
   /* ----- Motion ----- */
   --jw-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --jw-ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --jw-dur-fast: 180ms;
-  --jw-dur-base: 420ms;
-  --jw-dur-slow: 720ms;
+  --jw-dur-fast: 150ms;
+  --jw-dur-base: 260ms;
+  --jw-dur-slow: 420ms;
 
   /* ----- Layers ----- */
   --jw-z-header: 20;

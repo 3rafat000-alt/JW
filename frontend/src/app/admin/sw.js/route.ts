@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
   const urgent = !!d.urgent;
-  event.waitUntil(self.registration.showNotification(d.title || 'لوحة جواهر', {
+  event.waitUntil(self.registration.showNotification(d.title || 'لوحة نهلى', {
     body: d.body || '',
     icon: '/admin-icons/icon-192.png',
     badge: '/admin-icons/badge-72.png',

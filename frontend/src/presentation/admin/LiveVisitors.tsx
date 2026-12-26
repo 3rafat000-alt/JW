@@ -29,10 +29,13 @@ function Flag({ cc }: { cc: string | null }) {
   );
 }
 
+/** رابط فتح الإحداثيات على Google Earth */
+export const earthUrl = (lat: number, lng: number) => `https://earth.google.com/web/@${lat},${lng},0a,1500d,35y,0h,0t,0r`;
+
 export function MapLink({ lat, lng, className = "" }: { lat: number; lng: number; className?: string }) {
   return (
     <a
-      href={`https://www.google.com/maps?q=${lat},${lng}`}
+      href={earthUrl(lat, lng)}
       target="_blank"
       rel="noreferrer"
       dir="ltr"
@@ -131,7 +134,7 @@ export default function LiveVisitors() {
                 {(v.journey?.length ?? 0) > 0 && <Badge tone="neutral">{v.journey!.length} حركة</Badge>}
                 {v.geo && (
                   <a
-                    href={`https://www.google.com/maps?q=${v.geo.lat},${v.geo.lng}`}
+                    href={earthUrl(v.geo.lat, v.geo.lng)}
                     target="_blank"
                     rel="noreferrer"
                     dir="ltr"

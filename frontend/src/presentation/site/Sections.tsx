@@ -44,7 +44,7 @@ const NAV = [
 /* 1 — الترويسة */
 export function Header() {
   return (
-    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-line/80 bg-ivory/95 backdrop-blur supports-[backdrop-filter]:bg-ivory/85">
+    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-ink bg-ivory">
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
         <Link href="/" aria-label={BRAND.name} className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -70,7 +70,7 @@ export function Header() {
 /* ترويسة الصفحات الداخلية */
 export function PageHeader({ source }: { source: string }) {
   return (
-    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-line/80 bg-ivory/95 backdrop-blur supports-[backdrop-filter]:bg-ivory/85">
+    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-ink bg-ivory">
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
         <Link href="/" aria-label={BRAND.name} className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -93,11 +93,7 @@ export function PageHeader({ source }: { source: string }) {
 /* 2 — البداية */
 export function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 start-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-calm-wash/70 blur-3xl md:start-1/3"
-      />
+    <section id="top" className="relative bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
       <div className="jw-shell relative grid items-center gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-16">
         <div className="unfold">
           <span className="jw-eyebrow mb-5">{hero.eyebrow}</span>
@@ -124,21 +120,21 @@ export function Hero() {
 
         <div className="relative">
           <div className="relative mx-auto w-full max-w-[330px]">
-            <div className="soft-lift overflow-hidden rounded-t-[10rem] rounded-b-[1.75rem] border border-line bg-sand-deep p-2">
+            <div className="overflow-hidden border border-ink bg-white p-1.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/portrait.jpg"
                 alt={about.imageAlt}
                 width={400}
                 height={500}
-                className="aspect-[4/5] w-full rounded-t-[9rem] rounded-b-[1.25rem] object-cover object-[50%_22%]"
+                className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
               />
             </div>
             <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
               <ChatButton
                 label="احكي لي هنا بهدوء"
                 source="hero_portrait"
-                className="w-full !min-h-[56px] !rounded-2xl !border !border-line !bg-paper !text-ink !shadow-[var(--jw-shadow-lift)]"
+                className="w-full !min-h-[56px] !border !border-ink !bg-paper !text-ink"
               />
             </div>
           </div>
@@ -161,7 +157,7 @@ export function Recognition() {
             <Reveal as="li" key={item} delay={i * 60} className="border-b border-line">
               <div className="flex items-start gap-4 py-5">
                 <span
-                  className="mt-1.5 grid size-8 shrink-0 place-items-center rounded-full border border-bronze/40 bg-ivory text-[0.9rem] font-semibold text-bronze-deep"
+                  className="mt-1.5 grid size-8 shrink-0 place-items-center border border-ink bg-ivory text-[0.9rem] font-semibold text-[#8a1d2f]"
                   aria-hidden="true"
                 >
                   {i + 1}
@@ -184,7 +180,7 @@ export function Services() {
         <SectionHeading eyebrow={servicesIntro.eyebrow} title={servicesIntro.title} lead={servicesIntro.lead} />
         <Link
           href={servicesIntro.allHref}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-bronze/50 px-5 text-[0.97rem] font-semibold text-bronze-deep transition-colors hover:bg-sand"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 border border-ink px-5 text-[0.97rem] font-semibold text-ink transition-colors hover:bg-ink hover:text-paper"
         >
           {servicesIntro.allLabel}
           <span aria-hidden="true">←</span>
@@ -198,14 +194,14 @@ export function Services() {
             <Reveal as="li" key={door.href} delay={i * 50}>
               <Link
                 href={door.href}
-                className="group flex h-full flex-col rounded-[var(--jw-radius-lg)] border border-line bg-paper p-6 transition-all duration-300 ease-[var(--jw-ease-out)] hover:-translate-y-1 hover:border-bronze/50 hover:shadow-[var(--jw-shadow-lift)]"
+                className="group flex h-full flex-col border border-line bg-paper p-6 transition-colors duration-200 hover:border-ink hover:bg-ink"
               >
-                <span className="grid size-12 place-items-center rounded-2xl bg-sand text-bronze-deep transition-colors group-hover:bg-calm-wash group-hover:text-calm-deep">
+                <span className="grid size-12 place-items-center border border-ink bg-white text-ink transition-colors group-hover:border-white group-hover:bg-white group-hover:text-ink">
                   <Icon className="size-6" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-[1.2rem] font-semibold leading-snug text-ink">{door.title}</h3>
-                <p className="mt-2 flex-1 text-[1rem] leading-[1.85] text-ink-soft">{door.body}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-calm-deep">
+                <h3 className="mt-4 text-[1.2rem] font-semibold leading-snug text-ink group-hover:text-white">{door.title}</h3>
+                <p className="mt-2 flex-1 text-[1rem] leading-[1.85] text-ink-soft group-hover:text-white/70">{door.body}</p>
+                <span className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-[#8a1d2f] group-hover:text-white">
                   التفاصيل
                   <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
                 </span>
@@ -222,14 +218,14 @@ export function Services() {
 export function Portrait({ alt, className = "" }: { alt: string; className?: string }) {
   return (
     <div className={`relative mx-auto w-full max-w-[320px] ${className}`}>
-      <div className="soft-lift overflow-hidden rounded-t-[10rem] rounded-b-[1.75rem] border border-line bg-sand-deep p-2">
+      <div className="overflow-hidden border border-ink bg-white p-1.5">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/brand/portrait.jpg"
           alt={alt}
           width={400}
           height={500}
-          className="aspect-[4/5] w-full rounded-t-[9rem] rounded-b-[1.25rem] object-cover object-[50%_22%]"
+          className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
         />
       </div>
       <Ornament className="mt-4 opacity-70" />
@@ -271,7 +267,7 @@ export function Method() {
       <ol className="mt-10 max-w-3xl">
         {method.steps.map((step, i) => (
           <Reveal as="li" key={step.title} delay={i * 60} className="grid gap-4 border-t border-line py-7 last:border-b md:grid-cols-[3.5rem_1fr]">
-            <span className="grid size-11 place-items-center rounded-full bg-ink text-[1.1rem] font-semibold text-paper" aria-hidden="true">
+            <span className="grid size-11 place-items-center bg-ink text-[1.1rem] font-semibold text-paper" aria-hidden="true">
               {i + 1}
             </span>
             <div>
@@ -291,8 +287,8 @@ export function Principles() {
     <SectionShell tone="deep">
       <SectionHeading eyebrow={principles.eyebrow} title={principles.title} lead={principles.lead} />
       <div className="mt-10 grid gap-5 md:grid-cols-2 md:gap-6">
-        <Reveal className="rounded-[var(--jw-radius-lg)] border border-calm/20 bg-paper p-6 md:p-7">
-          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-calm-deep">
+        <Reveal className="border-t-2 border-ink bg-paper p-6 md:p-7">
+          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-ink">
             <ShieldCheckIcon className="size-6" aria-hidden="true" />
             {principles.does.title}
           </h3>
@@ -305,8 +301,8 @@ export function Principles() {
             ))}
           </ul>
         </Reveal>
-        <Reveal delay={80} className="rounded-[var(--jw-radius-lg)] border border-danger/20 bg-paper p-6 md:p-7">
-          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-danger">
+        <Reveal delay={80} className="border-t-2 border-[#8a1d2f] bg-paper p-6 md:p-7">
+          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-[#8a1d2f]">
             <XMarkIcon className="size-6" aria-hidden="true" />
             {principles.doesnt.title}
           </h3>
@@ -330,7 +326,7 @@ export function Privacy() {
     <SectionShell>
       <div className="grid gap-10 md:grid-cols-[.9fr_1.5fr] md:gap-16">
         <div>
-          <span className="mb-5 grid size-14 place-items-center rounded-2xl bg-calm-wash text-calm-deep">
+          <span className="mb-5 grid size-14 place-items-center border border-ink bg-white text-ink">
             <LockClosedIcon className="size-7" aria-hidden="true" />
           </span>
           <SectionHeading eyebrow={privacy.eyebrow} title={privacy.title} lead={privacy.lead} />
@@ -367,18 +363,18 @@ export function AssistantIntro() {
             <ChatButton label={assistant.cta} source="assistant_section" className="!bg-ink !text-paper hover:!bg-bronze-deep" />
           </div>
         </div>
-        <div className="soft-lift border border-line bg-paper p-6 md:p-7" aria-label="مثال على المحادثة">
-          <div className="mb-5 flex items-center gap-3 border-b border-line pb-4">
-            <div className="grid size-11 place-items-center rounded-full bg-ink font-semibold text-paper" aria-hidden="true">أ</div>
+        <div className="border border-ink bg-paper p-6 md:p-7" aria-label="مثال على المحادثة">
+          <div className="mb-5 flex items-center gap-3 border-b border-ink pb-4">
+            <div className="grid size-11 place-items-center bg-ink font-semibold text-paper" aria-hidden="true">أ</div>
             <div className="leading-tight">
               <p className="font-semibold">أمينة</p>
-              <p className="text-sm text-ink-soft">مساعدة الشيخة جواهر · تسمعكِ الآن</p>
+              <p className="text-sm text-ink-soft">مساعدة الشيخة نهلى · تسمعكِ الآن</p>
             </div>
           </div>
           <div className="space-y-4 text-[1rem]">
-            <p className="w-fit max-w-[88%] rounded-2xl rounded-ss-sm bg-sand px-4 py-3">هلا والله فيج 🤍 قولي لي وش اللي مضايقكِ، وأنا سامعتكِ.</p>
-            <p className="ms-auto w-fit max-w-[88%] rounded-2xl rounded-se-sm bg-ink px-4 py-3 text-paper">أحس إن حياتي متعطّلة من سنة وما أعرف من وين أبدأ.</p>
-            <p className="w-fit max-w-[88%] rounded-2xl rounded-ss-sm bg-sand px-4 py-3">أفهمكِ… خليني أسمعكِ أولاً، ونرتّب الخطوة الأولى معاً بهدوء.</p>
+            <p className="w-fit max-w-[88%] border border-line bg-ivory px-4 py-3">هلا والله فيج 🤍 قولي لي وش اللي مضايقكِ، وأنا سامعتكِ.</p>
+            <p className="ms-auto w-fit max-w-[88%] bg-ink px-4 py-3 text-paper">أحس إن حياتي متعطّلة من سنة وما أعرف من وين أبدأ.</p>
+            <p className="w-fit max-w-[88%] border border-line bg-ivory px-4 py-3">أفهمكِ… خليني أسمعكِ أولاً، ونرتّب الخطوة الأولى معاً بهدوء.</p>
           </div>
         </div>
       </div>
@@ -424,7 +420,7 @@ export function Prepare() {
     <SectionShell tone="sand">
       <div className="grid gap-10 md:grid-cols-[.9fr_1.5fr] md:gap-16">
         <div>
-          <span className="mb-5 grid size-14 place-items-center rounded-2xl bg-paper text-bronze-deep">
+          <span className="mb-5 grid size-14 place-items-center border border-ink bg-paper text-ink">
             <PencilSquareIcon className="size-7" aria-hidden="true" />
           </span>
           <SectionHeading eyebrow={prepare.eyebrow} title={prepare.title} lead={prepare.lead} />
@@ -452,14 +448,10 @@ export function Prepare() {
 export function FinalCta() {
   return (
     <section className="relative overflow-hidden bg-ink py-16 text-paper md:py-20">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 start-1/2 h-[26rem] w-[26rem] -translate-x-1/2 rounded-full bg-bronze/25 blur-3xl"
-      />
       <div className="jw-shell relative">
         <Ornament className="mx-auto mb-8 max-w-xs opacity-80" />
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-paper/20 px-4 py-1 text-[0.85rem] font-semibold text-gold">
+          <span className="inline-flex items-center gap-2 bg-[#8a1d2f] px-4 py-1 text-[0.85rem] font-semibold text-white">
             {finalCta.eyebrow}
           </span>
           <h2 className="display mt-4 text-[1.9rem] md:text-[2.5rem]">{finalCta.title}</h2>

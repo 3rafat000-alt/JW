@@ -13,7 +13,7 @@ export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
 }
 
 const BASE =
-  "inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl px-6 text-[1.05rem] font-semibold transition-all duration-300 ease-[var(--jw-ease-out)] active:translate-y-px";
+  "inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none px-6 text-[1.02rem] font-semibold transition-colors duration-200 ease-[var(--jw-ease-out)] active:translate-y-px";
 
 export function WhatsAppButton({
   label,
@@ -30,10 +30,10 @@ export function WhatsAppButton({
   const url = waUrl();
   const style =
     variant === "solid"
-      ? "bg-calm text-white shadow-[var(--jw-shadow-soft)] hover:-translate-y-0.5 hover:bg-calm-deep hover:shadow-[var(--jw-shadow-lift)]"
+      ? "bg-[#8a1d2f] text-white hover:bg-[#651420]"
       : variant === "dark"
-        ? "border border-paper/30 bg-paper/5 text-paper hover:border-gold/70 hover:bg-paper/10"
-        : "border border-line bg-paper text-calm-deep hover:border-bronze/60 hover:bg-calm-wash";
+        ? "border border-paper/40 bg-transparent text-paper hover:bg-paper hover:text-ink"
+        : "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand";
   return (
     <a
       href={url ?? "#"}
@@ -71,8 +71,8 @@ export function ChatButton({
   const { openChat } = useSite();
   const style =
     variant === "outline"
-      ? "border border-ink/20 text-ink hover:border-bronze/60 hover:bg-sand"
-      : "border border-paper/40 text-paper hover:bg-paper/10";
+      ? "border border-ink/35 text-ink hover:border-ink hover:bg-sand"
+      : "border border-paper/40 text-paper hover:bg-paper hover:text-ink";
   return (
     <button
       type="button"
@@ -99,7 +99,7 @@ export function WhatsAppNumberLine({ source, className = "" }: { source: string;
         rel="noopener noreferrer"
         dir="ltr"
         onClick={() => attributionTracker.track("whatsapp_click", { source })}
-        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-calm-deep underline decoration-bronze/60 underline-offset-4 transition-colors hover:text-calm"
+        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#8a1d2f] underline decoration-[#8a1d2f] underline-offset-4 transition-colors hover:text-[#651420]"
       >
         {waDisplay}
       </a>

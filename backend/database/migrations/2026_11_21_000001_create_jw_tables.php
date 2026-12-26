@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('assistant_settings', function (Blueprint $t) {
             $t->id();
-            $t->string('name')->default('مساعدة جواهر');
+            $t->string('name')->default('مساعدة نهلى');
             $t->text('persona_prompt')->nullable();
             $t->string('tone')->default('دافئة، هادئة، محترمة، بجمل قصيرة وواضحة');
             $t->text('greeting')->nullable();

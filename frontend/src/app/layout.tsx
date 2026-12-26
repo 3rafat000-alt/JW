@@ -11,7 +11,7 @@ const plex = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "جواهر آل بندر | هلا والله فيج.. قولي لي شو اللي مضايقكِ",
+  title: "نهلى آل شامان | هلا والله فيج.. قولي لي شو اللي مضايقكِ",
   description:
     "استشارة روحانية بهدوء وسرّية: فك السحر والعين، عودة المودّة، رجوع الزوج، وتيسير الزواج بالرقية الشرعية والأسباب المشروعة. بلا وعود ولا ضغط.",
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false, "noimageindex": true } },

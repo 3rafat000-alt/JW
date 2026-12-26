@@ -78,7 +78,7 @@ const isActive = (path: string, href: string) => (href === "/admin" ? path === "
 
 function NavCount({ n, label, collapsed }: { n: number; label: string; collapsed?: boolean }) {
   if (!n) return null;
-  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#c59d66] ring-2 ring-paper" />;
+  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#8a1d2f] ring-2 ring-paper" />;
   return (
     <span aria-label={`${n} ${label}`} className="adm-count">
       {n > 99 ? "99+" : n}
@@ -133,8 +133,8 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
       <span className="adm-monogram" aria-hidden="true">ج</span>
       {!collapsed && (
         <span className="min-w-0">
-          <span className="block text-[1.06rem] font-bold leading-tight text-[#fbf7f0]">جواهر آل بندر</span>
-          <span className="mt-0.5 block text-[11.5px] leading-tight text-[#efe7d9]/65">مساحة جواهر · لوحة التحكم{MOCK && " · تجريبي"}</span>
+          <span className="block text-[1.06rem] font-bold leading-tight text-white">نهلى آل شامان</span>
+          <span className="mt-0.5 block text-[11.5px] leading-tight text-white/60">مساحة نهلى · لوحة التحكم{MOCK && " · تجريبي"}</span>
         </span>
       )}
     </div>
@@ -321,7 +321,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return (
       <div className="adm-shell grid min-h-dvh place-items-center gap-3 text-ink-soft" role="status">
         <span className="size-9 animate-spin rounded-full border-4 border-sand-deep border-t-calm" aria-hidden="true" />
-        <span className="text-[14px]">جارٍ فتح مساحة جواهر…</span>
+        <span className="text-[14px]">جارٍ فتح مساحة نهلى…</span>
       </div>
     );
   }
@@ -352,19 +352,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {!collapsed && (
                 <>
                   <div className="adm-sidebar-card mb-2 flex items-center gap-2.5">
-                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#d3b282] text-sm font-bold text-[#1b2b25]">
+                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-[#0a0a0a]">
                       {(user?.name ?? "م").slice(0, 1)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-semibold leading-tight text-[#fbf7f0]">{user?.name ?? "—"}</span>
-                      <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-[#efe7d9]/60">{user?.email ?? ""}</span>
+                      <span className="block truncate text-[13.5px] font-semibold leading-tight text-white">{user?.name ?? "—"}</span>
+                      <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-white/55">{user?.email ?? ""}</span>
                     </span>
                   </div>
                   <Link
                     href="/admin/whatsapp"
                     className={cx(
                       "mb-2 flex items-center gap-2 rounded-2xl border px-3 py-2 text-[12px] font-medium transition-colors",
-                      waOk ? "border-emerald-300/20 bg-emerald-300/10 text-emerald-100" : "border-amber-300/25 bg-amber-300/10 text-amber-100",
+                      waOk ? "border-white/25 bg-transparent text-white/85" : "border-[#8a1d2f] bg-[#8a1d2f]/25 text-[#f4c7ce]",
                     )}
                   >
                     {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
@@ -512,7 +512,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <Brand />
-                  <button type="button" onClick={() => setDrawerOpen(false)} aria-label="إغلاق القائمة" className="grid size-11 shrink-0 place-items-center rounded-xl text-[#efe7d9]/80 hover:bg-white/10">
+                  <button type="button" onClick={() => setDrawerOpen(false)} aria-label="إغلاق القائمة" className="grid size-11 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10">
                     <XMarkIcon className="size-6" />
                   </button>
                 </div>
@@ -520,7 +520,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <NavList path={path} count={count} onNavigate={() => setDrawerOpen(false)} />
                 </nav>
                 <div className="shrink-0 border-t border-white/10 pt-3">
-                  <p className="mb-2 px-2 text-[13.5px] font-semibold text-[#fbf7f0]">{user?.name ?? "—"}</p>
+                  <p className="mb-2 px-2 text-[13.5px] font-semibold text-white">{user?.name ?? "—"}</p>
                   <a href="/" target="_blank" rel="noreferrer" className="adm-sidebar-btn">
                     <ArrowTopRightOnSquareIcon className="size-5 shrink-0" />فتح الموقع
                   </a>

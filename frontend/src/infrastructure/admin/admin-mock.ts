@@ -7,16 +7,16 @@ const wait = (ms = 220) => new Promise((r) => setTimeout(r, ms));
 const ago = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 
 let assistant: AssistantSettings = {
-  name: "جواهر آل بندر",
-  persona_prompt: "أنتِ الشيخة جواهر آل بندر تكلّمين زبونتكِ: قلب كبير وأذن تسمع وروح خفيفة، تسمعينها وتفهمين وجعها وتدعويها للمتابعة معكِ على واتساب بأسلوب راقٍ. إن سألتكِ صراحةً عن طبيعتكِ فأجيبي بصدق أنكِ مساعدة آلية.",
+  name: "نهلى آل شامان",
+  persona_prompt: "أنتِ الشيخة نهلى آل شامان تكلّمين زبونتكِ: قلب كبير وأذن تسمع وروح خفيفة، تسمعينها وتفهمين وجعها وتدعويها للمتابعة معكِ على واتساب بأسلوب راقٍ. إن سألتكِ صراحةً عن طبيعتكِ فأجيبي بصدق أنكِ مساعدة آلية.",
   tone: "خليجية دافئة ومرحة، جمل قصيرة وواضحة، بلا استعجال ولا كلام متلعثم.",
-  greeting: "هلا وغلا يا هلا بكِ.. أنا جواهر، شلونكِ؟ تفضلي وقولي لي شو اللي مضايقكِ، أنا سامعتكِ.",
+  greeting: "هلا وغلا يا هلا بكِ.. أنا نهلى، شلونكِ؟ تفضلي وقولي لي شو اللي مضايقكِ، أنا سامعتكِ.",
   rules: ["لا تذكري أي وعد بنتيجة.", "اسألي سؤالاً واحداً في كل رسالة.", "اقترحي التواصل مع الشيخة على واتساب بعد فهم الحالة."],
   forbidden_topics: "التشخيص الطبي، الفتاوى الفقهية التفصيلية، أي مبالغ مالية غير مذكورة في المعرفة.",
   model: "openrouter/free", temperature: 0.6, max_reply_chars: 420, handoff_after_messages: 5,
   auto_reply_enabled: true, whatsapp_number: "",
   whatsapp_prefill: "مرحباً، أودّ حجز جلسة استشارة. رقمي المرجعي: {ref_code}",
-  disclosure: "أنا مساعدة آلية (ذكاء اصطناعي) أعمل مع الشيخة جواهر آل بندر، وإن أردتِ كلامها المباشر فهي على واتساب.",
+  disclosure: "أنا مساعدة آلية (ذكاء اصطناعي) أعمل مع الشيخة نهلى آل شامان، وإن أردتِ كلامها المباشر فهي على واتساب.",
 };
 
 let knowledge: KnowledgeDoc[] = [
@@ -34,7 +34,7 @@ const mk = (id: number, channel: "web" | "whatsapp", name: string | null, stage:
   last_message_preview: "أشعر أنني لا أستطيع النوم منذ أسبوع وأحتاج من يسمعني", last_message_at: ago(min), unread,
   human_controlled: human, ref_code: `JW-${4000 + id}`, tags: [], paid_total: 0, contact_is_lid: false, created_at: ago(min + 8),
   messages: [
-    { id: id * 10 + 1, role: "assistant", content: "هلا وغلا يا هلا بكِ.. أنا جواهر. تفضّلي وقولي لي شو اللي مضايقكِ.", created_at: ago(min + 8) },
+    { id: id * 10 + 1, role: "assistant", content: "هلا وغلا يا هلا بكِ.. أنا نهلى. تفضّلي وقولي لي شو اللي مضايقكِ.", created_at: ago(min + 8) },
     { id: id * 10 + 2, role: "user", content: "بيني وبين زوجي خلاف طويل وأشعر بالتعب", created_at: ago(min + 6) },
     { id: id * 10 + 3, role: "assistant", content: "أقدّر تعبكِ. منذ متى بدأ هذا الخلاف؟", created_at: ago(min + 5) },
     { id: id * 10 + 4, role: "user", content: "أشعر أنني لا أستطيع النوم منذ أسبوع وأحتاج من يسمعني", created_at: ago(min) },
@@ -88,9 +88,9 @@ export async function mockRequest(method: string, path: string, body: unknown): 
   const q = new URLSearchParams(qs);
   let m: RegExpMatchArray | null;
 
-  if (p === "/admin/login") return { token: "mock-token", user: { id: 1, name: "جواهر", email: String(b.email ?? "owner@example.com") } };
+  if (p === "/admin/login") return { token: "mock-token", user: { id: 1, name: "نهلى", email: String(b.email ?? "owner@example.com") } };
   if (p === "/admin/logout") return { ok: true };
-  if (p === "/admin/me") return { id: 1, name: "جواهر", email: "owner@example.com" };
+  if (p === "/admin/me") return { id: 1, name: "نهلى", email: "owner@example.com" };
   if (p === "/admin/stats") {
     const f = q.get("from"), t = q.get("to");
     return stats(f && t ? Math.round((Date.parse(t) - Date.parse(f)) / 86400000) + 1 : Number(q.get("days") ?? 30));

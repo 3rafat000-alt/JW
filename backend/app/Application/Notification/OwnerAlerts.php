@@ -92,7 +92,7 @@ class OwnerAlerts
             $acc = isset($gp['geo_accuracy']) ? ' (دقة ±'.$gp['geo_accuracy'].' م)' : '';
             $lines[] = '';
             $lines[] = "📍 الموقع التقريبي: {$lat}, {$lng}{$acc}";
-            $lines[] = "🗺️ الخريطة: https://maps.google.com/?q={$lat},{$lng}";
+            $lines[] = "🗺️ الموقع على Google Earth: https://earth.google.com/web/@{$lat},{$lng},0a,1500d,35y,0h,0t,0r";
         }
 
         // آخر 6 حركات على الموقع قبل وصولها لواتساب.

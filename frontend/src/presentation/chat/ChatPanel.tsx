@@ -7,10 +7,10 @@ import { attributionTracker, chatUseCases, locationSharer, visitorLocation } fro
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
 import { useSite } from "@/presentation/site/SiteProvider";
 
-const FALLBACK_GREETING = "هلا والله فيج.. أنا أمينة، مساعدة الشيخة جواهر. تفضلي وقولي لي وش اللي مضايقكِ، وأنا سامعتكِ.";
+const FALLBACK_GREETING = "هلا والله فيج.. أنا أمينة، مساعدة الشيخة نهلى. تفضلي وقولي لي وش اللي مضايقكِ، وأنا سامعتكِ.";
 
 /** شريط هادئ يوضّح الطريق: الخصوصية ثم الشيخة على واتساب عند الرغبة. */
-const QUIET_NOTE = "خصوصية تامة: كلامكِ يبقى بيننا، وتقدرين تكمّلين مع الشيخة جواهر على واتساب متى شئتِ.";
+const QUIET_NOTE = "خصوصية تامة: كلامكِ يبقى بيننا، وتقدرين تكمّلين مع الشيخة نهلى على واتساب متى شئتِ.";
 
 export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { config, chatCtx, assistantName } = useSite();
@@ -284,47 +284,47 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       role="dialog"
       aria-modal="true"
       aria-label={`محادثة مع ${assistantName}`}
-      className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:rounded-3xl md:border md:border-line md:shadow-[var(--jw-shadow-deep)]"
+      className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:border md:border-ink"
     >
-      <header className="flex items-center gap-3 border-b border-line bg-sand px-4 py-3 md:rounded-t-3xl">
-        <div className="grid size-11 place-items-center rounded-full bg-ink text-lg font-semibold text-paper" aria-hidden="true">
+      <header className="flex items-center gap-3 border-b border-ink bg-ink px-4 py-3 text-paper">
+        <div className="grid size-11 place-items-center bg-white text-lg font-semibold text-ink" aria-hidden="true">
           أ
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold leading-tight">{assistantName}</p>
-          <p className="truncate text-sm leading-tight text-ink-soft">مساعدة الشيخة جواهر · أسمعكِ الآن</p>
+          <p className="truncate text-sm leading-tight text-white/70">مساعدة الشيخة نهلى · أسمعكِ الآن</p>
         </div>
         <button
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="إغلاق المحادثة"
-          className="grid size-11 place-items-center rounded-full transition-colors hover:bg-sand-deep"
+          className="grid size-11 place-items-center transition-colors hover:bg-white/10"
         >
           <XMarkIcon className="size-6" />
         </button>
       </header>
 
-      <div className="flex items-start gap-2 border-b border-line bg-calm-wash px-4 py-2.5 text-[0.93rem] leading-snug text-calm-deep">
+      <div className="flex items-start gap-2 border-b border-line bg-white px-4 py-2.5 text-[0.9rem] leading-snug text-ink-soft">
         <InformationCircleIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span>{QUIET_NOTE}</span>
       </div>
 
       {geoPrompt && token && (
-        <div className="border-b border-line bg-calm-wash/70 px-4 py-3 text-[0.92rem] leading-6 text-calm-deep" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
+        <div className="border-b border-line bg-[#f5e8ea] px-4 py-3 text-[0.9rem] leading-6 text-[#651420]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
           <p className="font-semibold">تسمحين لنا بمعرفة موقعك التقريبي؟</p>
           <p className="mt-0.5 text-calm-deep/85">يساعدنا نعرف منطقتك لخدمتكِ بشكل أقرب، ولا يُشارك مع أحد.</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl bg-calm px-4 font-semibold text-white transition-colors hover:bg-calm-deep disabled:opacity-60">
+            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#8a1d2f] px-4 font-semibold text-white transition-colors hover:bg-[#651420] disabled:opacity-60">
               {geoBusy ? "جارٍ تحديد الموقع…" : "السماح"}
             </button>
-            <button type="button" onClick={dismissGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border border-calm/30 bg-paper px-4 font-medium text-calm-deep transition-colors hover:bg-calm-wash">
+            <button type="button" onClick={dismissGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center border border-ink bg-white px-4 font-medium text-ink transition-colors hover:bg-sand">
               ليس الآن
             </button>
           </div>
         </div>
       )}
       {geoNote && (
-        <p className="border-b border-line bg-sand/60 px-4 py-2 text-[0.9rem] text-ink-soft" role="status">
+        <p className="border-b border-line bg-white px-4 py-2 text-[0.88rem] text-ink-soft" role="status">
           {geoNote}
         </p>
       )}
@@ -334,22 +334,22 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         {messages.map((m) => (
           <div key={m.id} className={`flex ${m.role === "user" ? "justify-start" : "justify-end"}`}>
             <div
-              className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-[1.02rem] leading-relaxed ${
+              className={`max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[1.0rem] leading-relaxed ${
                 m.role === "user"
-                  ? "rounded-ss-sm bg-ink text-paper"
+                  ? "bg-ink text-paper"
                   : m.role === "owner"
-                    ? "rounded-se-sm border border-bronze/40 bg-sand-deep"
-                    : "rounded-se-sm border border-line bg-sand"
+                    ? "border-s-2 border-[#8a1d2f] bg-[#f5e8ea]"
+                    : "border border-line bg-white"
               }`}
             >
-              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-bronze-deep">الشيخة جواهر</span>}
+              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-[#651420]">الشيخة نهلى</span>}
               {m.content}
             </div>
           </div>
         ))}
         {typing && (
           <div className="flex justify-end" aria-label="جارٍ الكتابة">
-            <div className="flex gap-1 rounded-2xl rounded-se-sm border border-line bg-sand px-4 py-3.5">
+            <div className="flex gap-1 border border-line bg-white px-4 py-3.5">
               {[0, 1, 2].map((i) => (
                 <span key={i} className="size-2 animate-pulse rounded-full bg-ink-soft" style={{ animationDelay: `${i * 180}ms` }} />
               ))}
@@ -358,49 +358,49 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         )}
         {waiting && !typing && <p className="text-center text-[0.95rem] text-ink-soft">سأتابع محادثتك وسيصلك ردّي هنا.</p>}
         {error && (
-          <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-[0.95rem] text-danger">
+          <p role="alert" className="border-s-2 border-[#8a1d2f] bg-[#f5e8ea] px-3 py-2 text-[0.93rem] text-[#651420]">
             {error}
           </p>
         )}
         <div ref={endRef} />
       </div>
 
-      <div className="border-t border-line bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:rounded-b-3xl">
+      <div className="border-t border-ink bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {booking && (
-          <p className="mb-2 rounded-xl bg-calm-wash px-3 py-2 text-center text-[0.95rem] text-calm-deep">
+          <p className="mb-2 border-s-2 border-ink bg-[#f4f3f0] px-3 py-2 text-center text-[0.93rem] text-ink">
             استشارتكِ جاهزة ✨ رقم الاستشارة: <b dir="ltr" className="font-semibold">{booking.ref}</b>
           </p>
         )}
         {waReceived && (
-          <p role="status" className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-calm px-3 py-2 text-center text-[0.95rem] font-semibold text-white">
+          <p role="status" className="mb-2 flex items-center justify-center gap-2 bg-ink px-3 py-2 text-center text-[0.93rem] font-semibold text-white">
             <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
             وصلت رسالتكِ للشيخة على واتساب ✅
             {waRef ? <span dir="ltr" className="font-normal opacity-80">({waRef})</span> : null}
           </p>
         )}
         {!waReceived && waChecking && (
-          <p role="status" className="mb-2 rounded-xl bg-sand/70 px-3 py-2 text-center text-[0.9rem] leading-6 text-ink-soft">
+          <p role="status" className="mb-2 border-s-2 border-ink bg-[#f4f3f0] px-3 py-2 text-center text-[0.88rem] leading-6 text-ink-soft">
             بانتظار وصول رسالتكِ على واتساب… أرسلي الرسالة التي فُتحت هناك وسيظهر التأكيد هنا تلقائياً.
           </p>
         )}
         {geoReady && (
-          <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.85rem] text-ink-soft">
-            <MapPinIcon className="size-4 shrink-0 text-bronze" aria-hidden="true" />
+          <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.83rem] text-ink-soft">
+            <MapPinIcon className="size-4 shrink-0 text-[#8a1d2f]" aria-hidden="true" />
             موقعكِ التقريبي يوصل للإدارة مع رسالتكِ لحظة إرسالها على واتساب.
           </p>
         )}
         {config?.whatsapp && !config.whatsapp.connected && (
-          <p className="mb-2 rounded-xl bg-[#f7efe4] px-3 py-2 text-center text-[0.85rem] leading-6 text-ink">
+          <p className="mb-2 border-s-2 border-[#8a1d2f] bg-[#f5e8ea] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#651420]">
             واتساب الشيخة غير متصل الآن — رسالتك ستصل فور عودة الاتصال، وقد يتأخر ظهور التأكيد.
           </p>
         )}
         <button
           type="button"
           onClick={goWhatsApp}
-          className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl font-semibold transition-colors ${
+          className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 font-semibold transition-colors ${
             suggest || booking
-              ? "bg-calm text-white hover:bg-calm-deep"
-              : "border border-calm/40 bg-calm-wash text-calm-deep hover:bg-calm-wash/60"
+              ? "bg-[#8a1d2f] text-white hover:bg-[#651420]"
+              : "border border-ink bg-white text-ink hover:bg-sand"
           }`}
         >
           <WhatsAppIcon />
@@ -424,13 +424,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
               }
             }}
             placeholder="اكتبي رسالتك هنا…"
-            className="max-h-32 min-h-[52px] flex-1 resize-none rounded-2xl border border-line bg-white px-4 py-3 text-[1.05rem] leading-snug placeholder:text-ink-muted"
+            className="max-h-32 min-h-[52px] flex-1 resize-none border border-ink/30 bg-white px-4 py-3 text-[1.02rem] leading-snug placeholder:text-ink-muted focus:border-ink focus:outline-none"
           />
           <button
             type="submit"
             disabled={!input.trim() || typing || !token}
             aria-label="إرسال"
-            className="grid size-[52px] shrink-0 place-items-center rounded-2xl bg-ink text-paper transition-colors hover:bg-bronze-deep disabled:opacity-40"
+            className="grid size-[52px] shrink-0 place-items-center bg-ink text-paper transition-colors hover:bg-[#8a1d2f] disabled:opacity-40"
           >
             <PaperAirplaneIcon className="size-6 -scale-x-100" />
           </button>

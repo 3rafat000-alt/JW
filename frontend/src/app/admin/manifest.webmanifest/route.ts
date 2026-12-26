@@ -4,9 +4,9 @@ export const dynamic = "force-static";
 export function GET() {
   const manifest = {
     id: "/admin",
-    name: "مساحة جواهر آل بندر",
-    short_name: "مساحة جواهر",
-    description: "لوحة إدارة جواهر آل بندر: المحادثات والزوار والإحالات والإشعارات.",
+    name: "مساحة نهلى آل شامان",
+    short_name: "مساحة نهلى",
+    description: "لوحة إدارة نهلى آل شامان: المحادثات والزوار والإحالات والإشعارات.",
     start_url: "/admin",
     scope: "/admin",
     display: "standalone",

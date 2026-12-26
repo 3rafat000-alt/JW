@@ -24,7 +24,7 @@ use Illuminate\Support\ServiceProvider;
 class DocsServiceProvider extends ServiceProvider
 {
     private const DESCRIPTION = <<<'MD'
-Backend API for **JW** (Jawaher Al Bandar): a public site chat assistant, WhatsApp bridge, lead tracking
+Backend API for **JW** (Nahla Al Shaman): a public site chat assistant, WhatsApp bridge, lead tracking
 and the owner's admin console.
 
 ## Areas

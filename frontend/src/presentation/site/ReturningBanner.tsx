@@ -34,7 +34,7 @@ export default function ReturningBanner() {
     <div
       role="region"
       aria-label="عودة عميلة"
-      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-line bg-paper p-3 shadow-[var(--jw-shadow-lift)] md:bottom-6"
+      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto flex max-w-xl items-center gap-3 border border-ink bg-paper p-3.5 md:bottom-6"
     >
       <p className="min-w-0 flex-1 text-[0.95rem] leading-6 text-ink">
         أهلاً بعودتكِ 🤍 تواصلتِ معنا من قبل، فلا حاجة لبدء من جديد.
@@ -49,7 +49,7 @@ export default function ReturningBanner() {
       <button
         type="button"
         aria-label="إغلاق"
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-ink-soft hover:bg-sand"
+        className="grid size-11 shrink-0 place-items-center text-ink-soft hover:bg-sand"
         onClick={() => {
           try {
             sessionStorage.setItem("jw_returning_hidden", "1");

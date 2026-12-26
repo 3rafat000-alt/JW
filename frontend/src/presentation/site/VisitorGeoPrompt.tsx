@@ -72,20 +72,20 @@ export default function VisitorGeoPrompt({
         role="dialog"
         aria-modal="true"
         aria-labelledby="geo-title"
-        className="relative w-full max-w-md rounded-3xl border border-line bg-paper p-5 pt-6 shadow-[var(--jw-shadow-deep)] sm:p-6"
+        className="relative w-full max-w-md border border-ink bg-paper p-5 pt-6 sm:p-6"
       >
         <button
           type="button"
           onClick={dismiss}
           aria-label="إغلاق"
-          className="absolute end-3 top-3 grid size-11 place-items-center rounded-full text-ink-soft hover:bg-sand"
+          className="absolute end-3 top-3 grid size-11 place-items-center text-ink-soft hover:bg-sand"
         >
           <XMarkIcon className="size-5" />
         </button>
 
         {saved ? (
           <>
-            <span className="grid size-12 place-items-center rounded-full bg-calm-wash text-calm">
+            <span className="grid size-12 place-items-center border border-ink bg-white text-ink">
               <CheckCircleIcon className="size-7" aria-hidden="true" />
             </span>
             <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">تم تحديد موقعكِ التقريبي 🤍</h2>
@@ -100,19 +100,19 @@ export default function VisitorGeoPrompt({
               <button
                 type="button"
                 onClick={() => { onOpenWhatsApp(saved); setOpen(false); }}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-2xl bg-calm px-5 font-semibold text-white transition-colors hover:bg-calm-deep"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#8a1d2f] px-5 font-semibold text-white transition-colors hover:bg-[#651420]"
               >
                 <WhatsAppIcon />
                 كمّلي على واتساب الآن
               </button>
-              <button type="button" onClick={dismiss} className="min-h-11 rounded-xl px-4 text-[15px] font-medium text-ink-soft hover:bg-sand">
+              <button type="button" onClick={dismiss} className="min-h-11 px-4 text-[15px] font-medium text-ink-soft hover:bg-sand">
                 تمام، أتصفّح أولًا
               </button>
             </div>
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center rounded-full bg-sand text-bronze-deep">
+            <span className="grid size-12 place-items-center border border-ink bg-white text-[#8a1d2f]">
               <MapPinIcon className="size-7" aria-hidden="true" />
             </span>
             <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">أهلاً فيج 🤍 وين موقعكِ تقريباً؟</h2>
@@ -120,7 +120,7 @@ export default function VisitorGeoPrompt({
               نطلب الإحداثيات التقريبية من متصفحكِ حتى نخدمكِ بشكل أقرب، وتصل للإدارة مع طلبكِ لحظة مراسلتنا على واتساب — لا تُكتب داخل الرسالة ولا تُشارك مع أحد. يمكنكِ الرفض ومتابعة الموقع كاملاً.
             </p>
             {error && (
-              <p role="alert" className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-[14px] leading-6 text-danger">
+              <p role="alert" className="mt-3 border-s-2 border-[#8a1d2f] bg-[#f5e8ea] px-3 py-2 text-[14px] leading-6 text-[#651420]">
                 {error}
               </p>
             )}
@@ -129,7 +129,7 @@ export default function VisitorGeoPrompt({
                 type="button"
                 onClick={allow}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-2xl bg-calm px-5 font-semibold text-white transition-colors hover:bg-calm-deep disabled:opacity-60"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#8a1d2f] px-5 font-semibold text-white transition-colors hover:bg-[#651420] disabled:opacity-60"
               >
                 <MapPinIcon className="size-5" aria-hidden="true" />
                 {busy ? "جارٍ تحديد الموقع…" : "السماح بتحديد موقعي"}
@@ -138,7 +138,7 @@ export default function VisitorGeoPrompt({
                 type="button"
                 onClick={dismiss}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center rounded-2xl border border-line bg-white px-5 font-medium text-ink transition-colors hover:bg-sand disabled:opacity-60"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center border border-ink bg-white px-5 font-medium text-ink transition-colors hover:bg-sand disabled:opacity-60"
               >
                 ليس الآن
               </button>

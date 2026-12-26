@@ -58,7 +58,7 @@ export function PageHeader({
         {eyebrow !== "" && (
           <p className="adm-page-eyebrow">
             <span className="inline-block h-px w-6 bg-bronze" aria-hidden="true" />
-            {eyebrow ?? "مساحة جواهر"}
+            {eyebrow ?? "مساحة نهلى"}
           </p>
         )}
         <h1 className="adm-page-title">{title}</h1>

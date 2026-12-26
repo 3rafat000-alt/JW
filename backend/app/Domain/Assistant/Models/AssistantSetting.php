@@ -19,7 +19,7 @@ class AssistantSetting extends Model
     public static function current(): self
     {
         return self::first() ?? self::create([
-            'name' => 'جواهر آل بندر',
+            'name' => 'نهلى آل شامان',
             'tone' => Voice::TONE,
             'greeting' => Voice::GREETING,
             'disclosure' => Voice::DISCLOSURE,

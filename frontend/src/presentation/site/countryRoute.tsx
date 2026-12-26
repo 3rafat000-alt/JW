@@ -16,7 +16,7 @@ export function countrySlugMetadata(country: CountryKey) {
     if (!landing) return {};
     return {
       title: `${landing.metaTitle} | ${GULF[country].name}`,
-      description: `${landing.metaDescription} — مجلس خاص للنساء في ${GULF[country].name} مع الشيخة جواهر آل بندر.`,
+      description: `${landing.metaDescription} — مجلس خاص للنساء في ${GULF[country].name} مع الشيخة نهلى آل شامان.`,
       alternates: { canonical: `/${country}/${slug}` },
     };
   };

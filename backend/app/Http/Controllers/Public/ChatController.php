@@ -31,7 +31,7 @@ class ChatController extends Controller
     }
 
     #[Endpoint(title: 'Start a chat session', description: 'Creates an anonymous web conversation, stores the campaign attribution (UTM / click ids) and returns the opaque `session_token` the widget must keep (e.g. in localStorage). Rate limit: 20/min per IP.')]
-    #[Response(201, description: 'Session created', type: 'array{session_token: string, ref_code: string, greeting: ?string, messages: array<int, array{id: int, role: \'user\'|\'assistant\'|\'owner\', content: string, created_at: string}>}', examples: [['session_token' => '7c0a9a3e-6f1b-4d52-9d1e-1f6c2b8a4e10', 'ref_code' => 'JW-K4P9QX', 'greeting' => 'هلا وغلا يا هلا بكِ، أنا جواهر. تفضّلي وقولي لي شو اللي مضايقكِ.', 'messages' => []]])]
+    #[Response(201, description: 'Session created', type: 'array{session_token: string, ref_code: string, greeting: ?string, messages: array<int, array{id: int, role: \'user\'|\'assistant\'|\'owner\', content: string, created_at: string}>}', examples: [['session_token' => '7c0a9a3e-6f1b-4d52-9d1e-1f6c2b8a4e10', 'ref_code' => 'JW-K4P9QX', 'greeting' => 'هلا وغلا يا هلا بكِ، أنا نهلى. تفضّلي وقولي لي شو اللي مضايقكِ.', 'messages' => []]])]
     public function start(StartChatRequest $r)
     {
         $d = $r->validated();
@@ -47,8 +47,8 @@ class ChatController extends Controller
 
         return response()->json([
             'session_token' => $c->session_token, 'ref_code' => $c->ref_code,
-            // الترحيب يعرف موضوع الصفحة ويبداها كجواهر بإفصاح هادئ غير مباشر (يُجب بالصدق عند السؤال المباشر فقط)
-            'greeting' => $topic ? "هلا وغلا يا هلا بكِ 🤍 أنا جواهر. أراكِ تقرئين عن «{$topic}». احكي لي بكلامكِ وش اللي يصير معكِ، وأنا سامعتكِ." : AssistantSetting::current()->greeting,
+            // الترحيب يعرف موضوع الصفحة ويبداها كنهلى بإفصاح هادئ غير مباشر (يُجب بالصدق عند السؤال المباشر فقط)
+            'greeting' => $topic ? "هلا وغلا يا هلا بكِ 🤍 أنا نهلى. أراكِ تقرئين عن «{$topic}». احكي لي بكلامكِ وش اللي يصير معكِ، وأنا سامعتكِ." : AssistantSetting::current()->greeting,
             'messages' => [],
         ], 201);
     }

@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * تنظيف: قواعد قديمة مكرّرة أو تناقض أسلوب «صوت جواهر» (مثل «لا تعيدي الدعوة أكثر من مرة»)،
+ * تنظيف: قواعد قديمة مكرّرة أو تناقض أسلوب «صوت نهلى» (مثل «لا تعيدي الدعوة أكثر من مرة»)،
  * ووثيقة «أسلوب الكلام» القديمة التي حلّت محلها وثيقة اللهجة. لا يُمسّ غير النصوص المطابقة حرفياً.
  */
 return new class extends Migration
@@ -29,7 +29,7 @@ return new class extends Migration
             }
         }
 
-        $hasNew = DB::table('knowledge_documents')->where('title', 'أسلوب الكلام (لهجة جواهر)')->where('is_active', true)->exists();
+        $hasNew = DB::table('knowledge_documents')->where('title', 'أسلوب الكلام (لهجة نهلى)')->where('is_active', true)->exists();
         if ($hasNew) {
             DB::table('knowledge_documents')->where('title', 'أسلوب الكلام')->update(['is_active' => false]);
         }

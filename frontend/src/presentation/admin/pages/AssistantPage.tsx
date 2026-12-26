@@ -46,7 +46,7 @@ export default function AssistantPage() {
 
   return (
     <>
-      <PageHeader title="صوت جواهر وإعداداته" subtitle="أنتِ من يحدد كيف يتكلم وماذا يعرف. كل ما تكتبينه هنا يُطبَّق مباشرة بعد الحفظ." />
+      <PageHeader title="صوت نهلى وإعداداته" subtitle="أنتِ من يحدد كيف يتكلم وماذا يعرف. كل ما تكتبينه هنا يُطبَّق مباشرة بعد الحفظ." />
 
       <div className="mb-6 flex gap-3 rounded-2xl border border-calm/25 bg-calm-wash p-4 text-calm-deep">
         <ShieldCheckIcon className="mt-0.5 size-6 shrink-0" />

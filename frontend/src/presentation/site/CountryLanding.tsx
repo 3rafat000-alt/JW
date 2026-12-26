@@ -18,8 +18,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
     <SiteProvider>
       <PageHeader source={`${country}-${landing.slug}-header`} />
       <main>
-        <section className="relative overflow-hidden bg-ivory pb-10 pt-10 md:pb-14 md:pt-16">
-          <div aria-hidden="true" className="pointer-events-none absolute -top-40 start-1/2 h-[26rem] w-[26rem] -translate-x-1/2 rounded-full bg-calm-wash/70 blur-3xl" />
+        <section className="relative bg-ivory pb-10 pt-10 md:pb-14 md:pt-16">
           <div className="jw-shell relative">
             <div className="thread mb-10" aria-hidden="true" />
             <div className="max-w-3xl unfold">
@@ -33,7 +32,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
               <WhatsAppNumberLine source={`${country}-${landing.slug}-number`} className="mt-4" />
               <p className="mt-5 flex items-start gap-2 text-[0.95rem] text-ink-soft">
                 <LockClosedIcon className="mt-1 size-5 shrink-0 text-bronze-deep" aria-hidden="true" />
-                أمينة تردّ عليكِ فوراً هنا، ثم نكمل بخصوصية على واتساب مع الشيخة جواهر متى ما حبّيتِ. بلا ضغط ولا وعود.
+                أمينة تردّ عليكِ فوراً هنا، ثم نكمل بخصوصية على واتساب مع الشيخة نهلى متى ما حبّيتِ. بلا ضغط ولا وعود.
               </p>
               <p className="mt-4 text-[0.93rem] leading-7 text-ink-soft">{cfg.areas}</p>
             </div>
