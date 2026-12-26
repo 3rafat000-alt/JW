@@ -4,7 +4,7 @@ import { GULF, type CountryKey } from "@/content/gulf";
 import { landingBySlug, landings } from "@/content/services";
 import CountryLanding from "@/presentation/site/CountryLanding";
 
-/** معاملات المسارات الثابتة لكل الأبواب (13 بابًا) لكل دولة. */
+/** معاملات المسارات الثابتة لكل الأبواب (15 بابًا) لكل دولة. */
 export function countrySlugs() {
   return landings.map((l) => ({ slug: l.slug }));
 }

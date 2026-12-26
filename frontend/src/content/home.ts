@@ -41,9 +41,9 @@ export const servicesIntro = {
 export const serviceDoors: ServiceDoor[] = [
   {
     icon: "sparkles",
-    href: "/s/fak-alsihr",
-    title: "فك السحر والعين بالرقية الشرعية",
-    body: "لضيق وكوابيس وتعطّل أمور بلا سبب واضح: إصغاء ثم رقية شرعية وأذكار وإرشاد هادئ.",
+    href: "/s/sihr-altafriq",
+    title: "سحر التفريق بين الزوجين",
+    body: "للنفور المفاجئ والخلافات المتكررة: إصغاء هادئ ثم رقية شرعية وأذكار وأسباب مشروعة، بلا جزم ولا تخويف.",
   },
   {
     icon: "heart",
@@ -71,9 +71,9 @@ export const serviceDoors: ServiceDoor[] = [
   },
   {
     icon: "shield",
-    href: "/s/alayn-walhasad",
-    title: "علاج العين والحسد والتحصين",
-    body: "تحصين النفس والبيت بالأذكار والرقية الشرعية، وإرشاد للمداومة عليها بهدوء.",
+    href: "/s/sihr-alzawj",
+    title: "سحر الزوج",
+    body: "حين يتغيّر طبع الزوج أو يبعد بلا سبب واضح: نسمعكِ، ونرشدكِ بالأذكار والتحصين والرقية الشرعية بهدوء.",
   },
 ];
 
@@ -169,7 +169,8 @@ export const finalCta = {
 
 export const footerLinks = [
   { href: "/s", label: "كل الأقسام" },
-  { href: "/s/alruqya-alshariya", label: "الرقية الشرعية" },
+  { href: "/s/sihr-altafriq", label: "سحر التفريق" },
+  { href: "/s/sihr-alzawj", label: "سحر الزوج" },
   { href: "/s/rqm-alsheikha", label: "رقم الشيخة" },
   { href: "/privacy", label: "سياسة الخصوصية" },
 ];
