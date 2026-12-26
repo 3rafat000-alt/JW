@@ -79,7 +79,7 @@ http://:8080 {
 		~^/(k|q|u)/[a-z0-9-]+$                                  page       " GET HEAD "
 		~^/(sitemap\.xml|favicon\.ico|brand/[A-Za-z0-9_-]+\.(svg|jpg|png|webp))$ page " GET HEAD "
 		~^/_next/static/[A-Za-z0-9_~./-]+$                     nextstatic " GET HEAD "
-		~^/admin(/(login|ads|assistant|conversations|conversions|knowledge|learning|notifications|whatsapp))?$ page " GET HEAD "
+		~^/admin(/(login|ads|assistant|conversations|conversions|knowledge|learning|notifications|whatsapp|visitors))?$ page " GET HEAD "
 		~^/admin/(manifest\.webmanifest|sw\.js)$               page       " GET HEAD "
 		~^/admin-icons/(icon-192|icon-512|maskable-512|badge-72)\.png$ page " GET HEAD "
 
@@ -108,6 +108,7 @@ http://:8080 {
 		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}$          api        " GET HEAD "
 		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}/messages$ chat       " POST "
 		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}/handoff$  handoff    " POST "
+		~^/api/public/chat/sessions/[A-Za-z0-9-]{36}/handoff-status$ api " GET HEAD "
 		default                                                deny       ""
 	}
 	# login limiter key: IPv6 grouped by /64 when written uncompressed
