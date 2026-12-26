@@ -89,6 +89,8 @@ export interface ConversationItem {
   customer_class_label?: string;
   created_at: string | null;
   contact_is_lid?: boolean;
+  agent_stage?: string | null;
+  agent_stage_label?: string | null;
 }
 
 export interface Attribution {
@@ -133,6 +135,70 @@ export interface ConversationDetail extends ConversationItem {
   notes: string | null;
   events: ConversationEvent[];
   profile?: CustomerProfile | null;
+  intake?: Record<string, unknown> | null;
+  memory_summary?: string | null;
+}
+
+export interface VoiceOverview {
+  enabled: boolean;
+  status: string;
+  provider: string;
+  provider_configured: boolean;
+  voice_id: string | null;
+  consent_at: string | null;
+  consent_by: string | null;
+  revoked_at: string | null;
+  recordings: { id: number; original_name: string | null; mime: string | null; size: number; created_at: string | null }[];
+  whatsapp_audio_bridge: boolean;
+}
+
+export interface AgentOverview {
+  generated_at: string;
+  totals: {
+    conversations: number;
+    new_24h: number;
+    new_7d: number;
+    completed: number;
+    whatsapp_conversations: number;
+    whatsapp_received_events: number;
+    whatsapp_handoffs: number;
+    buyers: number;
+    vips: number;
+    geo_shared: number;
+  };
+  intake: { avg_completeness: number; filled_conversations: number; with_intake: number };
+  reply_quality: { assistant_messages: number; user_messages: number; fallback_replies: number; reply_ratio: number };
+  stages: { key: string; label: string; count: number }[];
+  top_topics: { topic: string; count: number }[];
+  top_questions: { question: string; count: number }[];
+  needs_followup: {
+    id: number;
+    name: string;
+    ref_code: string;
+    channel: string;
+    stage_label: string;
+    reason: string;
+    last_message_at: string | null;
+  }[];
+  knowledge_gaps: { title: string; content: string; run_date: string | null }[];
+  learning: {
+    runs_total: number;
+    pending: number;
+    applied: number;
+    running: number;
+    recent: {
+      id: number;
+      run_date: string | null;
+      kind: string;
+      status: string;
+      conversations_analyzed: number;
+      messages_analyzed: number;
+      summary: string | null;
+      rules_count: number;
+      progress: string | null;
+      created_at: string | null;
+    }[];
+  };
 }
 
 export interface Paginated<T> {

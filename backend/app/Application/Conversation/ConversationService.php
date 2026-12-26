@@ -29,6 +29,7 @@ class ConversationService
         private TrackingService $tracking,
         private OwnerAlerts $alerts,
         private WhatsappIntents $intents,
+        private IntakeEngine $intake,
     ) {}
 
     public function startWeb(array $attribution): Conversation
@@ -63,7 +64,7 @@ class ConversationService
     public function ownerReply(Conversation $c, string $content, BridgeClient $bridge): bool
     {
         $this->addMessage($c, Role::Owner, $content);
-        $c->update(['human_controlled' => true, 'status' => 'open']);
+        $c->update(['human_controlled' => true, 'status' => 'open', 'agent_stage' => $c->channel === 'whatsapp' ? 'human_takeover' : 'human_review']);
         // زائرة الموقع تركت الدردشة غالباً: ننبّه جهازها بإشعار يفتح محادثتها عند العودة
         if ($c->channel !== 'whatsapp') {
             app(PushNotifier::class)->notifyVisitor($c, 'الشيخة ردت عليكِ 🤍', mb_substr($content, 0, 120), '/?s='.$c->session_token);
@@ -94,6 +95,8 @@ class ConversationService
         $s = AssistantSetting::current();
         $first = ! $c->messages()->where('role', Role::User->value)->exists();
         $message = $this->addMessage($c, Role::User, $text, $externalId);
+        // محرّك الاستقبال: يستخرج ما ذكرته الزبونة صراحةً (الاسم، الموضوع، من متى، الهدف…) ويحفظه في ملفها.
+        $intake = $this->intake->process($c, $text);
 
         if ($first) {
             $this->advance($c, LeadStage::Engaged);
@@ -117,7 +120,7 @@ class ConversationService
         if ($allowAi && ! $c->human_controlled && $s->auto_reply_enabled) {
             $history = $c->messages()->reorder('id', 'desc')->take(14)->get()->reverse()
                 ->map(fn ($m) => ['role' => $m->role === 'user' ? 'user' : 'assistant', 'content' => $m->content])->values()->all();
-            $out = $this->replier->reply($s, $history, (string) $c->channel, $c->attribution['topic'] ?? null);
+            $out = $this->replier->reply($s, $history, (string) $c->channel, $c->attribution['topic'] ?? null, $intake);
             $reply = $this->addMessage($c, Role::Assistant, $out['reply']);
             if ($out['fallback']) {
                 $suggest = true;
@@ -136,6 +139,10 @@ class ConversationService
             $this->advance($c, LeadStage::Qualified);
             $this->tracking->conversion($c, ConversionType::QualifiedLead);
         }
+
+        // تحديث مرحلة الاستقبال المحفوظة بحسب القناة والبيانات المجموعة والجاهزية للتحويل.
+        $c->refresh();
+        $c->update(['agent_stage' => $this->intake->stageAfter($c, $intake, $suggest, $bookingReady)]);
 
         return ['message' => $message, 'reply' => $reply, 'handoff_suggested' => $suggest, 'crisis' => $crisis, 'booking_ready' => $bookingReady];
     }
@@ -187,6 +194,7 @@ class ConversationService
         $this->advance($c, LeadStage::HandedOff);
         $this->tracking->event('whatsapp_handoff', $c);
         $this->tracking->conversion($c, ConversionType::WhatsappClick);
+        $c->update(['agent_stage' => $c->channel === 'whatsapp' ? 'waiting_for_sheikha' : 'whatsapp_handoff']);
 
         // نية واتساب خفية: أول رسالة واردة من رقم جديد خلال 20 دقيقة تُربط بهذه المحادثة تلقائياً.
         $visitorId = \App\Domain\Tracking\Models\TrackingEvent::where('conversation_id', $c->id)->whereNotNull('visitor_id')->orderByDesc('id')->value('visitor_id');

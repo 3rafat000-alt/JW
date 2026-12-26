@@ -34,9 +34,10 @@ class AssistantReplier
 
     /**
      * @param  array<int, array{role:string,content:string}>  $history  آخر الرسائل بصيغة user/assistant
+     * @param  ?array<string, mixed>  $intake  ملف الاستقبال المحفوظ (اسم، موضوع، هدف…)
      * @return array{reply:string, sources:array, crisis:bool, fallback:bool, booking:?array{name:string,topic:string}}
      */
-    public function reply(AssistantSetting $s, array $history, string $channel = 'web', ?string $topic = null): array
+    public function reply(AssistantSetting $s, array $history, string $channel = 'web', ?string $topic = null, ?array $intake = null): array
     {
         $last = collect($history)->where('role', 'user')->last()['content'] ?? '';
 
@@ -51,7 +52,7 @@ class AssistantReplier
         $query = collect($history)->where('role', 'user')->take(-2)->pluck('content')->implode(' ');
         $sources = $this->retriever->search($query, config('jw.rag.top_k'));
 
-        $messages = $this->prompts->build($s, $sources, array_slice($history, -12), $channel, $topic);
+        $messages = $this->prompts->build($s, $sources, array_slice($history, -12), $channel, $topic, $intake);
 
         try {
             $maxTokens = max(200, (int) ($s->max_reply_chars / 1.6));

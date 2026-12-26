@@ -32,6 +32,11 @@ const CHANNELS: { key: Channel; label: string; Icon: typeof GlobeAltIcon }[] = [
 const OUTCOME: Record<string, string> = {
   processed: "وصلت وعولجت", owner_ignored: "من رقمكِ (متجاهَلة — ابدئي بكلمة «تجربة» لتجرّبي)", duplicate: "مكرّرة", owner_typed: "كتبتِها من هاتفكِ",
 };
+const INTAKE_LABEL: Record<string, string> = {
+  name: "الاسم", age: "العمر", country: "الدولة", dialect: "اللهجة", relation: "الشخص المعني",
+  person_name: "اسم الشخص المعني", person_age: "عمر الشخص المعني", topic: "الموضوع", topics: "مواضيع ذُكرت",
+  started_at: "المشكلة منذ", goal: "ما تتمناه", completeness: "اكتمال الملف",
+};
 
 /** حالة الربط + آخر ما وصل من الجسر، ليُعرف فوراً هل المشكلة في الربط أم في الإرسال. */
 function WhatsappNotice({ status, recent, history }: { status?: WhatsappStatus | null; recent: InboxCounts["recent_whatsapp"]; history?: InboxCounts["history_import"] }) {
@@ -326,6 +331,7 @@ function ConversationView({ id, onBack, onChanged }: { id: number; onBack: () =>
           <p className="truncate text-[15px] font-bold" dir="auto">{contactTitle(c)}</p>
           <p className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-soft">
             {c.channel === "whatsapp" ? "واتساب" : "الموقع"} · <span dir="ltr">{c.ref_code}</span> · {c.messages.length} رسالة
+            {c.agent_stage_label ? <span> · {c.agent_stage_label}</span> : null}
             {c.human_controlled
               ? <Badge tone="ink"><HandRaisedIcon className="size-3" />بيدكِ</Badge>
               : <Badge tone="calm"><SparklesIcon className="size-3" />بيد المساعد</Badge>}
@@ -531,6 +537,32 @@ function InfoTab({
               ))}
             </ol>
           )}
+        </div>
+      )}
+
+      {(c.agent_stage_label || (c.intake && Object.keys(c.intake).length > 0)) && (
+        <div className="border border-line bg-[var(--adm-surface)] p-4" aria-label="ملف الاستقبال والمرحلة">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <h3 className="font-semibold">ملف الاستقبال والمرحلة</h3>
+            {c.agent_stage_label && <Badge tone="bronze">{c.agent_stage_label}</Badge>}
+          </div>
+          {c.intake && Object.keys(c.intake).length > 0 ? (
+            <dl className="grid gap-x-6 gap-y-1 text-[13px] sm:grid-cols-2">
+              {Object.entries(c.intake)
+                .filter(([k, v]) => k !== "updated_at" && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0))
+                .map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-2 border-b border-line/60 py-1">
+                    <dt className="shrink-0 text-ink-soft">{INTAKE_LABEL[k] ?? k}</dt>
+                    <dd className="min-w-0 text-end font-semibold text-ink" dir="auto">
+                      {Array.isArray(v) ? v.join("، ") : String(v)}
+                    </dd>
+                  </div>
+                ))}
+            </dl>
+          ) : (
+            <p className="text-[13px] text-ink-soft">لم تُجمع معلومات استقبال بعد من هذه المحادثة.</p>
+          )}
+          {c.memory_summary && <p className="mt-2.5 text-[12.5px] leading-6 text-ink-soft">{c.memory_summary}</p>}
         </div>
       )}
 

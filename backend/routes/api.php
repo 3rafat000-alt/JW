@@ -35,6 +35,7 @@ Route::prefix('admin')->group(function () {
         Route::post('logout', [Admin\AuthController::class, 'logout']);
         Route::get('me', [Admin\AuthController::class, 'me']);
         Route::get('stats', Admin\StatsController::class);
+        Route::get('agent', Admin\AgentController::class);
         Route::get('badges', Admin\BadgesController::class);
         Route::get('health', Admin\HealthController::class)->middleware('throttle:30,1,admin-health');
         Route::get('live', Admin\LiveController::class)->middleware('throttle:60,1,admin-live');
@@ -78,5 +79,12 @@ Route::prefix('admin')->group(function () {
         Route::get('whatsapp/status', [Admin\WhatsappController::class, 'status']);
         Route::post('whatsapp/restart', [Admin\WhatsappController::class, 'restart']);
         Route::post('whatsapp/logout', [Admin\WhatsappController::class, 'logout']);
+
+        Route::get('voice', [Admin\VoiceController::class, 'index']);
+        Route::post('voice', [Admin\VoiceController::class, 'update']);
+        Route::post('voice/recordings', [Admin\VoiceController::class, 'upload']);
+        Route::delete('voice/recordings/{recording}', [Admin\VoiceController::class, 'destroy']);
+        Route::post('voice/revoke', [Admin\VoiceController::class, 'revoke']);
+        Route::post('voice/test', [Admin\VoiceController::class, 'test'])->middleware('throttle:6,1,push-test');
     });
 });

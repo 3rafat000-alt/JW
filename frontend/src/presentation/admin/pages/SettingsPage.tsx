@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowPathIcon, BellAlertIcon, Cog6ToothIcon, DevicePhoneMobileIcon, EyeIcon, PaintBrushIcon, ShieldCheckIcon,
-  SpeakerWaveIcon,
+  ArrowPathIcon, ArrowUpTrayIcon, BellAlertIcon, Cog6ToothIcon, DevicePhoneMobileIcon, EyeIcon, MicrophoneIcon,
+  PaintBrushIcon, ShieldCheckIcon, SpeakerWaveIcon, TrashIcon,
 } from "@heroicons/react/24/outline";
-import type { AssistantSettings, WhatsappStatus } from "@/domain/admin/types";
-import { get, put } from "@/infrastructure/admin/AdminHttpClient";
+import type { AssistantSettings, VoiceOverview, WhatsappStatus } from "@/domain/admin/types";
+import { fmtDate } from "@/domain/admin/labels";
+import { API_URL, del, get, post, put } from "@/infrastructure/admin/AdminHttpClient";
+import { adminSession } from "@/infrastructure/admin/AdminSessionStore";
 import { useResource } from "@/application/admin/useResource";
 import { chime, setSoundEnabled, soundEnabled } from "@/lib/chime";
 import {
-  Badge, Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, inputCls, useToast,
+  Badge, Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, TemperaturePicker, inputCls, useToast,
 } from "@/presentation/admin/primitives";
 
 const DENSITY_KEY = "jw_admin_density";
@@ -35,8 +37,12 @@ export default function SettingsPage() {
   const toast = useToast();
   const { data, error, loading, reload, setData } = useResource(() => get<AssistantSettings>("/admin/assistant"), []);
   const wa = useResource(() => get<WhatsappStatus>("/admin/whatsapp/status"), [], 30000);
+  const voice = useResource(() => get<VoiceOverview>("/admin/voice"), [], 30000);
   const [form, setForm] = useState<AssistantSettings | null>(null);
   const [saving, setSaving] = useState(false);
+  const [consentBy, setConsentBy] = useState("");
+  const [voiceBusy, setVoiceBusy] = useState<string | null>(null);
+  const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
 
   // تفضيلات العرض المحلية (في متصفح هذا الجهاز)
   const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
@@ -97,6 +103,95 @@ export default function SettingsPage() {
     applyUiPrefs(nextDensity, nextDesc);
     setSoundEnabled(nextSound);
   }
+
+  /* ——— الهوية الصوتية (خادم) ——— */
+  async function voiceUpdate(key: string, body: Record<string, unknown>, ok: string) {
+    setVoiceBusy(key);
+    setVoiceMsg(null);
+    try {
+      await post("/admin/voice", body);
+      toast("ok", ok);
+      voice.reload();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "تعذّر تنفيذ الطلب";
+      setVoiceMsg(msg);
+      toast("err", msg);
+    } finally {
+      setVoiceBusy(null);
+    }
+  }
+
+  async function uploadRecording(file: File) {
+    setVoiceBusy("upload");
+    setVoiceMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch(`${API_URL}/admin/voice/recordings`, {
+        method: "POST",
+        headers: { Accept: "application/json", ...(adminSession.get() ? { Authorization: `Bearer ${adminSession.get()}` } : {}) },
+        body: fd,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message ?? `تعذّر رفع التسجيل (${res.status})`);
+      toast("ok", "رُفع التسجيل الصوتي وحُفظ بشكل خاص");
+      voice.reload();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "تعذّر رفع التسجيل";
+      setVoiceMsg(msg);
+      toast("err", msg);
+    } finally {
+      setVoiceBusy(null);
+    }
+  }
+
+  async function deleteRecording(id: number) {
+    setVoiceBusy(`del-${id}`);
+    try {
+      await del(`/admin/voice/recordings/${id}`);
+      toast("ok", "حُذف التسجيل");
+      voice.reload();
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : "تعذّر الحذف");
+    } finally {
+      setVoiceBusy(null);
+    }
+  }
+
+  async function revokeVoice() {
+    setVoiceBusy("revoke");
+    try {
+      await post("/admin/voice/revoke");
+      toast("ok", "أُلغيت الموافقة وأُوقف الصوت");
+      voice.reload();
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : "تعذّر الإلغاء");
+    } finally {
+      setVoiceBusy(null);
+    }
+  }
+
+  async function testVoice() {
+    setVoiceBusy("test");
+    try {
+      const r = await post<{ base64: string; mime: string }>("/admin/voice/test");
+      const audio = new Audio(`data:${r.mime};base64,${r.base64}`);
+      await audio.play();
+      toast("ok", "تُشغّل عيّنة الصوت");
+    } catch (e) {
+      toast("err", e instanceof Error ? e.message : "تعذّر توليد العيّنة");
+    } finally {
+      setVoiceBusy(null);
+    }
+  }
+
+  const v = voice.data;
+  const VOICE_STATUS: Record<string, string> = {
+    not_configured: "غير مهيّأ",
+    disabled: "متوقف",
+    pending_human_approval: "بانتظار اعتماد العيّنة",
+    revoked: "أُلغيت الموافقة",
+  };
 
   return (
     <>
@@ -171,8 +266,8 @@ export default function SettingsPage() {
               <Field label="النموذج" htmlFor="set-model" hint="مثل subq-savant-latest">
                 <input id="set-model" dir="ltr" value={form.model} onChange={(e) => set("model", e.target.value)} className={inputCls + " text-left"} />
               </Field>
-              <Field label={`الحرارة: ${form.temperature.toFixed(1)}`} htmlFor="set-temp" hint="SubQ Savant يثبّت الحرارة على 1 تلقائياً.">
-                <input id="set-temp" type="range" min={0} max={1.5} step={0.1} value={form.temperature} onChange={(e) => set("temperature", Number(e.target.value))} className="h-11 w-full accent-[#c84458]" />
+              <Field label="درجة الإبداع في الرد" htmlFor="set-temp">
+                <TemperaturePicker value={form.temperature} onChange={(v) => set("temperature", v)} />
               </Field>
               <Field label="أقصى طول للرد (حرف)" htmlFor="set-max" hint="من 150 إلى 1500.">
                 <input id="set-max" type="number" min={150} max={1500} dir="ltr" value={form.max_reply_chars} onChange={(e) => set("max_reply_chars", Number(e.target.value))} className={inputCls + " text-left"} />
@@ -256,6 +351,135 @@ export default function SettingsPage() {
               <EyeIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               الثيم الحالي: هوية داكنة أحادية (أسود/أبيض + عنّابي مميز) — تُطبَّق على كل الصفحات.
             </p>
+          </Card>
+
+          <Card
+            title="الهوية الصوتية على واتساب"
+            subtitle="تفعيل/إيقاف الصوت، موافقة صاحبة الصوت، ورفع التسجيلات — كل شيء خاص ولا يُنشر أي صوت إلا بعد موافقة واعتماد."
+            icon={<MicrophoneIcon className="size-5" />}
+            actions={v ? <Badge tone={v.enabled ? "calm" : "neutral"}>{v.enabled ? "مفعّل" : (VOICE_STATUS[v.status] ?? v.status)}</Badge> : null}
+          >
+            {!v ? (
+              <LoadingBlock label="جارٍ قراءة حالة الصوت…" />
+            ) : (
+              <>
+                <ul className="divide-y divide-line text-[13.5px]">
+                  <li className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-ink-soft">مزوّد الصوت</span>
+                    <span className="flex items-center gap-2 font-semibold">
+                      {v.provider}
+                      <Badge tone={v.provider_configured ? "calm" : "bronze"}>{v.provider_configured ? "مهيّأ" : "غير مهيّأ"}</Badge>
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-ink-soft">معرّف الصوت (Voice ID)</span>
+                    <b dir="ltr">{v.voice_id || "—"}</b>
+                  </li>
+                  <li className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-ink-soft">موافقة صاحبة الصوت</span>
+                    <span className="font-semibold">{v.consent_at ? `نعم · ${fmtDate(v.consent_at)} · ${v.consent_by || "—"}` : "غير مسجّلة"}</span>
+                  </li>
+                  <li className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-ink-soft">التسجيلات الصوتية</span>
+                    <b className="tabular-nums">{v.recordings.length}</b>
+                  </li>
+                  <li className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-ink-soft">جسر واتساب الصوتي (استقبال صوت ← نص وإرسال صوت)</span>
+                    <Badge tone={v.whatsapp_audio_bridge ? "calm" : "neutral"}>{v.whatsapp_audio_bridge ? "جاهز" : "يحتاج تفعيل الجسر"}</Badge>
+                  </li>
+                </ul>
+
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="mb-2 text-[13.5px] font-semibold">الموافقة الصريحة على استنساخ الصوت</p>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <div className="min-w-[12rem] flex-1">
+                      <label htmlFor="consent-by" className="mb-1 block text-[12px] text-ink-soft">اسم صاحبة الصوت الموافِقة</label>
+                      <input id="consent-by" value={consentBy} onChange={(e) => setConsentBy(e.target.value)} placeholder={v.consent_by || "مثال: نهلى آل شامان"} className={inputCls} />
+                    </div>
+                    <Btn
+                      size="sm"
+                      variant={v.consent_at ? "secondary" : "primary"}
+                      loading={voiceBusy === "consent"}
+                      onClick={() => voiceUpdate("consent", { consent: !v.consent_at, consent_by: consentBy || v.consent_by || "صاحبة الصوت", enabled: false }, v.consent_at ? "أُلغيت الموافقة وأُوقف الصوت" : "سُجّلت الموافقة الصريحة")}
+                    >
+                      {v.consent_at ? "سحب الموافقة" : "تسجيل الموافقة"}
+                    </Btn>
+                  </div>
+                  <p className="mt-2 text-[12px] leading-6 text-ink-soft">
+                    بالموافقة تُسمح التسجيلات باستنساخ صوت صاحبة الصوت لتوليد كلام الوكيلة على واتساب فقط. لا يُنسب الكلام المُولَّد للشيخة كأنه تسجيل حيّ، ويمكن سحب الموافقة في أي وقت.
+                  </p>
+                </div>
+
+                <div className="mt-5 border-t border-line pt-4">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[13.5px] font-semibold">التسجيلات الصوتية (خاصة)</p>
+                    <label className={voiceBusy === "upload" ? "adm-btn adm-btn--secondary adm-btn--sm cursor-wait opacity-60" : "adm-btn adm-btn--secondary adm-btn--sm cursor-pointer"}>
+                      <ArrowUpTrayIcon className="size-4" />
+                      {voiceBusy === "upload" ? "جارٍ الرفع…" : "رفع تسجيل صوتي"}
+                      <input
+                        type="file"
+                        accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac"
+                        className="sr-only"
+                        disabled={voiceBusy === "upload"}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void uploadRecording(f);
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {v.recordings.length === 0 ? (
+                    <p className="text-[13px] text-ink-soft">ما فيه تسجيلات بعد — ارفعي ملفاً صوتياً واحداً على الأقل (mp3, m4a, wav, ogg, webm, aac؛ حتى 25MB).</p>
+                  ) : (
+                    <ul className="divide-y divide-line">
+                      {v.recordings.map((rec) => (
+                        <li key={rec.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-[13px]">
+                          <span className="min-w-0 flex-1 truncate font-medium" dir="auto">{rec.original_name || `تسجيل #${rec.id}`}</span>
+                          <span className="text-ink-soft" dir="ltr">{Math.max(1, Math.round(rec.size / 1024))} KB</span>
+                          <span className="text-[12px] text-ink-soft">{rec.created_at ? fmtDate(rec.created_at) : ""}</span>
+                          <button
+                            type="button"
+                            onClick={() => deleteRecording(rec.id)}
+                            disabled={voiceBusy === `del-${rec.id}`}
+                            className="grid size-11 place-items-center border border-line text-ink-soft hover:border-[var(--adm-accent)] hover:text-[var(--adm-accent-soft)] disabled:opacity-40"
+                            aria-label={`حذف ${rec.original_name || rec.id}`}
+                          >
+                            <TrashIcon className="size-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {voiceMsg && (
+                  <p role="alert" className="mt-3 border-s-2 border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 py-2 text-[13px] leading-6 text-[#f0b3bd]">
+                    {voiceMsg}
+                  </p>
+                )}
+
+                <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+                  <Btn
+                    variant="primary"
+                    size="sm"
+                    loading={voiceBusy === "toggle"}
+                    onClick={() => voiceUpdate("toggle", { enabled: !v.enabled }, v.enabled ? "أُوقف الصوت" : "فُعّل الصوت")}
+                  >
+                    {v.enabled ? "إيقاف الصوت" : "تفعيل الصوت"}
+                  </Btn>
+                  <Btn variant="secondary" size="sm" loading={voiceBusy === "test"} onClick={testVoice}>
+                    <SpeakerWaveIcon className="size-4" />توليد عيّنة وتجربتها
+                  </Btn>
+                  <Btn variant="danger" size="sm" loading={voiceBusy === "revoke"} onClick={revokeVoice}>
+                    إلغاء الموافقة وإيقاف الصوت
+                  </Btn>
+                </div>
+                <p className="mt-3 text-[12px] leading-6 text-ink-soft">
+                  ملاحظة: تشغيل الصوت فعليًا على واتساب (تحويل الصوت الوارد إلى نص، وإرسال رد صوتي) يحتاج ربط مزوّد الصوت بمفتاح API ومعرّف صوت في بيئة الخادم ثم اعتماد عيّنات بشريًا؛ التفعيل هنا يحفظ قرارك في الإدارة.
+                </p>
+              </>
+            )}
           </Card>
 
           <Card

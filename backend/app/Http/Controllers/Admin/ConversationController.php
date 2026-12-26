@@ -84,7 +84,7 @@ class ConversationController extends Controller
     #[Endpoint(title: 'Take over a conversation', description: 'Sets `human_controlled = true`: the assistant stops answering.')]
     public function takeover(Conversation $conversation)
     {
-        $conversation->update(['human_controlled' => true]);
+        $conversation->update(['human_controlled' => true, 'agent_stage' => $conversation->channel === 'whatsapp' ? 'human_takeover' : 'human_review']);
 
         return new ConversationResource($conversation);
     }
@@ -92,7 +92,7 @@ class ConversationController extends Controller
     #[Endpoint(title: 'Release a conversation', description: 'Sets `human_controlled = false`: the assistant answers again.')]
     public function release(Conversation $conversation)
     {
-        $conversation->update(['human_controlled' => false]);
+        $conversation->update(['human_controlled' => false, 'agent_stage' => $conversation->agent_stage === 'human_takeover' || $conversation->agent_stage === 'human_review' ? null : $conversation->agent_stage]);
 
         return new ConversationResource($conversation);
     }

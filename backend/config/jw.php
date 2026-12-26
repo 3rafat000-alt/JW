@@ -62,6 +62,17 @@ return [
     ],
 
     /*
+     * هوية الصوت للوكيلة (استنساخ صوت صاحبة الصوت بعد موافقتها الصريحة).
+     * لا يعمل إلا بعد ضبط VOICE_API_KEY و VOICE_ID واعتماد العيّنات بشرياً من لوحة الإدارة.
+     */
+    'voice' => [
+        'provider' => env('VOICE_PROVIDER', 'elevenlabs'),
+        'key' => env('VOICE_API_KEY'),
+        'voice_id' => env('VOICE_ID'),
+        'model' => env('VOICE_MODEL', 'eleven_multilingual_v2'),
+    ],
+
+    /*
      * Both default to on (local development as before). The production image turns both off, so a trial
      * server runs nothing on a schedule and sends nothing until the cutover sets them to true.
      */

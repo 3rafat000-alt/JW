@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Application\Conversation\CustomerProfile;
+use App\Application\Conversation\IntakeEngine;
 use App\Domain\Conversation\Models\Conversation;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,11 @@ class ConversationDetailResource extends ConversationResource
             'events' => $this->events()->latest('id')->take(30)->get(['event', 'params', 'created_at']),
             // تحليل سلوك الزبونة وتصنيفها (زائرة ← متفاعلة ← واصلة واتساب ← مشترية أولى ← VIP).
             'profile' => app(CustomerProfile::class)->analyze($this->resource),
+            // ملف الاستقبال المحفوظ ومرحلة المحادثة الحالية.
+            'intake' => $this->intake ?? (object) [],
+            'memory_summary' => $this->memory_summary,
+            'agent_stage' => $this->agent_stage,
+            'agent_stage_label' => IntakeEngine::stageLabel($this->agent_stage),
         ];
     }
 }

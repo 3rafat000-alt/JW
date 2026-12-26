@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Application\Conversation\CustomerProfile;
+use App\Application\Conversation\IntakeEngine;
 use App\Domain\Conversation\Models\Conversation;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -35,6 +36,8 @@ class ConversationResource extends JsonResource
             'customer_class' => $class,
             'customer_class_label' => CustomerProfile::label($class),
             'created_at' => $this->created_at?->toIso8601String(), 'unread' => $this->unread, 'human_controlled' => $this->human_controlled, 'ref_code' => $this->ref_code,
+            'agent_stage' => $this->agent_stage,
+            'agent_stage_label' => IntakeEngine::stageLabel($this->agent_stage),
         ];
     }
 }

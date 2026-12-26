@@ -1,7 +1,6 @@
 "use client";
 
 import { ChatBubbleLeftEllipsisIcon } from "@heroicons/react/24/outline";
-import { WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import { useSite } from "@/presentation/site/SiteProvider";
 
 /**
@@ -58,7 +57,6 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
                 <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
                 احكي لي هنا بهدوء
               </button>
-              <WhatsAppNumberLine source={`${source}_number`} className="mt-4" />
             </div>
           </div>
         </div>

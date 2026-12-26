@@ -13,6 +13,9 @@ class AssistantSetting extends Model
         'rules' => 'array',
         'temperature' => 'float',
         'auto_reply_enabled' => 'boolean',
+        'voice_enabled' => 'boolean',
+        'voice_consent_at' => 'datetime',
+        'voice_revoked_at' => 'datetime',
     ];
 
     /** إعدادات المالكة: سجل واحد يُنشأ عند أول طلب بقيم افتراضية آمنة. */

@@ -6,7 +6,7 @@ import type { AssistantSettings } from "@/domain/admin/types";
 import { get, post, put } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import {
-  Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, cx, inputCls, useToast,
+  Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, TemperaturePicker, cx, inputCls, useToast,
 } from "@/presentation/admin/primitives";
 
 const SAFETY = [
@@ -137,8 +137,8 @@ export default function AssistantPage() {
                     <option value="subq-snap-latest" />
                   </datalist>
                 </Field>
-                <Field label={`الحرارة: ${form.temperature.toFixed(1)}`} htmlFor="tp" hint="SubQ Savant يثبّت الحرارة على 1 تلقائياً؛ يُحفظ الرقم للتوافق فقط.">
-                  <input id="tp" type="range" min={0} max={1.5} step={0.1} value={form.temperature} onChange={(e) => set("temperature", Number(e.target.value))} className="h-11 w-full accent-[#2f5d50]" />
+                <Field label="درجة الإبداع في الرد" htmlFor="tp">
+                  <TemperaturePicker value={form.temperature} onChange={(v) => set("temperature", v)} />
                 </Field>
                 <Field label="أقصى طول للرد (حرف)" htmlFor="mx" hint="من 150 إلى 1500 حرف.">
                   <input id="mx" type="number" min={150} max={1500} dir="ltr" value={form.max_reply_chars} onChange={(e) => set("max_reply_chars", Number(e.target.value))} className={inputCls + " text-left"} />

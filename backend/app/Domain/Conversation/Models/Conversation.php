@@ -14,6 +14,7 @@ class Conversation extends Model
 
     protected $casts = [
         'attribution' => 'array',
+        'intake' => 'array',
         'human_controlled' => 'boolean',
         'tags' => 'array',
         'last_message_at' => 'datetime',

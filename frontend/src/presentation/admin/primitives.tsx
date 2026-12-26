@@ -399,6 +399,46 @@ export function ConfirmDialog({
   );
 }
 
+/* ——— مستوى الإبداع في ردود المساعدة (بدل شريط الحرارة) ——— */
+export const TEMPERATURE_PRESETS: { value: number; label: string; hint: string }[] = [
+  { value: 0.3, label: "هادئة", hint: "ردود قصيرة ومحافظة" },
+  { value: 0.7, label: "متوازنة", hint: "طبيعية ودافئة" },
+  { value: 1.0, label: "مرنة", hint: "أقرب لأسلوب SubQ Savant (الافتراضي)" },
+];
+
+export function TemperaturePicker({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  const nearest = TEMPERATURE_PRESETS.reduce((best, p) => (Math.abs(p.value - value) < Math.abs(best.value - value) ? p : best), TEMPERATURE_PRESETS[1]);
+  return (
+    <div>
+      <div role="group" aria-label="درجة الإبداع في الرد" className="grid grid-cols-3 gap-2">
+        {TEMPERATURE_PRESETS.map((p) => {
+          const on = nearest.value === p.value;
+          return (
+            <button
+              key={p.value}
+              type="button"
+              onClick={() => onChange(p.value)}
+              aria-pressed={on}
+              className={cx(
+                "flex min-h-[3.25rem] flex-col items-center justify-center border px-2 text-center transition-colors",
+                on
+                  ? "border-[var(--adm-accent)] bg-[var(--adm-accent)] text-white"
+                  : "border-line bg-transparent text-ink hover:border-ink",
+              )}
+            >
+              <span className="text-[13.5px] font-semibold">{p.label}</span>
+              <span className={cx("mt-0.5 text-[11px]", on ? "text-white/80" : "text-ink-soft")} dir="ltr">{p.value.toFixed(1)}</span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="mt-2 text-[12.5px] leading-6 text-ink-soft">
+        المختار: <b className="text-ink">{nearest.label}</b> — {nearest.hint}. القيمة الحالية <b dir="ltr">{value.toFixed(1)}</b>؛ SubQ Savant يثبّت الحرارة على 1 تلقائياً.
+      </p>
+    </div>
+  );
+}
+
 /* ——— مفتاح التبديل (هدف لمس 44px) ——— */
 export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (

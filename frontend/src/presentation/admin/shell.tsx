@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   AcademicCapIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon, Bars3Icon,
   BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon, CheckCircleIcon, ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon, Cog6ToothIcon, ExclamationTriangleIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon,
+  ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, ExclamationTriangleIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon,
   QrCodeIcon, SparklesIcon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { AdminUser, Badges, WhatsappStatus } from "@/domain/admin/types";
@@ -50,6 +50,7 @@ const GROUPS: NavGroup[] = [
     id: "assistant",
     label: "المساعدة والشيخة",
     items: [
+      { href: "/admin/agent", label: "ذكاء الوكيلة", short: "الذكاء", icon: CpuChipIcon, description: "تحليل الاستقبال والتعلّم" },
       { href: "/admin/assistant", label: "المساعد", short: "المساعد", icon: SparklesIcon, description: "الشخصية والنبرة والقواعد", primary: true },
       { href: "/admin/learning", label: "التدريب", short: "التدريب", icon: AcademicCapIcon, description: "ما تعلّمه من المحادثات", primary: true, badge: "pending_learning" },
       { href: "/admin/knowledge", label: "المعرفة", short: "المعرفة", icon: BookOpenIcon, description: "الخدمات والأسئلة والسياسات", primary: true },

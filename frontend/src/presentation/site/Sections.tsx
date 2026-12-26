@@ -61,7 +61,7 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <WhatsAppButton label="واتساب" source="header" className="!min-h-[44px] !px-5 !text-[0.95rem]" />
+        <WhatsAppButton label="واتساب" source="header" className="!hidden !min-h-[44px] !px-5 !text-[0.95rem] sm:!inline-flex" />
       </div>
     </header>
   );
@@ -96,26 +96,17 @@ export function Hero() {
     <section id="top" className="relative bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
       <div className="jw-shell relative grid items-center gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-16">
         <div className="unfold">
-          <span className="jw-eyebrow mb-5">{hero.eyebrow}</span>
-          <h1 className="display text-[2.3rem] md:text-[3.35rem]">{hero.title}</h1>
-          <p className="mt-6 max-w-xl text-[1.1rem] leading-[1.95] text-ink-soft">{hero.lead}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <span className="jw-eyebrow mb-4">{hero.eyebrow}</span>
+          <h1 className="display text-[2rem] md:text-[3.2rem]">{hero.title}</h1>
+          <p className="mt-5 max-w-xl text-[1.02rem] leading-[1.9] text-ink-soft md:text-[1.08rem]">{hero.lead}</p>
+          <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <WhatsAppButton label={hero.primary} source="hero" />
-            <ChatButton label={hero.secondary} source="hero" />
+            <WhatsAppNumberLine source="hero_number" />
           </div>
-          <WhatsAppNumberLine source="hero_number" className="mt-4" />
-          <p className="mt-6 flex items-start gap-2 text-[0.97rem] text-ink-soft">
-            <LockClosedIcon className="mt-1 size-5 shrink-0 text-bronze-deep" aria-hidden="true" />
+          <p className="mt-5 flex items-start gap-2 text-[0.9rem] leading-7 text-ink-soft">
+            <LockClosedIcon className="mt-1 size-4 shrink-0 text-bronze-deep" aria-hidden="true" />
             {hero.note}
           </p>
-          <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] font-semibold text-bronze-deep" aria-label="وعود المجلس">
-            {hero.pillars.map((pillar) => (
-              <li key={pillar} className="flex items-center gap-2">
-                <span className="size-1.5 rotate-45 bg-gold" aria-hidden="true" />
-                {pillar}
-              </li>
-            ))}
-          </ul>
         </div>
 
         <div className="relative">
@@ -128,13 +119,6 @@ export function Hero() {
                 width={400}
                 height={500}
                 className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
-              />
-            </div>
-            <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
-              <ChatButton
-                label="احكي لي هنا بهدوء"
-                source="hero_portrait"
-                className="w-full !min-h-[56px] !border !border-ink !bg-paper !text-ink"
               />
             </div>
           </div>
@@ -456,9 +440,8 @@ export function FinalCta() {
           </span>
           <h2 className="display mt-4 text-[1.9rem] md:text-[2.5rem]">{finalCta.title}</h2>
           <p className="mt-5 text-[1.1rem] leading-[1.9] text-white/75">{finalCta.body}</p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <div className="mt-8 flex justify-center">
             <WhatsAppButton label={finalCta.primary} source="final_cta" />
-            <ChatButton label={finalCta.secondary} source="final_cta" variant="light" />
           </div>
         </div>
       </div>
