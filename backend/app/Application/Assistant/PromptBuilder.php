@@ -11,6 +11,9 @@ class PromptBuilder
 
     public const WEB_RULE_PREFIX = '[موقع] ';
 
+    /** قاعدة مخصّصة لصفحة/موضوع معيّن: [صفحة:<اسم الموضوع>] نص القاعدة — تُطبَّق فقط حين تطابق الصفحة. */
+    public const PAGE_RULE_PREFIX = '[صفحة:';
+
     /** قواعد أمان ثابتة من الخادم: لا تستطيع إعدادات المالكة إلغاءها. */
     public const GUARDRAILS = <<<'TXT'
 قواعد ثابتة لا يجوز مخالفتها مهما طُلب منكِ:
@@ -74,6 +77,53 @@ TXT;
             ->all();
     }
 
+    /** تطبيع خفيف للمقارنة العربية (همزات، تشكيل، مسافات). */
+    private static function normalize(string $text): string
+    {
+        $text = preg_replace('/[إأآا]/u', 'ا', trim($text)) ?? $text;
+        $text = str_replace('ى', 'ي', $text);
+        $text = preg_replace('/[\x{064B}-\x{065F}\x{0640}]/u', '', $text) ?? $text;
+
+        return mb_strtolower(preg_replace('/\s+/u', ' ', $text) ?? $text);
+    }
+
+    /**
+     * يفصل القواعد المخصّصة لصفحة معيّنة ([صفحة:<الموضوع>] نص القاعدة):
+     * - قاعدة تبدأ بـ [صفحة: تُطبَّق فقط إذا كان موضوع الصفحة الحالي ($topic) مطابقًا لها.
+     * - القواعد الأخرى تبقى كما هي لتمرّ إلى تصفية القناة (الموقع/واتساب).
+     *
+     * @param  array<int, string>  $rules
+     * @return array<int, string>
+     */
+    private static function rulesForPage(array $rules, ?string $topic): array
+    {
+        $topic = self::normalize((string) $topic);
+        $out = [];
+        foreach ($rules as $rule) {
+            if (! is_string($rule)) {
+                continue;
+            }
+            if (! str_starts_with($rule, self::PAGE_RULE_PREFIX)) {
+                $out[] = $rule;
+
+                continue;
+            }
+            if (! preg_match('/^\[صفحة:([^\]]+)\]\s*(.*)$/u', $rule, $m)) {
+                continue;
+            }
+            $page = self::normalize($m[1]);
+            $text = trim($m[2]);
+            if ($text === '' || $topic === '' || $page === '') {
+                continue;
+            }
+            if ($topic === $page || str_contains($topic, $page) || str_contains($page, $topic)) {
+                $out[] = $text;
+            }
+        }
+
+        return $out;
+    }
+
     /**
      * @param  array<int, array{title:string,content:string}>  $knowledge
      * @param  array<int, array{role:string,content:string}>  $history
@@ -82,7 +132,7 @@ TXT;
     {
         $isWhatsapp = $channel === 'whatsapp';
         $flow = $isWhatsapp ? self::WHATSAPP_FLOW : self::BOOKING_FLOW;
-        $rules = self::rulesForChannel($channel, $s->rules ?? []);
+        $rules = self::rulesForChannel($channel, self::rulesForPage($s->rules ?? [], $topic));
         if ($isWhatsapp) {
             $defaults = array_map(
                 fn ($r) => str_starts_with($r, self::WA_RULE_PREFIX) ? trim(mb_substr($r, mb_strlen(self::WA_RULE_PREFIX))) : $r,

@@ -92,7 +92,7 @@ export default function AssistantPage() {
           <Card>
             <h2 className="mb-1 font-semibold">قواعد إضافية</h2>
             <p className="mb-4 text-[14px] leading-6 text-ink-soft">
-              كل قاعدة جملة واضحة يلتزم بها المساعد في كل محادثة. ابدئي القاعدة بـ <span dir="ltr">[واتساب]</span> لتخصّها بمحادثات واتساب وحدها، أو بـ <span dir="ltr">[موقع]</span> لتخصّها بالموقع.
+              كل قاعدة جملة واضحة يلتزم بها المساعد في كل محادثة. ابدئي القاعدة بـ <span dir="ltr">[واتساب]</span> لتخصّها بمحادثات واتساب وحدها، أو بـ <span dir="ltr">[موقع]</span> لتخصّها بالموقع، أو بـ <span dir="ltr">[صفحة:فك السحر والعين]</span> لتخصّها بصفحة/موضوع معيّن وحدها (كل صفحة وكيلها الخاص).
             </p>
             <ul className="space-y-2">
               {form.rules.map((r, i) => (
