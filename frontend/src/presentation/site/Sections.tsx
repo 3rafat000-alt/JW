@@ -48,7 +48,7 @@ export function Header() {
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
         <Link href="/" aria-label={BRAND.name} className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
+          <img src="/brand/logo-nahla.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
         </Link>
         <nav aria-label="التنقل الرئيسي" className="hidden gap-7 md:flex">
           {NAV.map((item) => (
@@ -74,7 +74,7 @@ export function PageHeader({ source }: { source: string }) {
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
         <Link href="/" aria-label={BRAND.name} className="flex items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
+          <img src="/brand/logo-nahla.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
         </Link>
         <div className="flex items-center gap-2">
           <Link
