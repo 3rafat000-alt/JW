@@ -63,6 +63,28 @@ export default function LearningPage() {
 
       <StaleNotice message={staleError} />
 
+      {!!data?.length && (
+        <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Card className="!p-4">
+            <p className="text-[13px] text-ink-soft">جلسات التدريب</p>
+            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{data.length}</p>
+          </Card>
+          <Card className="!p-4">
+            <p className="text-[13px] text-ink-soft">بانتظار موافقتكِ</p>
+            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums text-bronze-deep">{data.filter((l) => l.status === "pending").length}</p>
+          </Card>
+          <Card className="!p-4">
+            <p className="text-[13px] text-ink-soft">مطبَّقة</p>
+            <p className="mt-1 text-[1.6rem] font-semibold tabular-nums text-calm-deep">{data.filter((l) => l.status === "applied").length}</p>
+          </Card>
+          <Card className="!p-4">
+            <p className="text-[13px] text-ink-soft">آخر تدريب</p>
+            <p className="mt-1.5 text-[15px] font-semibold">{data[0] ? fmtDate(data[0].run_date, false) : "—"}</p>
+            <p className="text-[12px] text-ink-soft">{data[0] ? `${data[0].conversations_analyzed} محادثة · ${data[0].messages_analyzed} رسالة` : ""}</p>
+          </Card>
+        </div>
+      )}
+
       {loading && !data ? (
         <LoadingBlock />
       ) : error ? (

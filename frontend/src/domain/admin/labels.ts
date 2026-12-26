@@ -49,6 +49,8 @@ export const EVENT_LABEL: Record<string, string> = {
   generate_lead: "عميلة مهتمة",
   consent_granted: "وافقت على القياس",
   consent_denied: "رفضت القياس",
+  geolocation: "السماح بقراءة الموقع الجغرافي",
+  whatsapp_received: "وصلت الرسالة إلى واتساب",
   session_started: "بدأت الجلسة",
   message_received: "وصلت رسالة",
 };
@@ -60,6 +62,7 @@ export function eventTitle(e: ConversationEvent): string {
   const key = e.type ?? e.event ?? "";
   const p = (e.params ?? {}) as Record<string, unknown>;
   if (key === "cta_click" && p.target === "geolocation") return "السماح بقراءة الموقع الجغرافي";
+  if (key === "geolocation" && p.source === "visit_prompt") return "السماح بقراءة الموقع الجغرافي (نافذة الزيارة)";
   if (key === "scroll_depth" && p.percent != null) return `وصول ${p.percent}% من الصفحة`;
   if (key === "cta_click" && p.target) return `نقر زر (${p.target})`;
   return eventLabel(key);

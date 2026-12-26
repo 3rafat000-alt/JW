@@ -11,5 +11,12 @@ class LiveVisitor extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['is_ads' => 'boolean', 'first_seen_at' => 'datetime', 'last_seen_at' => 'datetime'];
+    protected $casts = [
+        'is_ads' => 'boolean',
+        'first_seen_at' => 'datetime',
+        'last_seen_at' => 'datetime',
+        'geo_lat' => 'float',
+        'geo_lng' => 'float',
+        'geo_at' => 'datetime',
+    ];
 }

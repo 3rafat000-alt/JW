@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PlusIcon } from "@heroicons/react/24/outline";
+import { useMemo, useState } from "react";
+import { MagnifyingGlassIcon, PlusIcon } from "@heroicons/react/24/outline";
 import type { Conversion, ConversionType, ConversationItem, Paginated } from "@/domain/admin/types";
 import { CONVERSION_LABEL, contactTitle, fmtDate } from "@/domain/admin/labels";
 import { get, post } from "@/infrastructure/admin/AdminHttpClient";
@@ -27,6 +27,29 @@ export default function ConversionsPage() {
   const { qs } = useDateRange();
   const { data, error, staleError, loading, reload } = useResource(() => get<Conversion[]>(`/admin/conversions?${qs}${type ? `&type=${type}` : ""}`), [type, qs]);
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (data ?? []).filter((c) => {
+      if (!q) return true;
+      const label = CONVERSION_LABEL[c.type] ?? "";
+      return `${c.id} ${c.conversation_id} ${c.gclid ?? ""} ${c.type} ${label}`.toLowerCase().includes(q);
+    });
+  }, [data, query]);
+
+  const summary = useMemo(() => {
+    const list = data ?? [];
+    const synced = list.filter((c) => c.sheet_synced_at).length;
+    const adsSynced = list.filter((c) => c.ads_synced_at).length;
+    const withGclid = list.filter((c) => c.gclid).length;
+    const totalValue = list.reduce((sum, c) => sum + (c.value ?? 0), 0);
+    const byType = list.reduce<Record<string, number>>((acc, c) => {
+      acc[c.type] = (acc[c.type] ?? 0) + 1;
+      return acc;
+    }, {});
+    return { total: list.length, synced, adsSynced, withGclid, totalValue, byType };
+  }, [data]);
 
   return (
     <>
@@ -45,14 +68,44 @@ export default function ConversionsPage() {
 
       <StaleNotice message={staleError} />
 
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card className="!p-4">
+          <p className="text-[13px] text-ink-soft">إجمالي التحويلات (الفترة)</p>
+          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.total}</p>
+        </Card>
+        <Card className="!p-4">
+          <p className="text-[13px] text-ink-soft">حملت gclid</p>
+          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.withGclid}</p>
+          <p className="text-[12px] text-ink-soft">صالحة للإرسال لـGoogle Ads</p>
+        </Card>
+        <Card className="!p-4">
+          <p className="text-[13px] text-ink-soft">كُتبت في الورقة</p>
+          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.synced}</p>
+        </Card>
+        <Card className="!p-4">
+          <p className="text-[13px] text-ink-soft">إجمالي القيمة المسجّلة</p>
+          <p className="mt-1 text-[1.6rem] font-semibold tabular-nums">{summary.totalValue}</p>
+        </Card>
+      </div>
+
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <h2 className="me-2 font-semibold">سجل الإحالات</h2>
         <select aria-label="النوع" value={type} onChange={(e) => setType(e.target.value as "" | ConversionType)} className={inputCls + " !w-auto"}>
           <option value="">كل الأنواع</option>
           {Object.entries(CONVERSION_LABEL).map(([k, l]) => (
-            <option key={k} value={k}>{l}</option>
+            <option key={k} value={k}>{l}{summary.byType[k] ? ` (${summary.byType[k]})` : ""}</option>
           ))}
         </select>
+        <div className="relative ms-auto w-full sm:w-72">
+          <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="بحث برقم المحادثة أو gclid أو النوع"
+            aria-label="بحث في التحويلات"
+            className={inputCls + " !ps-10"}
+          />
+        </div>
       </div>
 
       <Card pad={false}>
@@ -62,6 +115,8 @@ export default function ConversionsPage() {
           <ErrorState message={error} onRetry={reload} />
         ) : !data?.length ? (
           <EmptyState title="لا تحويلات بعد" text="ستظهر هنا النقرات والمحادثات والحجوزات القادمة من الإعلانات." />
+        ) : !rows.length ? (
+          <EmptyState title="لا نتائج للبحث" text="جرّبي مسح نص البحث أو تغيير النوع." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[44rem] text-[15px]">
@@ -77,7 +132,7 @@ export default function ConversionsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.map((c) => (
+                {rows.map((c) => (
                   <tr key={c.id} className="border-b border-line/70 last:border-0">
                     <td className="px-4 py-3">
                       <Badge tone={c.type === "booked" || c.type === "paid_customer" ? "calm" : c.type === "whatsapp_conversation" || c.type === "qualified_lead" ? "bronze" : "neutral"}>

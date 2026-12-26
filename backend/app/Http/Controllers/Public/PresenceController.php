@@ -28,6 +28,9 @@ class PresenceController extends Controller
             'path' => 'nullable|string|max:200',
             'source' => 'nullable|string|max:60',
             'ads' => 'nullable|boolean',
+            'geo_lat' => 'nullable|numeric|between:-90,90',
+            'geo_lng' => 'nullable|numeric|between:-180,180',
+            'geo_accuracy' => 'nullable|integer|min:0|max:1000000',
         ]);
 
         if (preg_match(self::BOT, (string) $r->userAgent())) {
@@ -42,7 +45,16 @@ class PresenceController extends Controller
         if ($isNew) {
             $v->fill(['country' => $cc, 'source' => $d['source'] ?? null, 'is_ads' => (bool) ($d['ads'] ?? false), 'first_seen_at' => now()]);
         }
-        $v->fill(['path' => $d['path'] ?? '/', 'last_seen_at' => now()])->save();
+        $fill = ['path' => $d['path'] ?? '/', 'last_seen_at' => now()];
+        if (isset($d['geo_lat'], $d['geo_lng'])) {
+            $fill += [
+                'geo_lat' => $d['geo_lat'],
+                'geo_lng' => $d['geo_lng'],
+                'geo_accuracy' => $d['geo_accuracy'] ?? null,
+                'geo_at' => now(),
+            ];
+        }
+        $v->fill($fill)->save();
 
         if ($isNew) {
             $this->notifyVisit($v);

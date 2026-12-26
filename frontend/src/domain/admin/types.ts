@@ -149,6 +149,12 @@ export interface WhatsappStatus {
   state: "disconnected" | "qr" | "connecting" | "connected";
   qr: string | null;
   phone: string | null;
+  paired?: boolean;
+  login?: "phone" | "lid" | string;
+  connected_since?: string | null;
+  last_disconnect?: { code: number | null; reason: string; at: string } | null;
+  auth_backup_at?: string | null;
+  auth_backups?: number;
 }
 
 export interface InboxCounts {

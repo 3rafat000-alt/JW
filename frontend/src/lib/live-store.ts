@@ -2,12 +2,18 @@
 import { useSyncExternalStore } from "react";
 import { get } from "@/infrastructure/admin/AdminHttpClient";
 
+export type LiveGeo = { lat: number; lng: number; accuracy?: number | null; at?: string | null };
 export type LiveVisitor = {
   id: string; country: string | null; path: string; source: string | null; is_ads: boolean;
-  seconds_on_site: number; idle_seconds: number;
+  seconds_on_site: number; idle_seconds: number; geo?: LiveGeo | null;
+};
+export type LiveLocation = {
+  id: string; country: string | null; path: string;
+  lat: number; lng: number; accuracy?: number | null; at?: string | null; seen_at?: string | null;
 };
 export type LiveSnapshot = {
-  online: number; last_24h: number; visitors: LiveVisitor[]; countries: { country: string | null; count: number }[];
+  online: number; last_24h: number; visitors: LiveVisitor[];
+  countries: { country: string | null; count: number }[]; locations?: LiveLocation[];
 };
 
 /** مخزن واحد لحالة الزوار الأحياء: استطلاع واحد كل 5 ثوانٍ يخدم البطاقة وإشعارات اللوحة معاً. */

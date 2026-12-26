@@ -9,6 +9,8 @@ export type TrackName =
   | "scroll_depth"
   | "booking_ready"
   | "generate_lead"
+  | "geolocation"
+  | "whatsapp_received"
   | "consent_granted"
   | "consent_denied";
 

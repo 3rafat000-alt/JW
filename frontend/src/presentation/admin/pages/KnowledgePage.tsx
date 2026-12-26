@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { useMemo, useState } from "react";
+import { MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import type { KnowledgeCategory, KnowledgeDoc } from "@/domain/admin/types";
 import { CATEGORY_LABEL, fmtDate } from "@/domain/admin/labels";
 import { del, get, post, put } from "@/infrastructure/admin/AdminHttpClient";
@@ -25,11 +25,24 @@ export default function KnowledgePage() {
   const toast = useToast();
   const { data, error, staleError, loading, reload, setData } = useResource(() => get<KnowledgeDoc[]>("/admin/knowledge"), []);
   const [cat, setCat] = useState<"" | KnowledgeCategory>("");
+  const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmDel, setConfirmDel] = useState<KnowledgeDoc | null>(null);
 
-  const list = (data ?? []).filter((d) => !cat || d.category === cat);
+  const all = useMemo(() => data ?? [], [data]);
+  const counts = useMemo(() => {
+    const m: Record<string, number> = { "": all.length };
+    for (const d of all) m[d.category] = (m[d.category] ?? 0) + 1;
+    return m;
+  }, [all]);
+  const activeCount = useMemo(() => all.filter((d) => d.is_active).length, [all]);
+  const list = all.filter((d) => {
+    if (cat && d.category !== cat) return false;
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return `${d.title} ${d.content}`.toLowerCase().includes(q);
+  });
 
   async function save() {
     if (!draft) return;
@@ -86,7 +99,7 @@ export default function KnowledgePage() {
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="التصنيف">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         {([["", "الكل"], ...Object.entries(CATEGORY_LABEL)] as [string, string][]).map(([k, l]) => (
           <button
             key={k}
@@ -99,9 +112,23 @@ export default function KnowledgePage() {
             )}
           >
             {l}
+            <span className={cx("ms-1.5 text-xs", cat === k ? "text-white/80" : "text-ink-soft")} dir="ltr">{counts[k] ?? 0}</span>
           </button>
         ))}
+        <div className="relative ms-auto w-full sm:w-72">
+          <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-soft" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="بحث في العنوان أو المحتوى"
+            aria-label="بحث في المعرفة"
+            className={inputCls + " !ps-10"}
+          />
+        </div>
       </div>
+      <p className="mb-4 text-[13px] text-ink-soft">
+        الإجمالي: <b className="text-ink">{all.length}</b> مستند · المفعّلة للمساعد: <b className="text-ink">{activeCount}</b> · المعروضة الآن: <b className="text-ink">{list.length}</b>
+      </p>
 
       <StaleNotice message={staleError} />
 

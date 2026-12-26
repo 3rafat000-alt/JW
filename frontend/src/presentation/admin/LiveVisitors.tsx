@@ -1,8 +1,9 @@
 "use client";
 
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, MapPinIcon } from "@heroicons/react/24/outline";
 import { countryName, duration, flagSrc, pathLabel } from "@/lib/countries";
 import { useLive } from "@/lib/live-store";
+import { fmtAgo } from "@/domain/admin/labels";
 import { Badge, Card, cx } from "@/presentation/admin/primitives";
 
 function Flag({ cc }: { cc: string | null }) {
@@ -27,7 +28,22 @@ function Flag({ cc }: { cc: string | null }) {
   );
 }
 
-/** الزوار على الموقع الآن: عدد حيّ، وكل زائر بعلم دولته وصفحته ومصدره، يتجدّد كل 5 ثوانٍ. */
+export function MapLink({ lat, lng, className = "" }: { lat: number; lng: number; className?: string }) {
+  return (
+    <a
+      href={`https://www.google.com/maps?q=${lat},${lng}`}
+      target="_blank"
+      rel="noreferrer"
+      dir="ltr"
+      className={cx("inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[13px] font-medium text-calm-deep transition-colors hover:bg-sand", className)}
+    >
+      <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
+      {lat.toFixed(5)}, {lng.toFixed(5)}
+    </a>
+  );
+}
+
+/** الزوار على الموقع الآن: عدد حيّ، وكل زائر بعلم دولته وصفحته ومصدره، وإحداثياته إن شاركها. */
 export default function LiveVisitors() {
   const live = useLive();
   if (!live) {
@@ -40,6 +56,8 @@ export default function LiveVisitors() {
       </Card>
     );
   }
+
+  const located = live.locations ?? [];
 
   return (
     <Card className="mb-6">
@@ -71,10 +89,41 @@ export default function LiveVisitors() {
               <span className="text-[14px] text-ink-soft">{pathLabel(v.path)}</span>
               {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
               {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
+              {v.geo && (
+                <a
+                  href={`https://www.google.com/maps?q=${v.geo.lat},${v.geo.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  dir="ltr"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full bg-calm-wash px-2.5 text-[12px] font-medium text-calm-deep hover:bg-calm-wash/70"
+                  title="موقع الزائر التقريبي (بسماح منه)"
+                >
+                  <MapPinIcon className="size-3.5" aria-hidden="true" />
+                  {v.geo.lat.toFixed(4)}, {v.geo.lng.toFixed(4)}
+                </a>
+              )}
               <span className="ms-auto text-[13px] tabular-nums text-ink-soft">{duration(v.seconds_on_site)}</span>
             </li>
           ))}
         </ul>
+      )}
+
+      {located.length > 0 && (
+        <div className="mt-4 border-t border-line/70 pt-3.5">
+          <p className="mb-2 text-[13px] font-semibold text-ink-soft">أحدث الزوار الذين شاركوا موقعهم (24 ساعة)</p>
+          <ul className="divide-y divide-line/60">
+            {located.slice(0, 6).map((l) => (
+              <li key={`${l.id}-${l.at ?? l.seen_at ?? ""}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                <Flag cc={l.country} />
+                <span className="text-[14px] font-medium">{countryName(l.country)}</span>
+                <span className="text-[13px] text-ink-soft">{pathLabel(l.path)}</span>
+                <MapLink lat={l.lat} lng={l.lng} className="!min-h-9 !px-2.5 !text-[12px]" />
+                {l.accuracy != null && <span className="text-[12px] text-ink-soft">±{l.accuracy} م</span>}
+                <span className="ms-auto text-[12px] text-ink-soft">{fmtAgo(l.at ?? l.seen_at)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {live.countries.length > 0 && (

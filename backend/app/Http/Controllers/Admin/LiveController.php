@@ -29,7 +29,20 @@ class LiveController extends Controller
                 'country' => $v->country, 'path' => $v->path, 'source' => $v->source, 'is_ads' => $v->is_ads,
                 'seconds_on_site' => max(0, $v->first_seen_at->diffInSeconds($v->last_seen_at)),
                 'idle_seconds' => max(0, (int) $v->last_seen_at->diffInSeconds($now)),
+                'geo' => $v->geo_lat !== null && $v->geo_lng !== null ? [
+                    'lat' => $v->geo_lat, 'lng' => $v->geo_lng,
+                    'accuracy' => $v->geo_accuracy, 'at' => $v->geo_at?->toIso8601String(),
+                ] : null,
             ])->all(),
+            // آخر الزوار الذين شاركوا موقعهم (24 ساعة) حتى لا يختفوا بانتهاء الجلسة الحيّة.
+            'locations' => LiveVisitor::where('first_seen_at', '>=', $now->copy()->subDay())
+                ->whereNotNull('geo_lat')->whereNotNull('geo_lng')
+                ->orderByDesc('last_seen_at')->limit(25)->get()->map(fn (LiveVisitor $v) => [
+                    'id' => substr($v->visitor_id, 0, 8),
+                    'country' => $v->country, 'path' => $v->path,
+                    'lat' => $v->geo_lat, 'lng' => $v->geo_lng, 'accuracy' => $v->geo_accuracy,
+                    'at' => $v->geo_at?->toIso8601String(), 'seen_at' => $v->last_seen_at?->toIso8601String(),
+                ])->all(),
             'countries' => LiveVisitor::where('first_seen_at', '>=', $now->copy()->subDay())
                 ->selectRaw('country, count(*) as count')->groupBy('country')->orderByDesc('count')->limit(8)->get()
                 ->map(fn ($r) => ['country' => $r->country, 'count' => (int) $r->count])->all(),

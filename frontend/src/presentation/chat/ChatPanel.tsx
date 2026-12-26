@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { InformationCircleIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, InformationCircleIcon, MapPinIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ChatMessage } from "@/domain/chat/Chat";
-import { attributionTracker, chatUseCases, locationSharer } from "@/infrastructure/container";
+import { attributionTracker, chatUseCases, locationSharer, visitorLocation } from "@/infrastructure/container";
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
 import { useSite } from "@/presentation/site/SiteProvider";
 
@@ -26,8 +26,14 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   const [geoPrompt, setGeoPrompt] = useState(false);
   const [geoBusy, setGeoBusy] = useState(false);
   const [geoNote, setGeoNote] = useState<string | null>(null);
+  const [geoReady, setGeoReady] = useState(false);
+  const [waChecking, setWaChecking] = useState(false);
+  const [waReceived, setWaReceived] = useState(false);
+  const [waRef, setWaRef] = useState<string | null>(null);
   const started = useRef(false);
   const sentOnce = useRef(false);
+  const geoEventSent = useRef<string | null>(null);
+  const pollTimer = useRef<number | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -68,10 +74,40 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
     attributionTracker.track("chat_open");
     const timer = setTimeout(() => {
       void boot();
-      inputRef.current?.focus();
+      // على الجوال لا نفتح لوحة المفاتيح تلقائياً (كانت تحجب أول رسالة).
+      if (typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches) inputRef.current?.focus();
     }, 0);
     return () => clearTimeout(timer);
   }, [open, boot]);
+
+  // إغلاق المحادثة بمفتاح Escape + إيقاف استطلاع وصول واتساب عند الإغلاق.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onOpenChange]);
+
+  useEffect(() => () => {
+    if (pollTimer.current) window.clearInterval(pollTimer.current);
+  }, []);
+
+  // إن كانت الزائرة شاركت موقعها قبل فتح المحادثة: يُسجَّل الحدث منسوباً للجلسة الجديدة.
+  useEffect(() => {
+    if (!token) return;
+    const g = visitorLocation.get();
+    if (!g || geoEventSent.current === token) return;
+    geoEventSent.current = token;
+    attributionTracker.track("geolocation", {
+      target: "geolocation",
+      source: "chat_session",
+      geo_lat: g.lat,
+      geo_lng: g.lng,
+      geo_accuracy: g.accuracy,
+    });
+  }, [token]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -80,11 +116,17 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   // طلب الوصول للموقع الجغرافي مرة واحدة مع فتح المحادثة (بعد جهوز الجلسة ليكون الحدث منسوبًا لها).
   useEffect(() => {
     if (!open || !token) return;
+    const stored = visitorLocation.get();
     let decided: string | null = null;
     try {
       decided = sessionStorage.getItem("jw_geo_decision");
     } catch {
       /* ignore */
+    }
+    if (stored) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGeoReady(true);
+      return;
     }
     if (decided || !locationSharer.isSupported()) return;
     const t = setTimeout(() => setGeoPrompt(true), 0);
@@ -95,14 +137,16 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
     setGeoBusy(true);
     setGeoNote(null);
     try {
-      await locationSharer.request();
+      const pos = await locationSharer.request();
+      visitorLocation.save(pos);
       try {
         sessionStorage.setItem("jw_geo_decision", "granted");
       } catch {
         /* ignore */
       }
       setGeoPrompt(false);
-      setGeoNote("تم تحديد موقعك التقريبي — شكراً لثقتكِ 🤍");
+      setGeoReady(true);
+      setGeoNote(`تم تحديد موقعكِ التقريبي (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}) — شكراً لثقتكِ 🤍`);
     } catch (e) {
       try {
         sessionStorage.setItem("jw_geo_decision", "denied");
@@ -198,6 +242,29 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       const r = await chatUseCases.handoff.execute(token);
       if (win) win.location.href = r.whatsapp_url;
       else window.location.href = r.whatsapp_url;
+      setWaRef(r.ref_code);
+      setWaReceived(false);
+      setWaChecking(true);
+      const currentToken = token;
+      const startedAt = Date.now();
+      if (pollTimer.current) window.clearInterval(pollTimer.current);
+      // نتحقق من الباك-إند أن رسالة واتساب وصلت فعلًا (تُربط المحادثة برقمها المرجعي عند وصول الرسالة).
+      pollTimer.current = window.setInterval(async () => {
+        try {
+          const st = await chatUseCases.handoffStatus.execute(currentToken);
+          if (st.whatsapp_received) {
+            setWaReceived(true);
+            setWaChecking(false);
+            if (pollTimer.current) { window.clearInterval(pollTimer.current); pollTimer.current = null; }
+            attributionTracker.track("whatsapp_received", { consultation_id: booking?.ref ?? r.ref_code });
+          } else if (Date.now() - startedAt > 180000) {
+            setWaChecking(false);
+            if (pollTimer.current) { window.clearInterval(pollTimer.current); pollTimer.current = null; }
+          }
+        } catch {
+          /* نعيد المحاولة في الدورة التالية */
+        }
+      }, 4000);
     } catch {
       win?.close();
       setError("تعذّر فتح واتساب الآن، حاولي مرة أخرى بعد قليل.");
@@ -209,6 +276,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   return (
     <div
       role="dialog"
+      aria-modal="true"
       aria-label={`محادثة مع ${assistantName}`}
       className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:rounded-3xl md:border md:border-line md:shadow-[var(--jw-shadow-deep)]"
     >
@@ -295,6 +363,29 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         {booking && (
           <p className="mb-2 rounded-xl bg-calm-wash px-3 py-2 text-center text-[0.95rem] text-calm-deep">
             استشارتكِ جاهزة ✨ رقم الاستشارة: <b dir="ltr" className="font-semibold">{booking.ref}</b>
+          </p>
+        )}
+        {waReceived && (
+          <p role="status" className="mb-2 flex items-center justify-center gap-2 rounded-xl bg-calm px-3 py-2 text-center text-[0.95rem] font-semibold text-white">
+            <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
+            وصلت رسالتكِ للشيخة على واتساب ✅
+            {waRef ? <span dir="ltr" className="font-normal opacity-80">({waRef})</span> : null}
+          </p>
+        )}
+        {!waReceived && waChecking && (
+          <p role="status" className="mb-2 rounded-xl bg-sand/70 px-3 py-2 text-center text-[0.9rem] leading-6 text-ink-soft">
+            بانتظار وصول رسالتكِ على واتساب… أرسلي الرسالة التي فُتحت هناك وسيظهر التأكيد هنا تلقائياً.
+          </p>
+        )}
+        {geoReady && (
+          <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.85rem] text-ink-soft">
+            <MapPinIcon className="size-4 shrink-0 text-bronze" aria-hidden="true" />
+            سيُرفق موقعكِ التقريبي مع الرسالة على واتساب.
+          </p>
+        )}
+        {config?.whatsapp && !config.whatsapp.connected && (
+          <p className="mb-2 rounded-xl bg-[#f7efe4] px-3 py-2 text-center text-[0.85rem] leading-6 text-ink">
+            واتساب الشيخة غير متصل الآن — رسالتك ستصل فور عودة الاتصال، وقد يتأخر ظهور التأكيد.
           </p>
         )}
         <button

@@ -43,4 +43,13 @@ export type PublicConfig = {
   whatsapp_number: string | null;
   assistant: { name: string; greeting: string; disclosure: string };
   tracking: { gtm_id: string | null };
+  whatsapp?: { connected: boolean };
+};
+
+export type HandoffStatus = {
+  session_token: string;
+  ref_code: string;
+  channel: string;
+  whatsapp_received: boolean;
+  received_at: string | null;
 };

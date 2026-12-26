@@ -11,7 +11,7 @@ use App\Domain\Tracking\Models\TrackingEvent;
 
 class TrackingService
 {
-    public const EVENTS = ['page_view', 'cta_click', 'whatsapp_click', 'chat_open', 'chat_started', 'scroll_depth', 'whatsapp_handoff', 'booking_ready', 'generate_lead', 'consent_granted', 'consent_denied'];
+    public const EVENTS = ['page_view', 'cta_click', 'whatsapp_click', 'chat_open', 'chat_started', 'scroll_depth', 'whatsapp_handoff', 'booking_ready', 'generate_lead', 'consent_granted', 'consent_denied', 'geolocation', 'whatsapp_received'];
 
     public function event(string $event, ?Conversation $c = null, array $params = [], ?string $token = null, ?array $attribution = null): void
     {

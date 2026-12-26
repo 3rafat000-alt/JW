@@ -4,11 +4,13 @@ import Script from "next/script";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { PublicConfig } from "@/domain/chat/Chat";
 import { assistantDisplayName } from "@/domain/brand/Brand";
-import { attributionTracker, consentManager, getPublicConfig, presenceTracker } from "@/infrastructure/container";
+import { attributionTracker, consentManager, getPublicConfig, presenceTracker, visitorLocation } from "@/infrastructure/container";
+import { VisitorLocation, type StoredGeo } from "@/application/tracking/VisitorLocation";
 import ChatWidget from "@/presentation/chat/ChatWidget";
 import ConsentBanner from "@/presentation/site/ConsentBanner";
 import ReturningBanner from "@/presentation/site/ReturningBanner";
 import StickyBar from "@/presentation/site/StickyBar";
+import VisitorGeoPrompt from "@/presentation/site/VisitorGeoPrompt";
 
 export type ChatContextValue = {
   topic?: string;
@@ -33,7 +35,8 @@ export function useSite(): SiteContextValue {
   return value;
 }
 
-const ENV_WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "";
+// الرقم الاحتياطي هو رقم المجلس المنشور في الإعدادات، ليظهر زر واتساب حقيقيًا من أول رسم قبل وصول /public/config.
+const ENV_WA = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "212787474293";
 const ENV_GTM = process.env.NEXT_PUBLIC_GTM_ID ?? "";
 const DEFAULT_WA_TEXT = "السلام عليكم، أودّ الاستفسار عن جلسة استشارة.";
 const SCROLL_MARKS = [25, 50, 75, 100];
@@ -43,6 +46,15 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const [chatOpen, setChatOpen] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
   const [chatCtx, setChatCtx] = useState<ChatContextValue>({ nonce: 0 });
+  const [geo, setGeo] = useState<StoredGeo | null>(null);
+
+  useEffect(() => {
+    const stored = visitorLocation.get();
+    if (stored) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setGeo(stored);
+    }
+  }, []);
 
   // الافتراضي «مرفوض» يجب أن يسبق تحميل GTM (Consent Mode v2).
   useEffect(() => {
@@ -81,8 +93,23 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const gtm = config?.tracking.gtm_id || ENV_GTM;
 
   const waUrl = useCallback(
-    (text = DEFAULT_WA_TEXT) => (number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null),
-    [number],
+    (text = DEFAULT_WA_TEXT) => {
+      if (!number) return null;
+      // إن سمحت الزائرة بالموقع: تُرفق الإحداثيات تلقائياً مع أي رسالة واتساب.
+      const body = geo && !text.includes("maps.google") ? `${text}\n${VisitorLocation.whatsappLine(geo)}` : text;
+      return `https://wa.me/${number}?text=${encodeURIComponent(body)}`;
+    },
+    [number, geo],
+  );
+
+  const openWhatsAppWithGeo = useCallback(
+    (g: StoredGeo) => {
+      const url = waUrl(`${DEFAULT_WA_TEXT}\n${VisitorLocation.whatsappLine(g)}`);
+      if (!url) return;
+      attributionTracker.track("whatsapp_click", { source: "visit_prompt" });
+      window.open(url, "_blank", "noopener,noreferrer");
+    },
+    [waUrl],
   );
 
   const openChat = useCallback((source = "cta", opts?: { topic?: string; starter?: string }) => {
@@ -112,6 +139,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
       <StickyBar />
       <ConsentBanner />
       <ReturningBanner />
+      <VisitorGeoPrompt onSaved={setGeo} onOpenWhatsApp={openWhatsAppWithGeo} />
       <ChatWidget open={chatOpen} onOpenChange={setChatOpen} />
     </SiteContext.Provider>
   );

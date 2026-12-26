@@ -8,6 +8,7 @@ Route::prefix('public')->group(function () {
     Route::get('config', P\ConfigController::class);
     Route::post('chat/sessions', [P\ChatController::class, 'start'])->middleware('throttle:20,1,chat-start');
     Route::get('chat/sessions/{token}', [P\ChatController::class, 'show']);
+    Route::get('chat/sessions/{token}/handoff-status', [P\ChatController::class, 'handoffStatus']);
     Route::post('chat/sessions/{token}/messages', [P\ChatController::class, 'send'])->middleware('throttle:30,1,chat-send');
     Route::post('chat/sessions/{token}/handoff', [P\ChatController::class, 'handoff'])->middleware('throttle:10,1,chat-handoff');
     Route::post('events', [P\ChatController::class, 'event'])->middleware('throttle:120,1,events');

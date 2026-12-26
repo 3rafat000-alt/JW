@@ -57,8 +57,63 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   );
 }
 
-export function Card({ children, className, pad = true }: { children: React.ReactNode; className?: string; pad?: boolean }) {
-  return <section className={cx("rounded-2xl border border-line bg-white/80 shadow-[var(--jw-shadow-soft)]", pad && "p-5", className)}>{children}</section>;
+const CARD_TONES = {
+  paper: "bg-white/85",
+  sand: "bg-sand/50",
+  calm: "bg-calm-wash",
+  ink: "bg-ink text-paper",
+};
+
+export function Card({
+  children, className, pad = true, title, subtitle, icon, actions, tone = "paper",
+}: {
+  children: React.ReactNode; className?: string; pad?: boolean;
+  title?: React.ReactNode; subtitle?: React.ReactNode; icon?: React.ReactNode; actions?: React.ReactNode;
+  tone?: keyof typeof CARD_TONES;
+}) {
+  return (
+    <section className={cx("rounded-2xl border border-line shadow-[var(--jw-shadow-soft)]", CARD_TONES[tone], pad && "p-5", className)}>
+      {(title || actions) && (
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+          <div className="flex min-w-0 items-start gap-2.5">
+            {icon && <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-sand text-bronze-deep" aria-hidden="true">{icon}</span>}
+            <div className="min-w-0">
+              {title && <h2 className="font-semibold leading-tight text-ink">{title}</h2>}
+              {subtitle && <p className="mt-0.5 text-[13px] leading-6 text-ink-soft">{subtitle}</p>}
+            </div>
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </div>
+      )}
+      {children}
+    </section>
+  );
+}
+
+/** بطاقة مؤشّر: عنوان + قيمة كبيرة + تلميح + دلتا اختيارية. */
+export function StatCard({
+  label, value, hint, icon, delta, tone = "default",
+}: {
+  label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode; delta?: React.ReactNode;
+  tone?: "default" | "calm" | "bronze" | "ink";
+}) {
+  const tones = {
+    default: "bg-white/85",
+    calm: "bg-calm-wash/70",
+    bronze: "bg-[#f7efe4]",
+    ink: "bg-ink text-paper",
+  };
+  return (
+    <section className={cx("rounded-2xl border border-line p-4 shadow-[var(--jw-shadow-soft)]", tones[tone])}>
+      <div className="flex items-center gap-2">
+        {icon && <span className={cx("grid size-8 place-items-center rounded-lg", tone === "ink" ? "bg-white/10 text-paper" : "bg-sand text-bronze-deep")} aria-hidden="true">{icon}</span>}
+        <p className={cx("text-[13px] font-medium", tone === "ink" ? "text-paper/75" : "text-ink-soft")}>{label}</p>
+      </div>
+      <p className="mt-2 text-[1.9rem] font-semibold leading-none tabular-nums">{value}</p>
+      {hint && <p className={cx("mt-1 text-[12px]", tone === "ink" ? "text-paper/65" : "text-ink-soft/90")}>{hint}</p>}
+      {delta}
+    </section>
+  );
 }
 
 /* ——— الأزرار ——— */
@@ -120,7 +175,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: keyof 
 
 /* ——— الحقول ——— */
 export const inputCls =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft/60 focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30";
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-ink-soft focus:border-bronze focus:outline-none focus:ring-2 focus:ring-bronze/30";
 
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: string; children: React.ReactNode; htmlFor?: string }) {
   return (
@@ -225,6 +280,30 @@ export function Dialog({
         {footer && <footer className="flex justify-end gap-2 border-t border-line px-5 py-4">{footer}</footer>}
       </div>
     </div>
+  );
+}
+
+/** نافذة تأكيد جاهزة للإجراءات الخطرة (حذف، فصل واتساب، خروج…). */
+export function ConfirmDialog({
+  open, onClose, onConfirm, title, children, confirmLabel = "تأكيد", danger = false, loading = false,
+}: {
+  open: boolean; onClose: () => void; onConfirm: () => void;
+  title: string; children: React.ReactNode; confirmLabel?: string; danger?: boolean; loading?: boolean;
+}) {
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      footer={
+        <>
+          <Btn onClick={onClose} disabled={loading}>إلغاء</Btn>
+          <Btn variant={danger ? "danger" : "primary"} loading={loading} onClick={onConfirm}>{confirmLabel}</Btn>
+        </>
+      }
+    >
+      <div className="text-[15px] leading-7 text-ink">{children}</div>
+    </Dialog>
   );
 }
 

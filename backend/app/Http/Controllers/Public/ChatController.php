@@ -64,6 +64,26 @@ class ChatController extends Controller
             'messages' => MessageResource::collection($c->messages)->resolve()];
     }
 
+    #[Endpoint(title: 'Handoff delivery status', description: 'Tells the widget whether the visitor\'s WhatsApp message from this web session actually arrived through the bridge (the conversation is matched to WhatsApp by the ref code in the sent text). Polled after opening wa.me.')]
+    #[Response(200, description: 'Handoff delivery status', type: 'array{session_token: string, ref_code: string, channel: string, whatsapp_received: bool, received_at: ?string}', examples: [['session_token' => '7c0a9a3e-6f1b-4d52-9d1e-1f6c2b8a4e10', 'ref_code' => 'JW-K4P9QX', 'channel' => 'whatsapp', 'whatsapp_received' => true, 'received_at' => '2026-12-26T14:05:00+00:00']])]
+    #[Response(404, description: 'Unknown session token')]
+    public function handoffStatus(string $token)
+    {
+        $c = $this->find($token);
+        $received = $c->channel === 'whatsapp';
+        $receivedAt = $received
+            ? $c->messages()->where('role', 'user')->orderBy('id')->value('created_at')
+            : null;
+
+        return [
+            'session_token' => $c->session_token,
+            'ref_code' => $c->ref_code,
+            'channel' => $c->channel,
+            'whatsapp_received' => $received,
+            'received_at' => $receivedAt,
+        ];
+    }
+
     #[Endpoint(title: 'Send a visitor message', description: 'Stores the visitor message and, unless the owner has taken over the conversation, returns the assistant reply. `reply` is `null` when a human controls the conversation. A crisis/safety message bypasses the LLM and returns a fixed supportive reply with `handoff.suggested = true`. Rate limit: 30/min per IP.')]
     #[Response(200, description: 'Message stored (and assistant reply when applicable)', type: 'array{message: array{id: int, role: \'user\'|\'assistant\'|\'owner\', content: string, created_at: string}, reply: ?array{id: int, role: \'user\'|\'assistant\'|\'owner\', content: string, created_at: string}, handoff: array{suggested: bool, whatsapp_url: ?string, booking_ready: bool, ref_code: string}, status: string}', examples: [['message' => ['id' => 11, 'role' => 'user', 'content' => 'أحتاج مساعدة', 'created_at' => '2026-11-22T09:30:00+00:00'], 'reply' => ['id' => 12, 'role' => 'assistant', 'content' => 'أهلاً بكِ، كيف أساعدكِ؟', 'created_at' => '2026-11-22T09:30:00+00:00'], 'handoff' => ['suggested' => false, 'whatsapp_url' => null, 'booking_ready' => false, 'ref_code' => 'JW-K4P9QX'], 'status' => 'open']])]
     public function send(SendMessageRequest $r, string $token)

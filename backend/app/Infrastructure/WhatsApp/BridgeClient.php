@@ -46,10 +46,10 @@ class BridgeClient
         }
     }
 
-    public function status(): array
+    public function status(int $timeout = 15): array
     {
         try {
-            $r = $this->http()->get('/status');
+            $r = $this->http($timeout)->get('/status');
             if ($r->successful()) {
                 return $r->json();
             }

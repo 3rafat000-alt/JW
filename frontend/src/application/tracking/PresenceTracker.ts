@@ -21,6 +21,24 @@ export class PresenceTracker {
     return id;
   }
 
+  /** إحداثيات سمحت بها الزائرة سابقاً في هذا المتصفح (تُرسل مع كل نبضة لتظهر في «الزوار الآن»). */
+  private geo(): { geo_lat?: number; geo_lng?: number; geo_accuracy?: number } {
+    const raw = this.storage.get("jw_geo");
+    if (!raw) return {};
+    try {
+      const g = JSON.parse(raw) as { lat?: number; lng?: number; accuracy?: number };
+      if (typeof g.lat !== "number" || typeof g.lng !== "number") return {};
+      if (!Number.isFinite(g.lat) || !Number.isFinite(g.lng)) return {};
+      return {
+        geo_lat: g.lat,
+        geo_lng: g.lng,
+        ...(typeof g.accuracy === "number" ? { geo_accuracy: g.accuracy } : {}),
+      };
+    } catch {
+      return {};
+    }
+  }
+
   start(): () => void {
     if (typeof window === "undefined") return () => {};
     const beat = () => {
@@ -31,6 +49,7 @@ export class PresenceTracker {
         path: window.location.pathname,
         source: q.get("utm_source") || undefined,
         ads: q.get("gclid") || q.get("wbraid") || q.get("gbraid") ? true : undefined,
+        ...this.geo(),
       });
       void fetch(`${this.apiBase}/public/presence`, {
         method: "POST",

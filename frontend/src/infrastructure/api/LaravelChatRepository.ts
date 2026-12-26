@@ -1,4 +1,4 @@
-import type { Attribution, ChatSession, SendMessageResult } from "@/domain/chat/Chat";
+import type { Attribution, ChatSession, HandoffStatus, SendMessageResult } from "@/domain/chat/Chat";
 import type { ChatRepository } from "@/domain/ports/ChatRepository";
 import type { HttpClient } from "@/infrastructure/http/HttpClient";
 
@@ -28,5 +28,9 @@ export class LaravelChatRepository implements ChatRepository {
       method: "POST",
       body: JSON.stringify(body),
     });
+  }
+
+  handoffStatus(token: string): Promise<HandoffStatus> {
+    return this.http.request<HandoffStatus>(`/public/chat/sessions/${token}/handoff-status`);
   }
 }
