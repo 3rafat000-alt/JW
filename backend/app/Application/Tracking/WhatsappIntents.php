@@ -24,7 +24,7 @@ class WhatsappIntents
      * تسجيل نية جديدة وربطها بمحادثة الموقع (إن وُجدت).
      *
      * @param  array{lat?:?float,lng?:?float,accuracy?:?int}  $geo
-     * @param  array{nationality?:?string,gender?:?string}  $profile
+     * @param  array{first_name?:?string,nationality?:?string,gender?:?string}  $profile
      */
     public function open(?Conversation $c, ?string $visitorId = null, array $geo = [], ?string $pagePath = null, array $profile = []): WhatsappIntent
     {
@@ -38,18 +38,26 @@ class WhatsappIntents
             $geo['accuracy'] = $g['accuracy'] ?? null;
         }
 
-        // الجنسية والجنس قد تكونان سُجّلتا قبل بدء المحادثة (مرتبطتان بمعرّف المتصفح فقط)؛ نجلبهما من أحداث المتصفح.
-        if ($c && $visitorId && empty($profile['nationality']) && empty($profile['gender'])) {
-            $profileEvent = TrackingEvent::where('visitor_id', $visitorId)
+        // الاسم الأول والجنسية والجنس قد تكون سُجّلت قبل بدء المحادثة (مرتبطة بمعرّف المتصفح فقط)؛ نجلبهما من أحداث المتصفح.
+        if ($c && $visitorId && (empty($profile['first_name']) || empty($profile['nationality']) || empty($profile['gender']))) {
+            $events = TrackingEvent::where('visitor_id', $visitorId)
                 ->where('event', 'geolocation')
                 ->orderByDesc('id')
-                ->get()
-                ->first(fn (TrackingEvent $e) => ! empty($e->params['nationality']) || ! empty($e->params['gender']));
-            $pp = $profileEvent?->params ?? [];
-            $profile = array_filter([
-                'nationality' => $pp['nationality'] ?? null,
-                'gender' => $pp['gender'] ?? null,
-            ], fn ($v) => $v !== null && $v !== '');
+                ->get();
+            foreach (['first_name', 'nationality', 'gender'] as $field) {
+                if (! empty($profile[$field])) {
+                    continue;
+                }
+                $hit = $events->first(fn (TrackingEvent $e) => ! empty($e->params[$field]));
+                if ($hit) {
+                    $profile[$field] = $hit->params[$field];
+                }
+            }
+        }
+
+        // إن لم يتضمن كلام المحادثة اسماً، يُستفاد من الاسم الأول الذي كتبته الزائرة في نافذة القرب.
+        if ($c && empty($c->contact_name) && ! empty($profile['first_name'])) {
+            $c->forceFill(['contact_name' => mb_substr((string) $profile['first_name'], 0, 60)])->saveQuietly();
         }
 
         $intent = WhatsappIntent::create([
@@ -63,8 +71,8 @@ class WhatsappIntents
             'created_at' => now(),
         ]);
 
-        // الجنسية والجنس الاختياريان يُحفظان كحدث تتبّع مرتبط بالمحادثة (لا تغيير على مخطط قاعدة البيانات).
-        if ($c && (! empty($profile['nationality']) || ! empty($profile['gender']))) {
+        // الاسم الأول والجنسية والجنس الاختياريون يُحفظون كحدث تتبّع مرتبط بالمحادثة (لا تغيير على مخطط قاعدة البيانات).
+        if ($c && (! empty($profile['first_name']) || ! empty($profile['nationality']) || ! empty($profile['gender']))) {
             $exists = TrackingEvent::where('conversation_id', $c->id)
                 ->where('event', 'geolocation')
                 ->where('params->target', 'profile')
@@ -74,6 +82,7 @@ class WhatsappIntents
                     'target' => 'profile',
                     'source' => 'whatsapp_intent',
                 ], array_filter([
+                    'first_name' => $profile['first_name'] ?? null,
                     'nationality' => $profile['nationality'] ?? null,
                     'gender' => $profile['gender'] ?? null,
                 ], fn ($v) => $v !== null && $v !== '')), $c->session_token);

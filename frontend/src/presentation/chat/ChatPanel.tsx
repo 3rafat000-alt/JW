@@ -147,6 +147,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
     try {
       const prof = visitorProfile.get();
       const pos = await locationSharer.request({
+        ...(prof?.firstName ? { first_name: prof.firstName } : {}),
         ...(prof?.nationality ? { nationality: prof.nationality } : {}),
         ...(prof?.gender ? { gender: prof.gender } : {}),
       });
@@ -158,7 +159,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       }
       setGeoPrompt(false);
       setGeoReady(true);
-      setGeoNote(`تم تحديد موقعكِ التقريبي (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}) — شكراً لثقتكِ 🤍`);
+      setGeoNote(`تم تحديد موقعكِ التقريبي (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}) — شكراً لثقتكِ.`);
     } catch (e) {
       try {
         sessionStorage.setItem("jw_geo_decision", "denied");
@@ -317,7 +318,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
 
       {geoPrompt && token && (
         <div className="border-b border-line bg-[#FDF2F4] px-4 py-3 text-[0.9rem] leading-6 text-[#C4003C]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
-          <p className="font-semibold">لو تحبين نكون أقرب منكِ 🤍</p>
+          <p className="font-semibold">لو تحبين نكون أقرب منكِ</p>
           <p className="mt-0.5 text-ink-soft">تسمحين للمتصفح يعرف مدينتكِ التقريبية فقط؟ تبقى بيننا للخدمة، ما تُكتب في رسالتكِ، وما تُشارك مع أحد.</p>
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#E50046] px-4 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:opacity-60">
@@ -374,13 +375,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       <div className="border-t border-ink bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
         {booking && (
           <p className="mb-2 border-s-2 border-ink bg-[#f4f3f0] px-3 py-2 text-center text-[0.93rem] text-ink">
-            استشارتكِ جاهزة ✨ رقم الاستشارة: <b dir="ltr" className="font-semibold">{booking.ref}</b>
+            استشارتكِ جاهزة رقم الاستشارة: <b dir="ltr" className="font-semibold">{booking.ref}</b>
           </p>
         )}
         {waReceived && (
           <p role="status" className="mb-2 flex items-center justify-center gap-2 bg-ink px-3 py-2 text-center text-[0.93rem] font-semibold text-white">
             <CheckCircleIcon className="size-5 shrink-0" aria-hidden="true" />
-            وصلت رسالتكِ للشيخة على واتساب ✅
+            وصلت رسالتكِ للشيخة على واتساب
             {waRef ? <span dir="ltr" className="font-normal opacity-80">({waRef})</span> : null}
           </p>
         )}

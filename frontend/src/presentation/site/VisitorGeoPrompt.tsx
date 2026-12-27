@@ -23,28 +23,34 @@ export default function VisitorGeoPrompt({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<StoredGeo | null>(null);
+  const [firstName, setFirstName] = useState("");
   const [nationality, setNationality] = useState("");
   const [gender, setGender] = useState("");
 
-  function trackProfile(nat: string, gen: string) {
+  function trackProfile(first: string, nat: string, gen: string) {
     attributionTracker.track("geolocation", {
       target: "profile",
+      ...(first.trim() ? { first_name: first.trim() } : {}),
       ...(nat.trim() ? { nationality: nat.trim() } : {}),
       ...(gen ? { gender: gen } : {}),
     });
   }
 
-  function persistProfile(nextNat = nationality, nextGen = gender, track = true) {
+  function persistProfile(nextFirst = firstName, nextNat = nationality, nextGen = gender, track = true) {
     const before = visitorProfile.get();
-    const after = visitorProfile.save({ nationality: nextNat, gender: nextGen });
-    if (track && (before?.nationality !== after.nationality || before?.gender !== after.gender)) {
-      trackProfile(after.nationality ?? "", after.gender ?? "");
+    const after = visitorProfile.save({ firstName: nextFirst, nationality: nextNat, gender: nextGen });
+    if (
+      track &&
+      (before?.firstName !== after.firstName || before?.nationality !== after.nationality || before?.gender !== after.gender)
+    ) {
+      trackProfile(after.firstName ?? "", after.nationality ?? "", after.gender ?? "");
     }
   }
 
   useEffect(() => {
     const profile = visitorProfile.get();
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (profile?.firstName) setFirstName(profile.firstName);
     if (profile?.nationality) setNationality(profile.nationality);
     if (profile?.gender) setGender(profile.gender);
 
@@ -66,8 +72,9 @@ export default function VisitorGeoPrompt({
     setBusy(true);
     setError(null);
     try {
-      persistProfile(nationality, gender, false);
+      persistProfile(firstName, nationality, gender, false);
       const extra = {
+        ...(firstName.trim() ? { first_name: firstName.trim() } : {}),
         ...(nationality.trim() ? { nationality: nationality.trim() } : {}),
         ...(gender ? { gender } : {}),
       };
@@ -118,7 +125,9 @@ export default function VisitorGeoPrompt({
             <span className="grid size-12 place-items-center border border-line bg-white text-[#E50046]">
               <CheckCircleIcon className="size-7" aria-hidden="true" />
             </span>
-            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">شكراً لثقتكِ 🤍</h2>
+            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">
+              شكراً لثقتكِ{firstName.trim() ? ` يا ${firstName.trim()}` : ""}
+            </h2>
             <p className="mt-2 text-[15px] leading-7 text-ink-soft">
               وصلني موقعكِ التقريبي فقط: <b dir="ltr" className="text-ink">{lat}, {lng}</b>
               {saved.accuracy ? ` (دقة ±${saved.accuracy} م)` : ""}
@@ -145,7 +154,7 @@ export default function VisitorGeoPrompt({
             <span className="grid size-12 place-items-center border border-line bg-white text-[#E50046]">
               <MapPinIcon className="size-7" aria-hidden="true" />
             </span>
-            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">قبل ما نبدأ… شيء بسيط يقرّبنا منكِ 🤍</h2>
+            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">قبل ما نبدأ… شيء بسيط يقرّبنا منكِ</h2>
             <p className="mt-2 text-[15px] leading-7 text-ink-soft">
               لو تحبين، سمّحي للمتصفح يعرف <b className="text-ink">مدينتكِ التقريبية فقط</b> — حتى نكون أقرب لكِ ونستقبلكِ كما يليق بكِ. وإذا ارتحتِ، اختاري جنسيتكِ وجنسكِ؛ كلها اختيارية وما أحد يجبركِ على شيء.
             </p>
@@ -154,6 +163,22 @@ export default function VisitorGeoPrompt({
             </p>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label htmlFor="jw-first-name" className="mb-1.5 block text-[13px] font-semibold text-ink">
+                  الاسم الأول <span className="font-normal text-ink-muted">(اختياري)</span>
+                </label>
+                <input
+                  id="jw-first-name"
+                  type="text"
+                  maxLength={40}
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  onBlur={() => persistProfile()}
+                  placeholder="مثال: نورة"
+                  className="adm-input"
+                  autoComplete="given-name"
+                />
+              </div>
               <div>
                 <label htmlFor="jw-nationality" className="mb-1.5 block text-[13px] font-semibold text-ink">
                   الجنسية <span className="font-normal text-ink-muted">(اختياري)</span>
@@ -185,7 +210,7 @@ export default function VisitorGeoPrompt({
                   value={gender}
                   onChange={(e) => {
                     setGender(e.target.value);
-                    persistProfile(nationality, e.target.value);
+                    persistProfile(firstName, nationality, e.target.value);
                   }}
                   className="adm-input"
                 >

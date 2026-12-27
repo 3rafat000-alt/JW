@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRightIcon, ChatBubbleLeftRightIcon, DevicePhoneMobileIcon, GlobeAltIcon, HandRaisedIcon,
+  ArrowRightIcon, ChatBubbleLeftRightIcon, CheckIcon, DevicePhoneMobileIcon, GlobeAltIcon, HandRaisedIcon,
   MagnifyingGlassIcon, MapPinIcon, PaperAirplaneIcon, SparklesIcon,
 } from "@heroicons/react/24/outline";
 import type {
@@ -366,11 +366,12 @@ function ConversationView({ id, onBack, onChanged }: { id: number; onBack: () =>
                 )
               }
               className={cx(
-                "min-h-11 rounded-full border px-3 text-[13px] font-medium transition-colors",
+                "inline-flex min-h-11 items-center gap-1 rounded-full border px-3 text-[13px] font-medium transition-colors",
                 on ? "border-bronze bg-[#efe3d3] text-bronze-deep" : "border-line bg-white text-ink-soft hover:bg-sand",
               )}
             >
-              {on ? "✓ " : "+ "}{v.label}
+              {on ? <CheckIcon className="size-3.5" aria-hidden="true" /> : <span aria-hidden="true">+</span>}
+              {v.label}
             </button>
           );
         })}
@@ -523,6 +524,7 @@ function InfoTab({
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">إجمالي المدفوع</dt><dd className="font-semibold tabular-nums">{prof.paid_total}</dd></div>
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">رسائل الزبونة</dt><dd className="font-semibold tabular-nums">{prof.messages_count}</dd></div>
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">أحداث مسجّلة</dt><dd className="font-semibold tabular-nums">{prof.events_count}</dd></div>
+            {prof.first_name && <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الاسم الأول</dt><dd className="font-semibold">{prof.first_name}</dd></div>}
             {prof.nationality && <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الجنسية</dt><dd className="font-semibold">{prof.nationality}</dd></div>}
             {prof.gender && <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الجنس</dt><dd className="font-semibold">{prof.gender === "female" ? "أنثى" : "ذكر"}</dd></div>}
           </dl>

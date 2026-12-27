@@ -44,6 +44,7 @@ export type PublicConfig = {
   assistant: { name: string; greeting: string; disclosure: string };
   tracking: { gtm_id: string | null };
   whatsapp?: { connected: boolean };
+  content?: Record<string, unknown>;
 };
 
 export type HandoffStatus = {

@@ -32,6 +32,7 @@ class AdsController extends Controller
                 'decided_at' => $p->decided_at?->toIso8601String(), 'applied_at' => $p->applied_at?->toIso8601String(),
             ])->values()->all(),
             'last_contact_at' => $beat ? now()->setTimestamp((int) $beat)->toIso8601String() : null,
+            'server_time' => now()->toIso8601String(),
         ];
     }
 

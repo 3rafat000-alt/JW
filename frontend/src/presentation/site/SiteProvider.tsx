@@ -143,6 +143,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
             session_token: token,
             ...(visitorId ? { visitor_id: visitorId } : {}),
             ...(geo ? { geo_lat: geo.lat, geo_lng: geo.lng, ...(geo.accuracy != null ? { geo_accuracy: geo.accuracy } : {}) } : {}),
+            ...(profile?.firstName ? { first_name: profile.firstName } : {}),
             ...(profile?.nationality ? { nationality: profile.nationality } : {}),
             ...(profile?.gender ? { gender: profile.gender } : {}),
             page_path: window.location.pathname,

@@ -48,7 +48,7 @@ class ChatController extends Controller
         return response()->json([
             'session_token' => $c->session_token, 'ref_code' => $c->ref_code,
             // الترحيب يعرف موضوع الصفحة ويبداها كنهلى بإفصاح هادئ غير مباشر (يُجب بالصدق عند السؤال المباشر فقط)
-            'greeting' => $topic ? "هلا وغلا يا هلا بكِ 🤍 أنا نهلى. أراكِ تقرئين عن «{$topic}». احكي لي بكلامكِ وش اللي يصير معكِ، وأنا سامعتكِ." : AssistantSetting::current()->greeting,
+            'greeting' => $topic ? "هلا وغلا يا هلا بكِ أنا نهلى. أراكِ تقرئين عن «{$topic}». احكي لي بكلامكِ وش اللي يصير معكِ، وأنا سامعتكِ." : AssistantSetting::current()->greeting,
             'messages' => [],
         ], 201);
     }

@@ -1,6 +1,7 @@
 import type { StoragePort } from "@/domain/ports/StoragePort";
 
 export type VisitorProfile = {
+  firstName?: string;
   nationality?: string;
   gender?: string;
   at: string;
@@ -8,6 +9,7 @@ export type VisitorProfile = {
 
 const PROFILE_KEY = "jw_profile";
 const MAX_LEN = 60;
+const MAX_NAME_LEN = 40;
 
 /** قائمة اقتراحات للجنسية فقط (حقل حر — تقدر الزائرة تكتب أي جنسية). */
 export const NATIONALITY_SUGGESTIONS = [
@@ -33,19 +35,27 @@ export class VisitorProfileStore {
     if (!raw) return null;
     try {
       const p = JSON.parse(raw) as VisitorProfile;
+      const firstName = typeof p.firstName === "string" ? p.firstName.trim().slice(0, MAX_NAME_LEN) : "";
       const nationality = typeof p.nationality === "string" ? p.nationality.trim().slice(0, MAX_LEN) : "";
       const gender = p.gender === "female" || p.gender === "male" ? p.gender : "";
-      if (!nationality && !gender) return null;
-      return { ...(nationality ? { nationality } : {}), ...(gender ? { gender } : {}), at: String(p.at || new Date().toISOString()) };
+      if (!firstName && !nationality && !gender) return null;
+      return {
+        ...(firstName ? { firstName } : {}),
+        ...(nationality ? { nationality } : {}),
+        ...(gender ? { gender } : {}),
+        at: String(p.at || new Date().toISOString()),
+      };
     } catch {
       return null;
     }
   }
 
-  save(input: { nationality?: string; gender?: string }): VisitorProfile {
+  save(input: { firstName?: string; nationality?: string; gender?: string }): VisitorProfile {
+    const firstName = (input.firstName ?? "").trim().slice(0, MAX_NAME_LEN);
     const nationality = (input.nationality ?? "").trim().slice(0, MAX_LEN);
     const gender = input.gender === "female" || input.gender === "male" ? input.gender : "";
     const stored: VisitorProfile = {
+      ...(firstName ? { firstName } : {}),
       ...(nationality ? { nationality } : {}),
       ...(gender ? { gender } : {}),
       at: new Date().toISOString(),

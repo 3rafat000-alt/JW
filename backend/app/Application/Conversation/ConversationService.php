@@ -67,7 +67,7 @@ class ConversationService
         $c->update(['human_controlled' => true, 'status' => 'open', 'agent_stage' => $c->channel === 'whatsapp' ? 'human_takeover' : 'human_review']);
         // زائرة الموقع تركت الدردشة غالباً: ننبّه جهازها بإشعار يفتح محادثتها عند العودة
         if ($c->channel !== 'whatsapp') {
-            app(PushNotifier::class)->notifyVisitor($c, 'الشيخة ردت عليكِ 🤍', mb_substr($content, 0, 120), '/?s='.$c->session_token);
+            app(PushNotifier::class)->notifyVisitor($c, 'الشيخة ردت عليكِ ', mb_substr($content, 0, 120), '/?s='.$c->session_token);
         }
 
         return $c->channel !== 'whatsapp' || ! $c->contact_phone || $bridge->send($c->contact_phone, $content, 15, (bool) $c->contact_is_lid);

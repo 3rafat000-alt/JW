@@ -51,6 +51,7 @@ export interface AssistantSettings {
   whatsapp_prefill: string;
   disclosure: string;
   owner_alert_number?: string;
+  site_content?: Record<string, unknown> | null;
 }
 
 export interface KnowledgeDoc {
@@ -125,6 +126,7 @@ export interface CustomerProfile {
   messages_count: number;
   events_count: number;
   geo: { lat: number; lng: number; accuracy?: number | null } | null;
+  first_name?: string | null;
   nationality?: string | null;
   gender?: string | null;
   milestones: { key: string; label: string; at: string }[];
@@ -326,6 +328,7 @@ export interface AdsOverview {
   };
   proposals: AdsProposal[];
   last_contact_at: string | null;
+  server_time?: string | null;
 }
 
 export interface PushConfig {

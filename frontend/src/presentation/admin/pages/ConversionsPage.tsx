@@ -19,7 +19,7 @@ const SHEET_TYPES: ConversionType[] = ["whatsapp_click", "whatsapp_conversation"
 const ADS_TYPES: ConversionType[] = ["whatsapp_conversation", "booked", "paid_customer"];
 
 function WriteState({ done, expected }: { done: string | null; expected: boolean }) {
-  if (done) return <span className="text-calm">✓ كُتب</span>;
+  if (done) return <span className="text-calm"> كُتب</span>;
   return <span className="text-ink-soft">{expected ? "بانتظار" : "—"}</span>;
 }
 

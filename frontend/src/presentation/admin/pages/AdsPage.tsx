@@ -25,6 +25,16 @@ const STATUS: Record<ProposalStatus, { label: string; tone: "calm" | "bronze" | 
   failed: { label: "تعذّر التنفيذ", tone: "danger" },
 };
 const BULK: ProposalKind[] = ["negative", "promotion", "pause_keyword"];
+const STALE_HOURS = 36;
+
+function elapsedLabel(hours: number): string {
+  if (hours < 1) return "قبل أقل من ساعة";
+  if (hours < 24) return `قبل ${Math.round(hours)} ساعة`;
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "قبل يوم";
+  if (days === 2) return "قبل يومين";
+  return days <= 10 ? `قبل ${days} أيام` : `قبل ${days} يوماً`;
+}
 
 function Delta({ cur, prev, lowerIsBetter }: { cur: number; prev: number; lowerIsBetter?: boolean }) {
   if (!prev) return null;
@@ -42,7 +52,6 @@ export default function AdsPage() {
   const toast = useToast();
   const { data, error, staleError, loading, reload } = useResource(() => get<AdsOverview>("/admin/ads"), [], 60000);
   const [busy, setBusy] = useState<string | null>(null);
-  const [now] = useState(() => Date.now()); // لحظة فتح الصفحة (دالة نقيّة أثناء العرض)
 
   async function act(key: string, fn: () => Promise<unknown>, ok: string) {
     setBusy(key);
@@ -65,7 +74,9 @@ export default function AdsPage() {
   const inFlight = data.proposals.filter((p) => p.status === "accepted");
   const done = data.proposals.filter((p) => ["applied", "failed", "rejected"].includes(p.status));
   const s = data.report?.summary;
-  const stale = !data.last_contact_at || now - new Date(data.last_contact_at).getTime() > 36 * 3600 * 1000;
+  const nowMs = data.server_time ? new Date(data.server_time).getTime() : 0;
+  const ageHours = data.last_contact_at && nowMs ? (nowMs - new Date(data.last_contact_at).getTime()) / 3600000 : null;
+  const stale = ageHours === null || ageHours > STALE_HOURS;
   const currency = s && "currency" in s ? String((s as { currency?: string }).currency ?? "") : "";
   const unit = currency === "USD" ? "$" : currency === "TRY" ? "₺" : currency ? `${currency} ` : "";
 
@@ -79,13 +90,35 @@ export default function AdsPage() {
 
       <StaleNotice message={staleError} />
 
-      {stale && (
-        <Card tone="calm" className="mb-5">
-          <p className="text-[15px] leading-7 text-ink">
-            <b>الوكيل لم يتصل منذ أكثر من يوم ونصف.</b>{" "}
-            {data.last_contact_at ? `آخر اتصال: ${fmtDate(data.last_contact_at)}.` : "لم يتصل بعد."} تأكّدي من أن الجهاز المجدول يعمل.
-          </p>
+      {stale ? (
+        <Card className="mb-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-[16px] font-semibold text-ink">حالة الوكيل التلقائي</h2>
+              <p className="mt-1 text-[14px] leading-6 text-ink-soft">
+                {data.last_contact_at
+                  ? `آخر تواصل من الوكيل: ${fmtDate(data.last_contact_at)}${ageHours !== null ? ` (${elapsedLabel(ageHours)})` : ""}.`
+                  : "لم يسجّل الوكيل أي اتصال بالخادم حتى الآن."}
+                {data.report?.date ? ` آخر تقرير محفوظ: ${data.report.date}.` : ""}
+              </p>
+            </div>
+            <Badge tone="warning">يحتاج متابعة</Badge>
+          </div>
+          <div className="mt-4 rounded-xl border border-line bg-sand/40 p-4 text-[14px] leading-7 text-ink-soft">
+            <p className="font-semibold text-ink">الوكيل لم يتصل منذ أكثر من يوم ونصف، لذلك لا تصل تقارير أو اقتراحات جديدة.</p>
+            <ul className="mt-2 list-disc space-y-1 ps-5">
+              <li>لا يتأثر حساب Google Ads: لا يُنفَّذ أي تغيير إلا بعد قبولكِ اقتراحاً هنا، والاقتراحات المحفوظة تبقى متاحة.</li>
+              <li>لتشغيله من جديد، تأكّدي من أن الجهاز المجدول يعمل، وأن مهمة الوكيل اليومية مفعّلة (الساعة 12 ظهراً بتوقيت تركيا)، وأن اتصاله بالخادم سليم.</li>
+              <li>بمجرد أول اتصال من الوكيل يختفي هذا التنبيه تلقائياً.</li>
+            </ul>
+          </div>
         </Card>
+      ) : (
+        <p className="mb-5 text-[14px] leading-6 text-ink-soft">
+          الوكيل متصل بانتظام · آخر تواصل: {fmtDate(data.last_contact_at)}
+          {ageHours !== null ? ` (${elapsedLabel(ageHours)})` : ""}
+          {data.report?.date ? ` · آخر تقرير: ${data.report.date}` : ""}
+        </p>
       )}
 
       {s && (

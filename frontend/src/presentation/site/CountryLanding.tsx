@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { LockClosedIcon } from "@heroicons/react/24/outline";
 import type { Landing } from "@/domain/consultation/Landing";
-import { GULF, type CountryKey } from "@/content/gulf";
-import { GROUPS, chipsOf, groupOf, landings } from "@/content/services";
+import type { CountryKey } from "@/content/gulf";
+import type { SiteContent } from "@/content/siteDefaults";
 import AssistantCard from "@/presentation/site/AssistantCard";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import {
@@ -11,9 +11,20 @@ import {
 import { SectionHeading } from "@/presentation/site/Layout";
 import SiteProvider from "@/presentation/site/SiteProvider";
 
-/** صفحة هبوط هبوطية لدولة خليجية وباب محدّد من أبواب المجلس. */
-export default function CountryLanding({ country, landing }: { country: CountryKey; landing: Landing }) {
-  const cfg = GULF[country];
+/** صفحة هبوط لدولة خليجية وباب محدّد من أبواب المجلس. */
+export default function CountryLanding({
+  country,
+  landing,
+  content,
+}: {
+  country: CountryKey;
+  landing: Landing;
+  content: SiteContent;
+}) {
+  const cfg = content.gulf[country];
+  const ui = content.ui;
+  const otherGroups = [...new Set([...content.services.groups, ...content.services.landings.map((x) => x.group)])];
+
   return (
     <SiteProvider>
       <PageHeader source={`${country}-${landing.slug}-header`} />
@@ -26,24 +37,24 @@ export default function CountryLanding({ country, landing }: { country: CountryK
               <h1 className="display text-[clamp(1.9rem,4vw,2.7rem)]">{landing.title}</h1>
               <p className="mt-4 text-[1.02rem] leading-[1.9] text-ink-soft">{landing.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-${landing.slug}-hero`} />
-                <ChatButton label="احكي لي هنا بهدوء" source={`${country}-${landing.slug}-hero`} topic={landing.eyebrow} />
+                <WhatsAppButton label={ui.common.whatsappCta} source={`${country}-${landing.slug}-hero`} />
+                <ChatButton label={ui.common.chatCta} source={`${country}-${landing.slug}-hero`} topic={landing.eyebrow} />
               </div>
               <WhatsAppNumberLine source={`${country}-${landing.slug}-number`} className="mt-4" />
               <p className="mt-5 flex items-start gap-2 text-[0.95rem] text-ink-soft">
                 <LockClosedIcon className="mt-1 size-5 shrink-0 text-bronze-deep" aria-hidden="true" />
-                أمينة تردّ عليكِ فوراً هنا، ثم نكمل بخصوصية على واتساب مع الشيخة نهلى متى ما حبّيتِ. بلا ضغط ولا وعود.
+                {ui.landing.countryNote}
               </p>
               <p className="mt-4 text-[0.93rem] leading-7 text-ink-soft">{cfg.areas}</p>
             </div>
           </div>
         </section>
 
-        <AssistantCard topic={landing.eyebrow} chips={chipsOf(landing)} source={`${country}-${landing.slug}-card`} />
+        <AssistantCard topic={landing.eyebrow} chips={landing.chips} source={`${country}-${landing.slug}-card`} />
 
         <section className="bg-sand py-10 md:py-14">
           <div className="jw-shell grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
-            <SectionHeading eyebrow="اعرفي نفسكِ" title="هل تجدين نفسكِ هنا؟" />
+            <SectionHeading eyebrow={ui.landing.recognizeEyebrow} title={ui.landing.recognizeTitle} />
             <ul className="border-t border-line">
               {landing.recognize.map((item) => (
                 <li key={item} className="border-b border-line py-5 text-[1.08rem] leading-[1.9]">{item}</li>
@@ -54,7 +65,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
 
         <section className="bg-ivory py-10 md:py-14">
           <div className="jw-shell">
-            <SectionHeading eyebrow="الطريق" title="كيف نرافقكِ" />
+            <SectionHeading eyebrow={ui.landing.pathEyebrow} title={ui.landing.pathTitle} />
             <ol className="mt-8 border-t border-line">
               {landing.help.map((h, i) => (
                 <li key={h.title} className="grid gap-3 border-b border-line py-6 md:grid-cols-[3rem_1fr_1.4fr] md:items-baseline md:gap-8">
@@ -71,9 +82,9 @@ export default function CountryLanding({ country, landing }: { country: CountryK
 
         <section className="bg-ivory py-10 md:py-14" aria-label="كل الأقسام">
           <div className="jw-shell space-y-8">
-            <SectionHeading eyebrow="أبواب أخرى" title="أقسام أخرى قد تبحثين عنها" />
-            {GROUPS.map((group) => {
-              const items = landings.filter((x) => x.slug !== landing.slug && groupOf(x) === group);
+            <SectionHeading eyebrow={ui.landing.otherEyebrow} title={ui.common.otherServicesLabel} />
+            {otherGroups.map((group) => {
+              const items = content.services.landings.filter((x) => x.slug !== landing.slug && x.group === group);
               return items.length ? (
                 <div key={group}>
                   <h3 className="mb-3 border-b border-line pb-2 text-[1.05rem] font-semibold text-bronze-deep">{group}</h3>

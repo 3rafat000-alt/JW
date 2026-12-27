@@ -30,7 +30,7 @@ class AgentReceptionTest extends TestCase
         config(['jw.llm.key' => 'k', 'jw.bridge.secret' => 'sec', 'jw.outbound_enabled' => true]);
     }
 
-    private function fakeLlm(string $text = 'حياكِ الله 🤍 وش اللي يضايقج؟'): void
+    private function fakeLlm(string $text = 'حياكِ الله وش اللي يضايقج؟'): void
     {
         Http::fake([
             'api.subq.ai/*' => Http::response(['choices' => [['message' => ['content' => $text]]]]),

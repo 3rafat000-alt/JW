@@ -17,8 +17,7 @@ import {
 import { BRAND } from "@/domain/brand/Brand";
 import type { FaqItem } from "@/domain/consultation/Faq";
 import type { ServiceDoor } from "@/domain/consultation/ServiceDoor";
-import { about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro, story, valueProps } from "@/content/home";
-import { homeFaq, prepare } from "@/content/faqs";
+import { getSiteContent } from "@/infrastructure/content/siteContent";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import { Ornament, SectionShell, SectionHeading } from "@/presentation/site/Layout";
 import MobileNav from "@/presentation/site/MobileNav";
@@ -99,7 +98,9 @@ export function PageHeader({ source }: { source: string }) {
 }
 
 /* 2 — البداية */
-export function Hero() {
+export async function Hero() {
+  const { home } = await getSiteContent();
+  const { hero, about } = home;
   return (
     <section id="top" className="relative bg-white pb-0 pt-8 md:pt-12">
       <div className="jw-shell">
@@ -158,7 +159,9 @@ export function Hero() {
 }
 
 /* 2.5 — قصة المجلس (مساحات بيضاء واسعة، بلا بطاقات) */
-export function Story() {
+export async function Story() {
+  const { home } = await getSiteContent();
+  const { story } = home;
   return (
     <section id="story" className="scroll-mt-20 bg-white py-14 md:py-20" aria-labelledby="story-title">
       <div className="jw-shell">
@@ -185,7 +188,9 @@ export function Story() {
 }
 
 /* 3 — التعاطف */
-export function Recognition() {
+export async function Recognition() {
+  const { home } = await getSiteContent();
+  const { recognition } = home;
   return (
     <SectionShell tone="sand">
       <div className="grid gap-8 md:grid-cols-[.9fr_1.5fr] md:gap-14">
@@ -227,7 +232,9 @@ const BENTO = [
   "md:col-span-4 bg-white border-line",
 ];
 
-export function ValueProps() {
+export async function ValueProps() {
+  const { home } = await getSiteContent();
+  const { valueProps } = home;
   return (
     <SectionShell id="values" tone="sand">
       <SectionHeading eyebrow={valueProps.eyebrow} title={valueProps.title} lead={valueProps.lead} />
@@ -278,7 +285,9 @@ export function ValueProps() {
 }
 
 /* 4 — أبواب المجلس (الخدمات) */
-export function Services() {
+export async function Services() {
+  const { home } = await getSiteContent();
+  const { servicesIntro, serviceDoors } = home;
   return (
     <SectionShell id="services">
       <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
@@ -345,7 +354,9 @@ export function Portrait({ alt, className = "" }: { alt: string; className?: str
   );
 }
 
-export function About() {
+export async function About() {
+  const { home } = await getSiteContent();
+  const { about } = home;
   return (
     <SectionShell id="about" tone="sand">
       <div className="grid items-center gap-9 md:grid-cols-[.8fr_1.4fr] md:gap-14">
@@ -372,7 +383,9 @@ export function About() {
 }
 
 /* 6 — كيف نبدأ */
-export function Method() {
+export async function Method() {
+  const { home } = await getSiteContent();
+  const { method } = home;
   return (
     <SectionShell id="method">
       <SectionHeading eyebrow={method.eyebrow} title={method.title} lead={method.lead} />
@@ -394,7 +407,9 @@ export function Method() {
 }
 
 /* 7 — المبادئ */
-export function Principles() {
+export async function Principles() {
+  const { home } = await getSiteContent();
+  const { principles } = home;
   return (
     <SectionShell tone="deep">
       <SectionHeading eyebrow={principles.eyebrow} title={principles.title} lead={principles.lead} />
@@ -433,7 +448,9 @@ export function Principles() {
 }
 
 /* 8 — الخصوصية */
-export function Privacy() {
+export async function Privacy() {
+  const { home } = await getSiteContent();
+  const { privacy } = home;
   return (
     <SectionShell>
       <div className="grid gap-8 md:grid-cols-[.9fr_1.5fr] md:gap-14">
@@ -457,10 +474,10 @@ export function Privacy() {
 }
 
 /* 9 — الأسئلة الشائعة */
-export function Faq({
-  items = homeFaq.items,
-  title = homeFaq.title,
-  eyebrow = homeFaq.eyebrow,
+export async function Faq({
+  items,
+  title,
+  eyebrow,
   tone = "ivory",
 }: {
   items?: FaqItem[];
@@ -468,12 +485,16 @@ export function Faq({
   eyebrow?: string;
   tone?: "ivory" | "sand";
 }) {
+  const { faqs } = await getSiteContent();
+  const resolvedItems = items ?? faqs.homeFaq.items;
+  const resolvedTitle = title ?? faqs.homeFaq.title;
+  const resolvedEyebrow = eyebrow ?? faqs.homeFaq.eyebrow;
   return (
     <SectionShell id="faq" tone={tone}>
       <div className="mx-auto max-w-3xl">
-        <SectionHeading eyebrow={eyebrow} title={title} />
+        <SectionHeading eyebrow={resolvedEyebrow} title={resolvedTitle} />
         <div className="mt-6 border-y border-line">
-          {items.map((item) => (
+          {resolvedItems.map((item) => (
             <details key={item.q} className="group border-b border-line py-0.5 last:border-b-0">
               <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 text-[1.02rem] font-semibold text-ink transition-colors hover:text-[#E50046] [&::-webkit-details-marker]:hidden">
                 {item.q}
@@ -489,7 +510,9 @@ export function Faq({
 }
 
 /* 11 — تجهيز الرسالة */
-export function Prepare() {
+export async function Prepare() {
+  const { faqs } = await getSiteContent();
+  const { prepare } = faqs;
   return (
     <SectionShell tone="sand">
       <div className="grid gap-8 md:grid-cols-[.9fr_1.5fr] md:gap-14">
@@ -519,7 +542,9 @@ export function Prepare() {
 }
 
 /* 12 — الدعوة الختامية */
-export function FinalCta() {
+export async function FinalCta() {
+  const { home } = await getSiteContent();
+  const { finalCta } = home;
   return (
     <section className="relative overflow-hidden border-y border-[#E50046]/20 bg-[#FFF1F4] py-12 text-ink md:py-16">
       <div className="jw-shell relative">
@@ -541,7 +566,9 @@ export function FinalCta() {
 }
 
 /* 13 — التذييل */
-export function Footer() {
+export async function Footer() {
+  const { home } = await getSiteContent();
+  const { footerLinks } = home;
   return (
     <footer className="border-t border-line bg-sand/60 pb-28 pt-8 text-ink-soft md:pb-10">
       <div className="jw-shell">

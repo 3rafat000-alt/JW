@@ -29,7 +29,7 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
           <div className="grid gap-5 px-4 py-5 md:grid-cols-[1.2fr_1fr] md:gap-8 md:px-6">
             <div>
               <p className="max-w-[94%] border border-line bg-ivory px-4 py-3.5 text-[1rem] leading-[1.85]">
-                أهلاً فيج 🤍 هل تقرئين عن «{topic}» وتحسّين إن هذا اللي يصير معكِ؟ احكي لي بكلماتكِ وش اللي ثقيل على قلبكِ، وأنا سامعتكِ؛ ومتى ما حبّيتِ نكمّل بسرّية على واتساب مع الشيخة نهلى.
+                أهلاً فيج هل تقرئين عن «{topic}» وتحسّين إن هذا اللي يصير معكِ؟ احكي لي بكلماتكِ وش اللي ثقيل على قلبكِ، وأنا سامعتكِ؛ ومتى ما حبّيتِ نكمّل بسرّية على واتساب مع الشيخة نهلى.
               </p>
               <p className="mt-3 text-[0.88rem] text-ink-soft">كلامكِ سرّي، وما يُشارك مع أحد.</p>
             </div>

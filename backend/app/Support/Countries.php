@@ -25,7 +25,7 @@ final class Countries
     {
         $cc = strtoupper((string) $cc);
         if (! preg_match('/^[A-Z]{2}$/', $cc)) {
-            return '🌐';
+            return '';
         }
 
         return mb_chr(0x1F1E6 + ord($cc[0]) - 65).mb_chr(0x1F1E6 + ord($cc[1]) - 65);

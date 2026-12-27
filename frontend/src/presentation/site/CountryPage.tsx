@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { LockClosedIcon } from "@heroicons/react/24/outline";
 import { BRAND } from "@/domain/brand/Brand";
-import { GULF, type CountryKey } from "@/content/gulf";
-import { homeFaq } from "@/content/faqs";
+import type { CountryKey } from "@/content/gulf";
+import { getSiteContent } from "@/infrastructure/content/siteContent";
 import AssistantCard from "@/presentation/site/AssistantCard";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import {
@@ -10,18 +10,24 @@ import {
 } from "@/presentation/site/Sections";
 import SiteProvider from "@/presentation/site/SiteProvider";
 
-export function countryMetadata(key: CountryKey): Metadata {
-  const cfg = GULF[key];
-  return {
-    title: `شيخة روحانية للنساء في ${cfg.name} | ${BRAND.name}`,
-    description: `مجلس خاص للنساء في ${cfg.name}: استشارة روحانية هادئة بالرقية الشرعية والأسباب المشروعة — فك السحر، الخلافات الزوجية، رجوع الزوج، عودة المودّة، تيسير الزواج. أمينة تردّ عليكِ فوراً ثم تكملين مع الشيخة نهلى على واتساب. بلا وعود ولا ضغط.`,
-    alternates: { canonical: `/${cfg.key}` },
+export function countryMetadata(key: CountryKey) {
+  return async function generateMetadata(): Promise<Metadata> {
+    const c = await getSiteContent();
+    const cfg = c.gulf[key];
+    return {
+      title: cfg.metaTitle,
+      description: cfg.metaDescription,
+      alternates: { canonical: `/${key}` },
+    };
   };
 }
 
 /** الصفحة الرئيسية لدولة خليجية (الكويت / قطر / الإمارات). */
-export default function CountryPage({ country }: { country: CountryKey }) {
-  const cfg = GULF[country];
+export default async function CountryPage({ country }: { country: CountryKey }) {
+  const c = await getSiteContent();
+  const cfg = c.gulf[country];
+  const ui = c.ui;
+
   return (
     <SiteProvider>
       <PageHeader source={`${country}-header`} />
@@ -33,16 +39,16 @@ export default function CountryPage({ country }: { country: CountryKey }) {
               <h1 className="display text-[clamp(1.95rem,4.2vw,2.8rem)]">{cfg.title}</h1>
               <p className="mt-4 max-w-xl text-[1.02rem] leading-[1.9] text-ink-soft">{cfg.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-hero`} />
-                <ChatButton label="احكي لي هنا بهدوء" source={`${country}-hero`} />
+                <WhatsAppButton label={ui.common.whatsappCta} source={`${country}-hero`} />
+                <ChatButton label={ui.common.chatCta} source={`${country}-hero`} />
               </div>
               <WhatsAppNumberLine source={`${country}-hero-number`} className="mt-4" />
               <p className="mt-6 flex items-start gap-2 text-[0.97rem] text-ink-soft">
                 <LockClosedIcon className="mt-1 size-5 shrink-0 text-bronze-deep" aria-hidden="true" />
-                أمينة، مساعدتي الذكية، تردّ عليكِ فوراً هنا؛ وتكملين معي بنفسي على واتساب متى ما حبّيتِ.
+                {ui.country.note}
               </p>
-              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] font-semibold text-bronze-deep" aria-label="وعود المجلس">
-                {["للنساء فقط", "بسرّية تامة", "بلا وعود ولا ضغط"].map((pillar) => (
+              <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[0.95rem] font-semibold text-bronze-deep" aria-label={ui.country.pillarsLabel}>
+                {ui.country.pillars.map((pillar) => (
                   <li key={pillar} className="flex items-center gap-2">
                     <span className="size-1.5 rotate-45 bg-gold" aria-hidden="true" />
                     {pillar}
@@ -60,7 +66,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/brand/portrait-nahla.jpg"
-                    alt="الشيخة نهلى آل شامان"
+                    alt={BRAND.name}
                     width={400}
                     height={500}
                     className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
@@ -68,7 +74,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                 </div>
                 <div className="absolute -bottom-5 left-1/2 w-[min(19rem,92%)] -translate-x-1/2">
                   <ChatButton
-                    label="احكي لي هنا بهدوء"
+                    label={ui.common.chatCta}
                     source={`${country}-portrait`}
                     className="w-full !min-h-[56px] !border !border-ink !bg-paper !text-ink"
                   />
@@ -85,7 +91,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
         <Method />
         <Principles />
         <Privacy />
-        <Faq items={homeFaq.items} />
+        <Faq items={c.faqs.homeFaq.items} />
         <Prepare />
         <FinalCta />
       </main>

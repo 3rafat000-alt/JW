@@ -21,6 +21,7 @@ class UpdateAssistantRequest extends FormRequest
             'model' => 'required|string|max:120', 'temperature' => 'required|numeric|between:0,1.5',
             'max_reply_chars' => 'required|integer|between:150,1500', 'handoff_after_messages' => 'required|integer|between:1,30',
             'auto_reply_enabled' => 'required|boolean', 'whatsapp_number' => 'nullable|string|max:32', 'owner_alert_number' => ['nullable', 'string', 'regex:/^\+?[0-9 ()-]{8,20}$/'], 'whatsapp_prefill' => 'nullable|string|max:400',
+            'site_content' => 'nullable|array',
         ];
     }
 }

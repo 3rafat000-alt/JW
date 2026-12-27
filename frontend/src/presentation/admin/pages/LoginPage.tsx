@@ -61,7 +61,7 @@ export default function LoginPage() {
         {/* نموذج الدخول */}
         <form onSubmit={submit} className="flex flex-col justify-center p-7 sm:p-9">
           <p className="mb-2 text-[0.72rem] font-bold tracking-[0.06em] text-[#C4003C]">دخول خاص</p>
-          <h2 className="text-[1.55rem] font-bold leading-tight text-ink">أهلاً بعودتكِ 🤍</h2>
+          <h2 className="text-[1.55rem] font-bold leading-tight text-ink">أهلاً بعودتكِ</h2>
           <p className="mb-7 mt-2 text-[14px] leading-7 text-ink-soft">أدخلي كلمة المرور للدخول إلى لوحة إدارة مجلس نهلى الخاص.</p>
 
           <div className="space-y-4">

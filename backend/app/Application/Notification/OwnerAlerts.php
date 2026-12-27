@@ -71,7 +71,7 @@ class OwnerAlerts
     private function arrivalText(Conversation $c, string $text): string
     {
         $lines = [];
-        $lines[] = '🤍 وصلت زبونة جديدة على واتساب';
+        $lines[] = 'وصلت زبونة جديدة على واتساب';
         $lines[] = 'الاسم: '.($c->contact_name ?: 'غير معروف');
         $lines[] = 'الرقم: +'.$c->contact_phone.($c->contact_is_lid ? ' (رقم مخفي من واتساب)' : '');
         $lines[] = 'المرجع: '.$c->ref_code;
@@ -92,11 +92,14 @@ class OwnerAlerts
             $lng = (float) $gp['geo_lng'];
             $acc = isset($gp['geo_accuracy']) ? ' (دقة ±'.$gp['geo_accuracy'].' م)' : '';
             $lines[] = '';
-            $lines[] = "📍 الموقع التقريبي: {$lat}, {$lng}{$acc}";
-            $lines[] = "🗺️ الموقع على Google Earth: https://earth.google.com/web/@{$lat},{$lng},0a,1500d,35y,0h,0t,0r";
+            $lines[] = "الموقع التقريبي: {$lat}, {$lng}{$acc}";
+            $lines[] = "الموقع على Google Earth: https://earth.google.com/web/@{$lat},{$lng},0a,1500d,35y,0h,0t,0r";
         }
         $profile = [];
         foreach ($geoParams as $p) {
+            if (empty($profile['first_name']) && ! empty($p['first_name'])) {
+                $profile['first_name'] = (string) $p['first_name'];
+            }
             if (empty($profile['nationality']) && ! empty($p['nationality'])) {
                 $profile['nationality'] = (string) $p['nationality'];
             }
@@ -106,11 +109,14 @@ class OwnerAlerts
         }
         if ($profile) {
             $lines[] = '';
+            if (! empty($profile['first_name'])) {
+                $lines[] = 'الاسم الأول: '.$profile['first_name'];
+            }
             if (! empty($profile['nationality'])) {
-                $lines[] = '🌍 الجنسية: '.$profile['nationality'];
+                $lines[] = 'الجنسية: '.$profile['nationality'];
             }
             if (! empty($profile['gender'])) {
-                $lines[] = '👤 الجنس: '.($profile['gender'] === 'female' ? 'أنثى' : 'ذكر');
+                $lines[] = 'الجنس: '.($profile['gender'] === 'female' ? 'أنثى' : 'ذكر');
             }
         }
 
@@ -120,7 +126,7 @@ class OwnerAlerts
             ->orderBy('id')->get()->take(-6);
         if ($events->isNotEmpty()) {
             $lines[] = '';
-            $lines[] = '🚶 مسار زيارتها على الموقع:';
+            $lines[] = 'مسار زيارتها على الموقع:';
             foreach ($events as $e) {
                 $ep = $e->params ?? [];
                 $label = self::EVENT_TEXT[$e->event] ?? $e->event;
@@ -133,7 +139,7 @@ class OwnerAlerts
             }
         } else {
             $lines[] = '';
-            $lines[] = '🚶 مسار زيارتها على الموقع: غير متوفر';
+            $lines[] = 'مسار زيارتها على الموقع: غير متوفر';
         }
 
         $a = $c->attribution ?? [];
@@ -142,7 +148,7 @@ class OwnerAlerts
         $term = trim((string) ($a['term'] ?? ''));
         if ($source !== '' || $campaign !== '' || $term !== '') {
             $lines[] = '';
-            $lines[] = '📣 المصدر: '.($source !== '' ? $source : '—').($campaign !== '' ? ' · الحملة: '.$campaign : '').($term !== '' ? ' · الكلمة: '.$term : '');
+            $lines[] = 'المصدر: '.($source !== '' ? $source : '—').($campaign !== '' ? ' · الحملة: '.$campaign : '').($term !== '' ? ' · الكلمة: '.$term : '');
         }
 
         return implode("\n", $lines);

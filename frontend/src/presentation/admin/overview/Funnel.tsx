@@ -15,7 +15,7 @@ const STAGES = [
 const valueOf = (t: Stats["totals"], key: (typeof STAGES)[number]["key"]) =>
   key === "visits" ? t.sessions : key === "chats" ? t.conversations : t.handoffs;
 
-/** قمع التحويل التفاعلي: ✦ الضغط على أي مرحلة يفلتر النشاط والزوار تحته فوراً ✦ */
+/** قمع التحويل التفاعلي: الضغط على أي مرحلة يفلتر النشاط والزوار تحته فوراً */
 export default function Funnel({
   totals, stage, onStage,
 }: {

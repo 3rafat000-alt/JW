@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BookOpenIcon, PaperAirplaneIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon, MagnifyingGlassIcon, PaperAirplaneIcon, PlusIcon, ShieldCheckIcon, TrashIcon } from "@heroicons/react/24/outline";
 import type { AssistantSettings } from "@/domain/admin/types";
+import {
+  SITE_CONTENT_DEFAULTS, diffContent, flattenContent, groupLabel, LANDING_FIELD_LABELS, mergeContent, setByPath,
+  type SiteContent,
+} from "@/content/siteDefaults";
 import { get, post, put } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import {
-  Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, TemperaturePicker, cx, inputCls, useToast,
+  Badge, Btn, Card, ErrorState, Field, LoadingBlock, PageHeader, Switch, TemperaturePicker, cx, inputCls, useToast,
 } from "@/presentation/admin/primitives";
 
 const SAFETY = [
@@ -16,27 +20,97 @@ const SAFETY = [
   "عند ظهور أزمة أو أذى للنفس تتوقف عن البيع وتخبرها بالاتصال بالجهات المختصة فوراً.",
 ];
 
+const FIELD_LABELS: Record<string, string> = {
+  title: "العنوان",
+  eyebrow: "العنوان الصغير",
+  lead: "المقدمة",
+  body: "النص",
+  paragraphs: "الفقرات",
+  quote: "الاقتباس",
+  signature: "التوقيع",
+  primary: "الزر الأساسي",
+  secondary: "الزر الثانوي",
+  allHref: "رابط كل الأقسام",
+  allLabel: "تسمية كل الأقسام",
+  href: "الرابط",
+  label: "التسمية",
+  cta: "نص الزر",
+  q: "السؤال",
+  a: "الجواب",
+  note: "الملاحظة",
+  imageAlt: "وصف الصورة",
+  name: "الاسم",
+  greeting: "الترحيب",
+  disclosure: "الإفصاح",
+  points: "النقاط",
+  does: "ما نفعله",
+  doesnt: "ما لا نفعله",
+  items: "العناصر",
+  facts: "الحقائق",
+  steps: "الخطوات",
+  pillars: "المبادئ الثابتة",
+  topic: "الموضوع",
+  need: "الحالة",
+  progress: "التقدّم",
+};
+
+function groupOf(path: string): string {
+  const parts = path.split(".");
+  if (parts[0] === "services" && parts[1] === "landings" && /^\d+$/.test(parts[2] ?? "")) {
+    return parts.slice(0, 3).join(".");
+  }
+  const idx = parts.findIndex((p) => /^\d+$/.test(p));
+  return (idx === -1 ? parts.slice(0, 2) : parts.slice(0, idx)).join(".");
+}
+
+function fieldLabel(path: string): string {
+  const parts = path.split(".");
+  const last = parts[parts.length - 1];
+  if (path.startsWith("services.landings.")) {
+    const rest = parts.slice(4);
+    const numIdx = rest.findIndex((p) => /^\d+$/.test(p));
+    const base = /^\d+$/.test(last) ? "عنصر" : (LANDING_FIELD_LABELS[last] ?? FIELD_LABELS[last] ?? last);
+    if (numIdx !== -1) {
+      const arrKey = rest[numIdx - 1] ?? "";
+      const arrLabel = LANDING_FIELD_LABELS[arrKey] ?? arrKey;
+      return `${arrLabel} — ${base} ${Number(rest[numIdx]) + 1}`;
+    }
+    return base;
+  }
+  if (/^\d+$/.test(last)) {
+    const prev = parts[parts.length - 2] ?? "";
+    return `${FIELD_LABELS[prev] ?? prev} — ${Number(last) + 1}`;
+  }
+  return FIELD_LABELS[last] ?? last;
+}
+
 export default function AssistantPage() {
   const toast = useToast();
   const { data, error, loading, reload, setData } = useResource(() => get<AssistantSettings>("/admin/assistant"), []);
   const [edits, setForm] = useState<AssistantSettings | null>(null);
   const form = edits ?? data;
   const [saving, setSaving] = useState(false);
+  const [contentEdits, setContentEdits] = useState<SiteContent | null>(null);
+  const [cmsQuery, setCmsQuery] = useState("");
 
   if (loading && !data) return <LoadingBlock />;
   if (error || !form) return <ErrorState message={error ?? "تعذّر التحميل"} onRetry={reload} />;
 
   const set = <K extends keyof AssistantSettings>(k: K, v: AssistantSettings[K]) => setForm({ ...form, [k]: v });
-  const dirty = edits !== null && JSON.stringify(edits) !== JSON.stringify(data);
+  const content = contentEdits ?? mergeContent(SITE_CONTENT_DEFAULTS, data?.site_content ?? null);
+  const contentDiff = (diffContent(SITE_CONTENT_DEFAULTS, content) ?? {}) as Record<string, unknown>;
+  const contentDirty = JSON.stringify(contentDiff) !== JSON.stringify(data?.site_content ?? {});
+  const dirty = (edits !== null && JSON.stringify(edits) !== JSON.stringify(data)) || contentDirty;
 
   async function save() {
     if (!form) return;
     setSaving(true);
     try {
-      const r = await put<AssistantSettings>("/admin/assistant", form);
+      const r = await put<AssistantSettings>("/admin/assistant", { ...form, site_content: contentDiff });
       setData(r);
       setForm(null);
-      toast("ok", "حُفظت إعدادات المساعد");
+      setContentEdits(null);
+      toast("ok", "حُفظت الإعدادات ومحتوى الموقع");
     } catch (e) {
       toast("err", e instanceof Error ? e.message : "تعذّر الحفظ");
     } finally {
@@ -76,6 +150,15 @@ export default function AssistantPage() {
               </Field>
             </div>
           </Card>
+
+          <SiteContentEditor
+            content={content}
+            query={cmsQuery}
+            onQuery={setCmsQuery}
+            onChange={setContentEdits}
+            dirty={contentDirty}
+            onReset={() => setContentEdits(null)}
+          />
 
           <Card>
             <h2 className="mb-4 font-semibold">الشخصية والنبرة</h2>
@@ -164,12 +247,115 @@ export default function AssistantPage() {
         <div className="flex items-center justify-between gap-3">
           <span className="text-[14px] text-ink-soft">{dirty ? "لديكِ تعديلات غير محفوظة" : "كل شيء محفوظ"}</span>
           <div className="flex gap-2">
-            {dirty && <Btn onClick={() => setForm(null)}>تراجع</Btn>}
+            {dirty && (
+              <Btn
+                onClick={() => {
+                  setForm(null);
+                  setContentEdits(null);
+                }}
+              >
+                تراجع
+              </Btn>
+            )}
             <Btn variant="primary" loading={saving} disabled={!dirty} onClick={save}>حفظ الإعدادات</Btn>
           </div>
         </div>
       </div>
     </>
+  );
+}
+
+function SiteContentEditor({
+  content,
+  query,
+  onQuery,
+  onChange,
+  dirty,
+  onReset,
+}: {
+  content: SiteContent;
+  query: string;
+  onQuery: (v: string) => void;
+  onChange: (next: SiteContent) => void;
+  dirty: boolean;
+  onReset: () => void;
+}) {
+  const all = flattenContent(content);
+  const q = query.trim();
+  const leaves = all.filter(
+    (l) => !q || l.path.includes(q) || l.value.includes(q) || groupLabel(groupOf(l.path), content).includes(q),
+  );
+  const groups = new Map<string, typeof leaves>();
+  for (const leaf of leaves) {
+    const g = groupOf(leaf.path);
+    const arr = groups.get(g) ?? [];
+    arr.push(leaf);
+    groups.set(g, arr);
+  }
+
+  return (
+    <Card>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="font-semibold">محتوى الموقع (CMS)</h2>
+          <p className="mt-1 max-w-2xl text-[14px] leading-6 text-ink-soft">
+            كل كلمة في الصفحة الرئيسية وصفحات الخدمات والدول والخصوصية والأقسام المشتركة. ما تعدّلينه هنا يظهر على الموقع مباشرة بعد الحفظ (خلال ثوانٍ)، والباقي يبقى كما هو.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {dirty && <Btn size="sm" onClick={onReset}>إرجاع المحتوى لآخر حفظ</Btn>}
+          <Badge tone={dirty ? "warning" : "success"}>
+            {dirty ? `${all.length} حقل · تعديلات غير محفوظة` : `${all.length} حقل`}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="relative mb-4">
+        <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+        <input
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+          placeholder="ابحثي عن كلمة أو قسم أو اسم حقل…"
+          aria-label="بحث في نصوص الموقع"
+          className={inputCls + " !ps-9"}
+        />
+      </div>
+
+      {groups.size === 0 && <p className="py-6 text-center text-[14px] text-ink-soft">لا نصوص تطابق البحث.</p>}
+
+      {[...groups.entries()].map(([group, items]) => (
+        <details key={group} open className="border-t border-line py-3">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[14px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            <span>{groupLabel(group, content)}</span>
+            <span className="text-[12px] font-normal tabular-nums text-ink-soft">{items.length}</span>
+          </summary>
+          <div className="mt-3 space-y-3">
+            {items.map((leaf) => (
+              <div key={leaf.path}>
+                <label className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold text-ink">
+                  <span>{fieldLabel(leaf.path)}</span>
+                  <code dir="ltr" className="font-mono text-[11px] font-normal text-ink-muted">{leaf.path}</code>
+                </label>
+                {leaf.value.length > 100 ? (
+                  <textarea
+                    rows={3}
+                    value={leaf.value}
+                    onChange={(e) => onChange(setByPath(content, leaf.path, e.target.value))}
+                    className={inputCls}
+                  />
+                ) : (
+                  <input
+                    value={leaf.value}
+                    onChange={(e) => onChange(setByPath(content, leaf.path, e.target.value))}
+                    className={inputCls}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+        </details>
+      ))}
+    </Card>
   );
 }
 

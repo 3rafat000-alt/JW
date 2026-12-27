@@ -16,6 +16,7 @@ class AssistantSetting extends Model
         'voice_enabled' => 'boolean',
         'voice_consent_at' => 'datetime',
         'voice_revoked_at' => 'datetime',
+        'site_content' => 'array',
     ];
 
     /** إعدادات المالكة: سجل واحد يُنشأ عند أول طلب بقيم افتراضية آمنة. */

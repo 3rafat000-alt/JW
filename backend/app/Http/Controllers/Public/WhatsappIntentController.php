@@ -24,6 +24,7 @@ class WhatsappIntentController extends Controller
             'geo_lat' => 'nullable|numeric|between:-90,90',
             'geo_lng' => 'nullable|numeric|between:-180,180',
             'geo_accuracy' => 'nullable|integer|min:0|max:1000000',
+            'first_name' => 'nullable|string|max:40',
             'nationality' => 'nullable|string|max:60',
             'gender' => 'nullable|string|in:female,male',
             'page_path' => 'nullable|string|max:200',
@@ -39,6 +40,7 @@ class WhatsappIntentController extends Controller
         }
 
         $profile = array_filter([
+            'first_name' => isset($d['first_name']) ? trim((string) $d['first_name']) : null,
             'nationality' => isset($d['nationality']) ? trim((string) $d['nationality']) : null,
             'gender' => $d['gender'] ?? null,
         ], fn ($v) => $v !== null && $v !== '');

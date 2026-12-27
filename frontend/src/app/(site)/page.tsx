@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import AssistantCard from "@/presentation/site/AssistantCard";
 import {
   About,
@@ -16,7 +18,7 @@ import {
   ValueProps,
 } from "@/presentation/site/Sections";
 import SiteProvider from "@/presentation/site/SiteProvider";
-import { homeFaq } from "@/content/faqs";
+import { getSiteContent } from "@/infrastructure/content/siteContent";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -24,8 +26,10 @@ export const metadata: Metadata = {
   openGraph: { url: "/" },
 };
 
-/** بيانات منظّمة مطابقة لما يظهر فعلاً في الصفحة (المؤسسة، الموقع، والأسئلة الشائعة). */
-const jsonLd = {
+export default async function Home() {
+  const content = await getSiteContent();
+  /** بيانات منظّمة مطابقة لما يظهر فعلاً في الصفحة (المؤسسة، الموقع، والأسئلة الشائعة). */
+  const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
@@ -48,16 +52,15 @@ const jsonLd = {
     {
       "@type": "FAQPage",
       "@id": "https://jw.zanjour.com/#faq",
-      mainEntity: homeFaq.items.map((item) => ({
+      mainEntity: content.faqs.homeFaq.items.map((item) => ({
         "@type": "Question",
         name: item.q,
         acceptedAnswer: { "@type": "Answer", text: item.a },
       })),
     },
   ],
-};
+  };
 
-export default function Home() {
   return (
     <SiteProvider>
       <script
@@ -68,8 +71,8 @@ export default function Home() {
       <main>
         <Hero />
         <AssistantCard
-          topic="مشكلتكِ"
-          chips={["عندي مشكلة وأبي أحكي لكِ", "كم تكلفة الجلسة وكم تستغرق؟"]}
+          topic={content.home.assistant.topic}
+          chips={content.home.assistant.chips}
           source="home-card"
         />
         <Story />
