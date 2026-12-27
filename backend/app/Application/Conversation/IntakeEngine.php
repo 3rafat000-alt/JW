@@ -263,7 +263,9 @@ class IntakeEngine
     {
         $text = preg_replace('/[\x{064B}-\x{065F}\x{0640}]/u', '', $text) ?? $text;
         $text = preg_replace('/\s+/u', ' ', trim($text)) ?? $text;
+        // trim() مع علامات ترقيم عربية متعددة البايت قد يقتطع جزءاً من آخر حرف — نستخدم preg_replace آمن UTF-8.
+        $text = preg_replace('/^[\s\p{P}]+|[\s\p{P}]+$/u', '', $text) ?? $text;
 
-        return trim($text, " \t\n\r\0\x0B.,،؛;:!?؟");
+        return $text;
     }
 }
