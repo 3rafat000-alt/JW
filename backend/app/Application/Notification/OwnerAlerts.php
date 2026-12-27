@@ -24,6 +24,12 @@ class OwnerAlerts
     /** بعد هذه المدة من تنبيه سابق، تبدأ رسالة جديدة من الزبونة عدّاد الـ60 ثانية من جديد. */
     private const REALERT_AFTER_SECONDS = 1800;
 
+    /**
+     * مهلة طلب الإرسال إلى الجسر: الجسر يتأخّر عمداً مدة كتابة بشرية تصل إلى 6 ثوانٍ
+     * (whatsapp-bridge/src/util.js: typingDelay) ثم يرسل عبر واتساب، فمهلة أقصر تقطع التنبيهات الطويلة قبل إرسالها.
+     */
+    private const BRIDGE_TIMEOUT_SECONDS = 20;
+
     public function __construct(private BridgeClient $bridge, private PushNotifier $push) {}
 
     public function number(): ?string
@@ -221,7 +227,7 @@ class OwnerAlerts
             }
             $whatsappText .= "\n".rtrim((string) config('jw.frontend_url'), '/').'/admin/conversations';
             $deliver = function () use ($to, $whatsappText) {
-                if (! $this->bridge->send($to, $whatsappText, 5)) {
+                if (! $this->bridge->send($to, $whatsappText, self::BRIDGE_TIMEOUT_SECONDS)) {
                     Log::warning('owner_alert_not_sent', ['to_set' => true]);
                 }
             };
