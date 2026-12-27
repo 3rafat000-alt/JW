@@ -101,7 +101,7 @@ class CustomerProfile
 
         $events = TrackingEvent::where('conversation_id', $c->id)->orderBy('id')->get();
         $pages = $events->where('event', 'page_view')
-            ->map(fn (TrackingEvent $e) => (string) ($e->params['page_path'] ?? ''))->filter()->unique()->values();
+            ->map(fn (TrackingEvent $e) => (string) ($e->params['page_path'] ?? ''))->filter()->unique()->values()->toBase();
         $landingPath = parse_url((string) ($c->attribution['landing_url'] ?? ''), PHP_URL_PATH);
         if ($landingPath) {
             $pages = $pages->prepend($landingPath)->unique()->values();
