@@ -46,7 +46,7 @@ const NAV = [
 /* 1 — الترويسة */
 export function Header() {
   return (
-    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-line bg-white/95">
+    <header className="sticky top-0 z-[45] border-b border-line bg-white/95">
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
         <Link href="/" aria-label={BRAND.name} className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
