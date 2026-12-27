@@ -209,6 +209,13 @@
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 .adm-toolbtn:hover { color: var(--adm-text); border-color: var(--adm-line); background: var(--adm-surface); }
+/* استجابة صريحة لأزرار الشريط العلوي (لا تُتجاوَز بأولوية CSS) */
+.adm-toolbtn--sm { display: none; }
+@media (min-width: 640px) { .adm-toolbtn--sm { display: inline-flex; } }
+.adm-toolbtn--mobile-only { display: inline-flex; }
+@media (min-width: 1024px) { .adm-toolbtn--mobile-only { display: none; } }
+.adm-toolbtn--wide { display: none; }
+@media (min-width: 1536px) { .adm-toolbtn--wide { display: inline-flex; } }
 .adm-toolbtn:focus-visible { outline: 2px solid var(--adm-accent-soft); outline-offset: 2px; }
 .adm-toolbtn[aria-pressed="true"] { color: var(--adm-accent-soft); border-color: var(--adm-accent); }
 .adm-searchbtn {

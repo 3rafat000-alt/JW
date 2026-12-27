@@ -451,7 +451,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 aria-label="فتح القائمة"
                 aria-haspopup="dialog"
                 aria-expanded={drawerOpen}
-                className="adm-toolbtn shrink-0 lg:hidden"
+                className="adm-toolbtn adm-toolbtn--mobile-only shrink-0"
               >
                 <Bars3Icon className="size-6" />
               </button>
@@ -520,7 +520,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={autoRefresh ? "إيقاف التحديث التلقائي" : "تشغيل التحديث التلقائي"}
                   title={autoRefresh ? "التحديث التلقائي يعمل (كل 5 ثوانٍ) — اضغطي للإيقاف" : "التحديث التلقائي متوقف — اضغطي للتشغيل"}
                   aria-pressed={autoRefresh}
-                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#BE123C]")}
+                  className={cx("adm-toolbtn adm-toolbtn--sm", autoRefresh && "text-[#BE123C]")}
                 >
                   {autoRefresh ? <PauseIcon className="size-5" aria-hidden="true" /> : <PlayIcon className="size-5" aria-hidden="true" />}
                   <span className="hidden xl:inline">{autoRefresh ? "تلقائي 5ث" : "تلقائي متوقف"}</span>
@@ -544,7 +544,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   rel="noreferrer"
                   aria-label="فتح الموقع"
                   title="فتح الموقع في تبويب جديد"
-                  className="adm-toolbtn hidden 2xl:inline-flex"
+                  className="adm-toolbtn adm-toolbtn--wide"
                 >
                   <ArrowTopRightOnSquareIcon className="size-5" aria-hidden="true" />
                   <span>الموقع</span>
