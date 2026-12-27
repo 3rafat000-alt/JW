@@ -81,10 +81,10 @@ function Calendar({
               className={cx(
                 "relative h-10 text-[14px] tabular-nums transition-colors",
                 future && "text-ink-soft/40",
-                inRange && "bg-calm-wash",
-                isEdge && "z-10 rounded-full bg-calm font-semibold text-white",
+                inRange && "bg-[var(--adm-accent-wash)]",
+                isEdge && "z-10 rounded-full bg-[var(--adm-accent)] font-semibold text-white",
                 !isEdge && !future && "hover:rounded-full hover:bg-sand",
-                day === today && !isEdge && "font-bold text-calm-deep underline underline-offset-4",
+                day === today && !isEdge && "font-bold text-[var(--adm-accent-deep)] underline underline-offset-4",
               )}
             >
               {Number(day.slice(8))}
@@ -160,7 +160,7 @@ export default function DateRangePicker() {
                     <button
                       type="button"
                       onClick={() => apply(preset(p.key, draft.compare))}
-                      className={cx("flex min-h-11 w-full items-center rounded-lg px-3 text-[14px] transition-colors", active ? "bg-calm-wash font-semibold text-calm-deep" : "hover:bg-sand")}
+                      className={cx("flex min-h-11 w-full items-center rounded-lg px-3 text-[14px] transition-colors", active ? "bg-[var(--adm-accent-wash)] font-semibold text-[var(--adm-accent-deep)]" : "hover:bg-sand")}
                     >
                       {p.label}
                     </button>
@@ -168,7 +168,7 @@ export default function DateRangePicker() {
                 );
               })}
               <li role="option" aria-selected={draft.key === "custom"}>
-                <span className={cx("flex min-h-11 items-center rounded-lg px-3 text-[14px]", draft.key === "custom" ? "bg-calm-wash font-semibold text-calm-deep" : "text-ink-soft")}>
+                <span className={cx("flex min-h-11 items-center rounded-lg px-3 text-[14px]", draft.key === "custom" ? "bg-[var(--adm-accent-wash)] font-semibold text-[var(--adm-accent-deep)]" : "text-ink-soft")}>
                   نطاق مخصص (من التقويم)
                 </span>
               </li>
