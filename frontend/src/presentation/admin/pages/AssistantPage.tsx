@@ -97,9 +97,10 @@ export default function AssistantPage() {
   if (error || !form) return <ErrorState message={error ?? "تعذّر التحميل"} onRetry={reload} />;
 
   const set = <K extends keyof AssistantSettings>(k: K, v: AssistantSettings[K]) => setForm({ ...form, [k]: v });
-  const content = contentEdits ?? mergeContent(SITE_CONTENT_DEFAULTS, data?.site_content ?? null);
+  const savedContent = (data?.site_content && !Array.isArray(data.site_content) ? data.site_content : {}) as Record<string, unknown>;
+  const content = contentEdits ?? mergeContent(SITE_CONTENT_DEFAULTS, savedContent);
   const contentDiff = (diffContent(SITE_CONTENT_DEFAULTS, content) ?? {}) as Record<string, unknown>;
-  const contentDirty = JSON.stringify(contentDiff) !== JSON.stringify(data?.site_content ?? {});
+  const contentDirty = JSON.stringify(contentDiff) !== JSON.stringify(savedContent);
   const dirty = (edits !== null && JSON.stringify(edits) !== JSON.stringify(data)) || contentDirty;
 
   async function save() {

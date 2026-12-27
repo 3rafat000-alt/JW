@@ -89,6 +89,19 @@ class WhatsappInbound
                     $conv = $web;
                     $isNew = true;
                 }
+            } elseif ($intent && $intent->visitor_id) {
+                // نقرة مباشرة على واتساب بلا محادثة ويب: ننشئ المحادثة وننقل لها الموقع والاسم الأول من المتصفح.
+                $conv = Conversation::create([
+                    'channel' => Channel::Whatsapp->value,
+                    'contact_phone' => $phone,
+                    'contact_is_lid' => $lid,
+                    'contact_name' => $name,
+                    'attribution' => null,
+                    'last_message_at' => now(),
+                ])->refresh();
+                $this->intents->attachGeo($conv, $intent);
+                $this->intents->attachVisitorProfile($conv, $intent);
+                $isNew = true;
             }
         }
         if (! $conv) {

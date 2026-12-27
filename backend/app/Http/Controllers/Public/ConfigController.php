@@ -35,7 +35,7 @@ class ConfigController extends Controller
             'whatsapp_number' => $number,
             'assistant' => ['name' => $s->name, 'greeting' => $s->greeting, 'disclosure' => $s->disclosure],
             // محتوى الموقع المحرّر من لوحة الإدارة (CMS) — تُدمجه الواجهة مع نصوصها الافتراضية.
-            'content' => $s->site_content ?? [],
+            'content' => ! empty($s->site_content) ? $s->site_content : (object) [],
             'tracking' => ['gtm_id' => config('jw.gtm_id')],
             // مفتاح VAPID العام فقط (ليس سراً): تحتاجه الزائرة للاشتراك بإشعارات المتصفح
             'push' => ['public_key' => config('jw.push.public_key')],

@@ -39,7 +39,7 @@ class WhatsappIntents
         }
 
         // الاسم الأول والجنسية والجنس قد تكون سُجّلت قبل بدء المحادثة (مرتبطة بمعرّف المتصفح فقط)؛ نجلبهما من أحداث المتصفح.
-        if ($c && $visitorId && (empty($profile['first_name']) || empty($profile['nationality']) || empty($profile['gender']))) {
+        if ($visitorId && (empty($profile['first_name']) || empty($profile['nationality']) || empty($profile['gender']))) {
             $events = TrackingEvent::where('visitor_id', $visitorId)
                 ->where('event', 'geolocation')
                 ->orderByDesc('id')
@@ -71,13 +71,17 @@ class WhatsappIntents
             'created_at' => now(),
         ]);
 
-        // الاسم الأول والجنسية والجنس الاختياريون يُحفظون كحدث تتبّع مرتبط بالمحادثة (لا تغيير على مخطط قاعدة البيانات).
-        if ($c && (! empty($profile['first_name']) || ! empty($profile['nationality']) || ! empty($profile['gender']))) {
-            $exists = TrackingEvent::where('conversation_id', $c->id)
-                ->where('event', 'geolocation')
-                ->where('params->target', 'profile')
-                ->exists();
-            if (! $exists) {
+        // الاسم الأول والجنسية والجنس الاختياريون يُحفظون كحدث تتبّع (لا تغيير على مخطط قاعدة البيانات).
+        // إن لم تكن هناك محادثة بعد (نقرة مباشرة على واتساب) يُربط الحدث بمعرّف المتصفح ثم يُنقل للمحادثة عند وصول أول رسالة.
+        $hasProfile = ! empty($profile['first_name']) || ! empty($profile['nationality']) || ! empty($profile['gender']);
+        if ($hasProfile && ($c || $visitorId)) {
+            $existing = TrackingEvent::where('event', 'geolocation')->where('params->target', 'profile');
+            if ($c) {
+                $existing->where('conversation_id', $c->id);
+            } else {
+                $existing->where('visitor_id', $visitorId)->whereNull('conversation_id');
+            }
+            if (! $existing->exists()) {
                 $this->tracking->event('geolocation', $c, array_merge([
                     'target' => 'profile',
                     'source' => 'whatsapp_intent',
@@ -85,11 +89,44 @@ class WhatsappIntents
                     'first_name' => $profile['first_name'] ?? null,
                     'nationality' => $profile['nationality'] ?? null,
                     'gender' => $profile['gender'] ?? null,
-                ], fn ($v) => $v !== null && $v !== '')), $c->session_token);
+                ], fn ($v) => $v !== null && $v !== '')), $c?->session_token, null, $visitorId);
             }
         }
 
         return $intent;
+    }
+
+    /**
+     * نقل الاسم الأول والجنسية والجنس من أحداث المتصفح إلى محادثة واتساب جديدة (نقرة مباشرة بلا محادثة ويب).
+     * تُستدعى مرة واحدة عند إنشاء المحادثة من نية واتساب غير مرتبطة بمحادثة.
+     */
+    public function attachVisitorProfile(Conversation $c, WhatsappIntent $intent): void
+    {
+        $visitorId = $intent->visitor_id;
+        if (! $visitorId) {
+            return;
+        }
+        $events = TrackingEvent::where('visitor_id', $visitorId)
+            ->where('event', 'geolocation')
+            ->orderByDesc('id')
+            ->get();
+        $profile = [];
+        foreach (['first_name', 'nationality', 'gender'] as $field) {
+            $hit = $events->first(fn (TrackingEvent $e) => ! empty($e->params[$field]));
+            if ($hit) {
+                $profile[$field] = (string) $hit->params[$field];
+            }
+        }
+        if (! $profile) {
+            return;
+        }
+        if (! empty($profile['first_name'])) {
+            $c->forceFill(['contact_name' => mb_substr($profile['first_name'], 0, 60)])->saveQuietly();
+        }
+        $this->tracking->event('geolocation', $c, array_merge([
+            'target' => 'profile',
+            'source' => 'whatsapp_intent',
+        ], $profile), $c->session_token, null, $visitorId);
     }
 
     /** أحدث نية غير مستعملة خلال النافذة الزمنية — تُحجز ذرّيًا حتى لا تلتقطها رسالتان معًا. */
