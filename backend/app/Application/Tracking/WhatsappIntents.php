@@ -38,6 +38,20 @@ class WhatsappIntents
             $geo['accuracy'] = $g['accuracy'] ?? null;
         }
 
+        // الجنسية والجنس قد تكونان سُجّلتا قبل بدء المحادثة (مرتبطتان بمعرّف المتصفح فقط)؛ نجلبهما من أحداث المتصفح.
+        if ($c && $visitorId && empty($profile['nationality']) && empty($profile['gender'])) {
+            $profileEvent = TrackingEvent::where('visitor_id', $visitorId)
+                ->where('event', 'geolocation')
+                ->orderByDesc('id')
+                ->get()
+                ->first(fn (TrackingEvent $e) => ! empty($e->params['nationality']) || ! empty($e->params['gender']));
+            $pp = $profileEvent?->params ?? [];
+            $profile = array_filter([
+                'nationality' => $pp['nationality'] ?? null,
+                'gender' => $pp['gender'] ?? null,
+            ], fn ($v) => $v !== null && $v !== '');
+        }
+
         $intent = WhatsappIntent::create([
             'conversation_id' => $c?->id,
             'session_token' => $c?->session_token,
@@ -99,7 +113,10 @@ class WhatsappIntents
         if ($intent->geo_lat === null || $intent->geo_lng === null) {
             return;
         }
-        $exists = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->exists();
+        $exists = TrackingEvent::where('conversation_id', $c->id)
+            ->where('event', 'geolocation')
+            ->get()
+            ->contains(fn (TrackingEvent $e) => isset($e->params['geo_lat'], $e->params['geo_lng']));
         if ($exists) {
             return;
         }
@@ -115,11 +132,13 @@ class WhatsappIntents
     /** @return array{lat:?float,lng:?float,accuracy:?int} */
     public function geoFromConversation(Conversation $c): array
     {
-        $ev = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->orderByDesc('id')->first();
+        $hasGeo = fn (?TrackingEvent $e) => $e && isset($e->params['geo_lat'], $e->params['geo_lng']) && is_numeric($e->params['geo_lat']) && is_numeric($e->params['geo_lng']);
+        $geoEvents = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->orderByDesc('id')->get();
+        $ev = $geoEvents->first(fn (TrackingEvent $e) => $hasGeo($e));
         if (! $ev) {
             $visitorId = TrackingEvent::where('conversation_id', $c->id)->whereNotNull('visitor_id')->value('visitor_id');
             if ($visitorId) {
-                $ev = TrackingEvent::where('visitor_id', $visitorId)->where('event', 'geolocation')->orderByDesc('id')->first();
+                $ev = TrackingEvent::where('visitor_id', $visitorId)->where('event', 'geolocation')->orderByDesc('id')->get()->first(fn (TrackingEvent $e) => $hasGeo($e));
             }
         }
         $p = $ev?->params ?? [];
