@@ -109,7 +109,7 @@ export default function KnowledgePage() {
             aria-pressed={cat === k}
             className={cx(
               "min-h-11 rounded-full border px-4 text-[14px] font-medium transition-colors",
-              cat === k ? "border-calm bg-calm text-white" : "border-line bg-white text-ink-soft hover:bg-sand",
+              cat === k ? "border-[var(--adm-accent)] bg-[var(--adm-accent)] text-white" : "border-line bg-white text-ink-soft hover:bg-sand",
             )}
           >
             {l}

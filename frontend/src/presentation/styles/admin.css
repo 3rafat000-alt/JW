@@ -267,6 +267,7 @@
 /* ————— الأقسام (بلا بطاقات: خط علوي وفصل فقط) ————— */
 .adm-card {
   position: relative;
+  min-width: 0;
   border: 0;
   border-top: 1px solid var(--adm-line-strong);
   border-radius: 0;

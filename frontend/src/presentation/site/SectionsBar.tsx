@@ -11,7 +11,7 @@ export default function SectionsBar({ current }: { current?: string }) {
             href="/s"
             aria-current={!current ? "page" : undefined}
             className={`flex min-h-11 items-center rounded-full border px-4 text-[0.93rem] font-semibold transition-colors ${
-              !current ? "border-calm bg-calm text-white" : "border-bronze/60 text-bronze-deep hover:bg-sand"
+              !current ? "border-[#E11D48] bg-[#E11D48] text-white" : "border-bronze/60 text-bronze-deep hover:bg-sand"
             }`}
           >
             كل الأقسام
@@ -23,7 +23,7 @@ export default function SectionsBar({ current }: { current?: string }) {
               href={`/s/${l.slug}`}
               aria-current={current === l.slug ? "page" : undefined}
               className={`flex min-h-11 items-center rounded-full border px-4 text-[0.93rem] font-medium transition-colors ${
-                current === l.slug ? "border-calm bg-calm text-white" : "border-line text-ink-soft hover:border-bronze/60 hover:bg-sand"
+                current === l.slug ? "border-[#E11D48] bg-[#E11D48] text-white" : "border-line text-ink-soft hover:border-bronze/60 hover:bg-sand"
               }`}
             >
               {l.eyebrow}

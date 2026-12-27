@@ -160,7 +160,7 @@ export default function ConversationsPage() {
                   aria-pressed={on}
                   className={cx(
                     "flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium transition-colors",
-                    on ? "border-calm bg-calm text-white" : "border-line bg-white text-ink-soft hover:bg-sand",
+                    on ? "border-[var(--adm-accent)] bg-[var(--adm-accent)] text-white" : "border-line bg-white text-ink-soft hover:bg-sand",
                   )}
                 >
                   {label}
@@ -409,7 +409,7 @@ function ConversationView({ id, onBack, onChanged }: { id: number; onBack: () =>
                     m.role === "user"
                       ? "rounded-ss-sm border border-line bg-white"
                       : m.role === "owner"
-                        ? "rounded-se-sm bg-calm text-white"
+                        ? "rounded-se-sm bg-[var(--adm-accent)] text-white"
                         : "rounded-se-sm bg-sand-deep/70",
                   )}
                 >
