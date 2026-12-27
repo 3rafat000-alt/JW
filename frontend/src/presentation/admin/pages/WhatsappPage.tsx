@@ -11,14 +11,14 @@ import { fmtDate } from "@/domain/admin/labels";
 import { get, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import {
-  Badge, Btn, Card, ConfirmDialog, ErrorState, LoadingBlock, PageHeader, StaleNotice, useToast,
+  Btn, Card, ConfirmDialog, ErrorState, LoadingBlock, PageHeader, StaleNotice, StatusBadge, useToast, type StatusKey,
 } from "@/presentation/admin/primitives";
 
-const STATE: Record<WhatsappStatus["state"], { label: string; tone: "calm" | "bronze" | "danger" | "neutral"; hint: string }> = {
-  connected: { label: "متصل", tone: "calm", hint: "الجسر متصل بواتساب ويستقبل ويرسل الرسائل." },
-  qr: { label: "بانتظار المسح", tone: "bronze", hint: "امسحي الرمز من واتساب على الهاتف الآن." },
-  connecting: { label: "جارٍ الاتصال", tone: "bronze", hint: "لحظات حتى يكتمل الاتصال بواتساب." },
-  disconnected: { label: "غير متصل", tone: "danger", hint: "لا يوجد رقم مربوط حاليًا." },
+const STATE: Record<WhatsappStatus["state"], { label: string; status: StatusKey; hint: string }> = {
+  connected: { label: "متصل", status: "connected", hint: "الجسر متصل بواتساب ويستقبل ويرسل الرسائل." },
+  qr: { label: "بانتظار المسح", status: "pending", hint: "امسحي الرمز من واتساب على الهاتف الآن." },
+  connecting: { label: "جارٍ الاتصال", status: "connecting", hint: "لحظات حتى يكتمل الاتصال بواتساب." },
+  disconnected: { label: "غير متصل", status: "disconnected", hint: "لا يوجد رقم مربوط حاليًا." },
 };
 
 const digits = (s: string | null | undefined) => String(s || "").replace(/\D+/g, "");
@@ -89,7 +89,7 @@ export default function WhatsappPage() {
         title="واتساب والجسر"
         subtitle="اربطي رقمكِ بالجسر ليردّ المساعد على رسائل واتساب ويستلمها حتى تتولّي أنتِ. الجلسة تُحفظ تلقائياً وتُستعاد إن فُقدت."
         actions={
-          <Badge tone={meta.tone}>{meta.label}</Badge>
+          <StatusBadge status={meta.status} label={meta.label} />
         }
       />
 

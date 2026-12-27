@@ -86,7 +86,7 @@ export default function VisitorDrawer({
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-[1.05rem] font-bold text-ink">زائر #{v.id} · {countryName(v.country)}</h2>
             <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[12px] text-ink-soft">
-              <Badge tone="calm">على الموقع الآن</Badge>
+              <Badge tone="success">على الموقع الآن</Badge>
               {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
               <span>آخر صفحة: {pathLabel(v.path)}</span>
             </p>
@@ -151,7 +151,7 @@ export default function VisitorDrawer({
                 {pages.map((p) => (
                   <li key={p.path} className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[12.5px]">
                     <span title={p.path}>{pathLabel(p.path)}</span>
-                    <b className="tabular-nums text-[#e36a7e]">×{p.count}</b>
+                    <b className="tabular-nums text-[#FB7185]">×{p.count}</b>
                   </li>
                 ))}
               </ul>

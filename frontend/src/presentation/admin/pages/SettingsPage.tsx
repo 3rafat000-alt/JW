@@ -218,7 +218,7 @@ export default function SettingsPage() {
               <b className="text-ink">رقم واتساب أزرار الموقع (تلقائي):</b>{" "}
               {wa.data?.state === "connected" && wa.data.phone ? (
                 <>
-                  <b dir="ltr" className="text-[#e36a7e]">+{String(wa.data.phone).replace(/\D+/g, "")}</b> — مأخوذ من الجسر المرتبط حالياً، ولا يحتاج إدخالاً يدوياً.
+                  <b dir="ltr" className="text-[#FB7185]">+{String(wa.data.phone).replace(/\D+/g, "")}</b> — مأخوذ من الجسر المرتبط حالياً، ولا يحتاج إدخالاً يدوياً.
                 </>
               ) : (
                 <>الجسر غير متصل الآن؛ تُستخدم آخر قيمة محفوظة <b dir="ltr">{String(form.whatsapp_number || "—")}</b> حتى إعادة الربط. الرقم يُضبط تلقائياً من صفحة «ربط واتساب».</>
@@ -357,7 +357,7 @@ export default function SettingsPage() {
             title="الهوية الصوتية على واتساب"
             subtitle="تفعيل/إيقاف الصوت، موافقة صاحبة الصوت، ورفع التسجيلات — كل شيء خاص ولا يُنشر أي صوت إلا بعد موافقة واعتماد."
             icon={<MicrophoneIcon className="size-5" />}
-            actions={v ? <Badge tone={v.enabled ? "calm" : "neutral"}>{v.enabled ? "مفعّل" : (VOICE_STATUS[v.status] ?? v.status)}</Badge> : null}
+            actions={v ? <Badge tone={v.enabled ? "success" : "neutral"}>{v.enabled ? "مفعّل" : (VOICE_STATUS[v.status] ?? v.status)}</Badge> : null}
           >
             {!v ? (
               <LoadingBlock label="جارٍ قراءة حالة الصوت…" />
@@ -368,7 +368,7 @@ export default function SettingsPage() {
                     <span className="text-ink-soft">مزوّد الصوت</span>
                     <span className="flex items-center gap-2 font-semibold">
                       {v.provider}
-                      <Badge tone={v.provider_configured ? "calm" : "bronze"}>{v.provider_configured ? "مهيّأ" : "غير مهيّأ"}</Badge>
+                      <Badge tone={v.provider_configured ? "success" : "warning"}>{v.provider_configured ? "مهيّأ" : "غير مهيّأ"}</Badge>
                     </span>
                   </li>
                   <li className="flex items-center justify-between gap-3 py-2.5">
@@ -385,7 +385,7 @@ export default function SettingsPage() {
                   </li>
                   <li className="flex items-center justify-between gap-3 py-2.5">
                     <span className="text-ink-soft">جسر واتساب الصوتي (استقبال صوت ← نص وإرسال صوت)</span>
-                    <Badge tone={v.whatsapp_audio_bridge ? "calm" : "neutral"}>{v.whatsapp_audio_bridge ? "جاهز" : "يحتاج تفعيل الجسر"}</Badge>
+                    <Badge tone={v.whatsapp_audio_bridge ? "success" : "warning"}>{v.whatsapp_audio_bridge ? "جاهز" : "يحتاج تفعيل الجسر"}</Badge>
                   </li>
                 </ul>
 
@@ -454,7 +454,7 @@ export default function SettingsPage() {
                 </div>
 
                 {voiceMsg && (
-                  <p role="alert" className="mt-3 border-s-2 border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 py-2 text-[13px] leading-6 text-[#f0b3bd]">
+                  <p role="alert" className="mt-3 border-s-2 border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 py-2 text-[13px] leading-6 text-[#fda4af]">
                     {voiceMsg}
                   </p>
                 )}
@@ -498,14 +498,14 @@ export default function SettingsPage() {
               </li>
               <li className="flex items-center justify-between gap-3 py-3">
                 <span>الرد التلقائي</span>
-                <Badge tone={form.auto_reply_enabled ? "calm" : "neutral"}>{form.auto_reply_enabled ? "مفعّل" : "متوقف"}</Badge>
+                <Badge tone={form.auto_reply_enabled ? "success" : "neutral"}>{form.auto_reply_enabled ? "مفعّل" : "متوقف"}</Badge>
               </li>
               <li className="flex items-center justify-between gap-3 py-3">
                 <span>اقتراح واتساب بعد</span>
                 <b>{form.handoff_after_messages} رسائل</b>
               </li>
             </ul>
-            <p className="mt-4 flex gap-2 rounded-xl bg-[var(--adm-accent-wash)] px-3 py-2.5 text-[13px] leading-6 text-[#f0b3bd]">
+            <p className="mt-4 flex gap-2 rounded-xl bg-[var(--adm-accent-wash)] px-3 py-2.5 text-[13px] leading-6 text-[#fda4af]">
               <Cog6ToothIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               عند وصول زبونة جديدة على واتساب، تُرسل رسالة المعلومات الأنيقة تلقائياً إلى «رقم تنبيهات المالكة» أعلاه — مع الإحداثيات إن شاركتها الزبونة ومسار زيارتها.
             </p>

@@ -56,7 +56,7 @@ export default function ActivityFeed({
           return (
             <li key={`${e.visitor}-${e.at ?? ""}-${i}`} className="py-2.5 text-[13px]">
               <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[1fr_2fr_1.4fr_5.5rem] sm:items-center">
-                <span className={cx("font-bold", e.event.startsWith("whatsapp") ? "text-[#e36a7e]" : "text-ink")}>{eventTitle(ev)}</span>
+                <span className={cx("font-bold", e.event.startsWith("whatsapp") ? "text-[#FB7185]" : "text-ink")}>{eventTitle(ev)}</span>
                 <span className="min-w-0 break-words text-ink-soft">
                   {summary || "—"}
                   {geo && (
@@ -65,7 +65,7 @@ export default function ActivityFeed({
                       target="_blank"
                       rel="noreferrer"
                       dir="ltr"
-                      className="ms-2 inline-flex items-center gap-1 text-[12px] font-semibold text-[#e36a7e] hover:underline"
+                      className="ms-2 inline-flex items-center gap-1 text-[12px] font-semibold text-[#FB7185] hover:underline"
                     >
                       <MapPinIcon className="size-3.5" aria-hidden="true" />
                       {geo.lat.toFixed(4)}, {geo.lng.toFixed(4)}
@@ -85,7 +85,7 @@ export default function ActivityFeed({
       </ul>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[12.5px] text-ink-soft">
         <span>تُحدَّث تلقائياً كل 5 ثوانٍ — آخر ساعتين.</span>
-        <Link href="/admin/visitors" className="inline-flex items-center gap-1.5 font-semibold text-[#e36a7e] hover:underline">
+        <Link href="/admin/visitors" className="inline-flex items-center gap-1.5 font-semibold text-[#FB7185] hover:underline">
           صفحة الحركة الكاملة <ArrowTopRightOnSquareIcon className="size-4" aria-hidden="true" />
         </Link>
       </div>

@@ -93,7 +93,7 @@ export default function SheetsConnect() {
     <Card className="mb-6">
       <div className="flex flex-wrap items-center gap-3">
         <h2 className="font-semibold">الخطوة 1 · ربط ورقتكِ (يعمل تلقائياً)</h2>
-        {data.connected && <Badge tone={data.last_error ? "bronze" : "calm"}>{data.last_error ? "يحتاج انتباهاً" : "متصل"}</Badge>}
+        {data.connected && <Badge tone={data.last_error ? "warning" : "success"}>{data.last_error ? "يحتاج انتباهاً" : "متصل"}</Badge>}
         {data.connected && (
           <p className="text-[14px] leading-6 text-ink-soft">
             {data.pending ? `${data.pending} بانتظار الكتابة` : "كل الإحالات مكتوبة"}

@@ -7,30 +7,55 @@
 
 .admin-root {
   direction: rtl;
-  --adm-black: #0a0a0a;
-  --adm-bg: #0b0b0b;
-  --adm-surface: #121211;
-  --adm-surface-2: #171716;
-  --adm-text: #f6f4ef;
-  --adm-muted: #a3a19b;
-  --adm-line: #2c2c29;
-  --adm-line-strong: #3a3a36;
-  --adm-accent: #c84458;
-  --adm-accent-soft: #e36a7e;
-  --adm-accent-deep: #a52b40;
-  --adm-accent-wash: #2a1519;
+  /* ——— 60%: خلفية النظام ——— */
+  --adm-black: #08080a;
+  --adm-bg: #0B0B0D;
+  /* ——— 30%: أسطح بنيوية ——— */
+  --adm-surface: #121317;
+  --adm-surface-2: #181A20;
+  --adm-surface-3: #1E2027;
+  --adm-line: rgba(255, 255, 255, 0.08);
+  --adm-line-strong: rgba(255, 255, 255, 0.14);
+  --adm-text: #F5F6F8;
+  --adm-muted: #9CA3AF;
+  /* ——— 10%: اللون الدلالي الأساسي ——— */
+  --adm-accent: #E11D48;
+  --adm-accent-soft: #FB7185;
+  --adm-accent-deep: #BE123C;
+  --adm-accent-wash: rgba(225, 29, 72, 0.12);
+  --adm-success: #22C55E;
+  --adm-success-wash: rgba(34, 197, 94, 0.1);
+  --adm-warning: #F59E0B;
+  --adm-warning-wash: rgba(245, 158, 11, 0.1);
+  --adm-danger: #EF4444;
+  --adm-danger-wash: rgba(239, 68, 68, 0.1);
+  --adm-neutral: #6B7280;
+  /* ——— متغيرات الكثافة (تتغيّر من صفحة الإعدادات) ——— */
+  --admin-content-gap: 1rem;
+  --admin-card-padding: 1.25rem;
+  --admin-row-height: 2.5rem;
+  --admin-control-height: 2.75rem;
+  --admin-section-gap: 1.5rem;
   color: var(--adm-text);
 }
 
+.admin-root[data-density="compact"] {
+  --admin-content-gap: 0.65rem;
+  --admin-card-padding: 0.85rem;
+  --admin-row-height: 2.05rem;
+  --admin-control-height: 2.35rem;
+  --admin-section-gap: 1rem;
+}
+
 /* ————— الهيكل العام ————— */
-.adm-shell { background: var(--adm-bg); color: var(--adm-text); }
+.adm-shell { background: var(--adm-bg); color: var(--adm-text); overflow-x: clip; }
 
 /* ————— السيدبار ————— */
 .adm-sidebar {
   position: relative;
-  background: #070707;
+  background: #08080a;
   color: var(--adm-text);
-  border-inline-end: 1px solid var(--adm-line);
+  border-inline-end: 1px solid var(--adm-line-strong);
   box-shadow: none;
 }
 .adm-sidebar-brand { display: flex; align-items: center; gap: 0.85rem; position: relative; }
@@ -65,10 +90,10 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: 3.2rem;
+  min-height: calc(var(--admin-control-height) + 0.35rem);
   padding: 0.5rem 0.75rem;
   border-radius: 0;
-  color: rgba(246, 244, 239, 0.68);
+  color: rgba(245, 246, 248, 0.68);
   transition: background 0.15s ease, color 0.15s ease;
 }
 .adm-navlink:hover { background: rgba(255, 255, 255, 0.06); color: #ffffff; }
@@ -163,9 +188,10 @@
   transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 .adm-pill:hover { border-color: var(--adm-text); }
-.adm-pill--ok { background: var(--adm-surface); border-color: var(--adm-accent); color: var(--adm-text); }
+.adm-pill--ok { background: var(--adm-success-wash); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
 .adm-pill--live { border-color: var(--adm-accent); }
-.adm-pill--warn { background: var(--adm-accent-wash); border-color: var(--adm-accent); color: #f2b8c2; }
+.adm-pill--warn { background: var(--adm-warning-wash); border-color: rgba(245, 158, 11, 0.35); color: #fcd34d; }
+.adm-pill--danger { background: var(--adm-danger-wash); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
 .adm-toolbtn {
   display: inline-flex;
   align-items: center;
@@ -200,7 +226,7 @@
 .adm-searchbtn:hover { border-color: var(--adm-text); color: var(--adm-text); }
 
 /* ————— المحتوى ————— */
-.adm-main { scrollbar-color: #4a4a45 transparent; scrollbar-width: thin; }
+.adm-main { scrollbar-color: #4a4a45 transparent; scrollbar-width: thin; overflow-x: clip; }
 /* نستخدم كامل مساحة الشاشة المتاحة */
 .adm-main-inner { max-width: none; margin-inline: 0; }
 .adm-page-head {
@@ -264,9 +290,9 @@
   border-bottom: 1px solid var(--adm-line);
   padding: 1.1rem;
 }
-.adm-card--pad { padding: 1rem 0 1.35rem; }
-.adm-card--calm.adm-card--pad { padding: 1rem 1.15rem; }
-.adm-card--ink.adm-card--pad { padding: 1.1rem; }
+.adm-card--pad { padding: var(--admin-card-padding) 0 calc(var(--admin-card-padding) + 0.1rem); }
+.adm-card--calm.adm-card--pad { padding: var(--admin-card-padding) calc(var(--admin-card-padding) - 0.1rem); }
+.adm-card--ink.adm-card--pad { padding: var(--admin-card-padding); }
 .adm-card-head {
   display: flex;
   flex-wrap: wrap;
@@ -314,7 +340,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--admin-control-height);
   padding: 0 1.05rem;
   border-radius: 0;
   font-size: 0.88rem;
@@ -325,7 +351,7 @@
 .adm-btn:active { transform: none; }
 .adm-btn:focus-visible { outline: 2px solid var(--adm-accent-soft); outline-offset: 2px; box-shadow: none; }
 .adm-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.adm-btn--sm { min-height: 2.4rem; padding: 0 0.8rem; font-size: 0.8rem; }
+.adm-btn--sm { min-height: calc(var(--admin-control-height) - 0.35rem); padding: 0 0.8rem; font-size: 0.8rem; }
 .adm-btn--primary { background: var(--adm-text); color: var(--adm-black); box-shadow: none; }
 .adm-btn--primary:hover { background: #ffffff; }
 .adm-btn--bronze { background: var(--adm-accent); color: #ffffff; box-shadow: none; }
@@ -340,7 +366,7 @@
 /* ————— الحقول والشارات ————— */
 .adm-input {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: var(--admin-control-height);
   border-radius: 0;
   border: 1px solid var(--adm-line-strong);
   background: #0e0e0d;
@@ -362,17 +388,46 @@
   font-size: 0.72rem;
   font-weight: 600;
 }
-.adm-badge--neutral { background: #1d1d1b; color: #d6d3cc; }
-.adm-badge--calm { background: var(--adm-text); color: var(--adm-black); }
-.adm-badge--bronze { background: var(--adm-accent-wash); color: #f0b3bd; border-color: var(--adm-accent); }
-.adm-badge--danger { background: var(--adm-accent); color: #ffffff; }
+.adm-badge--neutral { background: var(--adm-surface-3); color: #d1d5db; border-color: rgba(255, 255, 255, 0.08); }
+.adm-badge--calm, .adm-badge--success { background: var(--adm-success-wash); color: #86efac; border-color: rgba(34, 197, 94, 0.35); }
+.adm-badge--bronze { background: var(--adm-accent-wash); color: #fda4af; border-color: rgba(225, 29, 72, 0.4); }
+.adm-badge--warning { background: var(--adm-warning-wash); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
+.adm-badge--danger, .adm-badge--error { background: var(--adm-danger-wash); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
 .adm-badge--ink { background: var(--adm-text); color: var(--adm-black); }
+
+/* حالة موحّدة: نقطة + نص (لا اللون وحده) */
+.adm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.adm-status__dot { width: 0.5rem; height: 0.5rem; flex-shrink: 0; border-radius: 999px; background: currentColor; }
+.adm-status--success { color: #86efac; }
+.adm-status--warning { color: #fcd34d; }
+.adm-status--error { color: #fca5a5; }
+.adm-status--neutral { color: var(--adm-muted); }
+.adm-status--primary { color: var(--adm-accent-soft); }
+
+/* ————— شريط الفلترة ————— */
+.adm-filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  border: 1px solid var(--adm-line);
+  background: var(--adm-surface);
+  padding: var(--admin-card-padding);
+}
 
 /* ————— جداول ————— */
 .adm-table thead tr { background: transparent; color: var(--adm-muted); font-size: 0.76rem; border-bottom: 1px solid var(--adm-line-strong); }
-.adm-table th { font-weight: 700; }
-.adm-table tbody tr { border-bottom: 1px solid var(--adm-line); transition: background 0.12s ease; }
-.adm-table tbody tr:hover { background: var(--adm-surface); }
+.adm-table th { font-weight: 700; height: var(--admin-row-height); }
+.adm-table tbody tr { border-bottom: 1px solid var(--adm-line); transition: background 0.12s ease; min-height: var(--admin-row-height); }
+.adm-table tbody tr:hover { background: var(--adm-surface-2); }
+.adm-table td { font-variant-numeric: tabular-nums; }
 
 /* ————— أزرار الإجراءات السريعة في جدول المواقع ————— */
 .adm-actionbtn {
@@ -406,12 +461,15 @@
   -webkit-backdrop-filter: none;
 }
 
-/* تفضيلات العرض من صفحة الإعدادات */
-.admin-root[data-density="compact"] .adm-card--pad { padding: 0.6rem 0 0.9rem; }
+/* تفضيلات العرض من صفحة الإعدادات — تعتمد متغيّرات الكثافة المركزية */
+.admin-root[data-density="compact"] .adm-card--pad { padding: var(--admin-card-padding) 0 calc(var(--admin-card-padding) + 0.05rem); }
 .admin-root[data-density="compact"] .adm-card-head { margin-bottom: 0.65rem; }
+.admin-root[data-density="compact"] .adm-filterbar { padding: var(--admin-card-padding); gap: 0.5rem; }
 .admin-root[data-density="compact"] .adm-navlink { min-height: 2.75rem; }
-.admin-root[data-density="compact"] .adm-main { padding-top: 1rem !important; }
+.admin-root[data-density="compact"] .adm-main { padding-top: var(--admin-content-gap) !important; }
 .admin-root[data-density="compact"] .adm-table td { padding-top: 0.35rem !important; padding-bottom: 0.35rem !important; }
+.admin-root[data-density="compact"] .adm-table th { height: var(--admin-row-height); }
+.admin-root[data-density="compact"] .adm-page-head { margin-bottom: var(--admin-section-gap); }
 .admin-root[data-nav-desc="off"] .adm-navlink__desc { display: none; }
 .admin-root[data-nav-desc="off"] .adm-navlink { min-height: 2.9rem; }
 

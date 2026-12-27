@@ -86,7 +86,7 @@ const isActive = (path: string, href: string) => (href === "/admin" ? path === "
 
 function NavCount({ n, label, collapsed }: { n: number; label: string; collapsed?: boolean }) {
   if (!n) return null;
-  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#c84458] ring-2 ring-paper" />;
+  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#E11D48] ring-2 ring-paper" />;
   return (
     <span aria-label={`${n} ${label}`} className="adm-count">
       {n > 99 ? "99+" : n}
@@ -350,6 +350,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const currentGroup = GROUPS.find((g) => g.items.some((n) => isActive(path, n.href)));
   const count = (k?: BadgeKey) => (k && badges.data ? badges.data[k] : 0);
   const waOk = wa.data?.state === "connected";
+  const waWarn = wa.data?.state === "connecting" || wa.data?.state === "qr";
+  const waLabel = waOk ? "واتساب متصل" : waWarn ? (wa.data?.state === "qr" ? "بانتظار مسح الرمز" : "جارٍ الاتصال") : "واتساب غير متصل";
+  const waTone = waOk ? "adm-pill--ok" : waWarn ? "adm-pill--warn" : "adm-pill--danger";
 
   if (isLogin) {
     return (
@@ -406,12 +409,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       href="/admin/whatsapp"
                       className={cx(
                         "mb-2 flex items-center gap-2 border px-3 py-2 text-[12px] font-medium transition-colors",
-                        waOk ? "border-white/20 bg-transparent text-white/85" : "border-[#c84458] bg-[#2a1519] text-[#f2b8c2]",
+                        waOk
+                          ? "border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.1)] text-[#86efac]"
+                          : waWarn
+                            ? "border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.1)] text-[#fcd34d]"
+                            : "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] text-[#fca5a5]",
                       )}
                     >
                       {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
                       <span className="truncate">
-                        {waOk ? `واتساب متصل · ${wa.data.phone ?? ""}` : "واتساب غير متصل"}
+                        {waOk ? `واتساب متصل · ${wa.data.phone ?? ""}` : waLabel}
                       </span>
                     </Link>
                   ) : (
@@ -481,8 +488,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={`الزوار على الموقع الآن: ${live?.online ?? 0}`}
                 >
                   <span className="relative flex size-2" aria-hidden="true">
-                    {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#c84458]/60 motion-reduce:animate-none" />}
-                    <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#c84458]" : "bg-ink-soft/40")} />
+                    {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/60 motion-reduce:animate-none" />}
+                    <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#E11D48]" : "bg-ink-soft/40")} />
                   </span>
                   <span className="font-bold tabular-nums text-ink">{live?.online ?? "—"}</span>
                   <span className="hidden text-ink-soft lg:inline">زائر الآن</span>
@@ -492,11 +499,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href="/admin/whatsapp"
                     title={!waOk && wa.data.last_disconnect ? `آخر انقطاع: ${wa.data.last_disconnect.reason || wa.data.last_disconnect.code}` : "حالة جسر واتساب"}
-                    aria-label={waOk ? "واتساب متصل" : "واتساب غير متصل"}
-                    className={cx("adm-pill !px-2.5 sm:!px-3", waOk ? "" : "adm-pill--warn")}
+                    aria-label={waLabel}
+                    className={cx("adm-pill !px-2.5 sm:!px-3", waTone)}
                   >
-                    {waOk ? <CheckCircleIcon className="size-5 shrink-0 text-[#e36a7e]" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
-                    <span className="hidden xl:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>
+                    {waOk ? <CheckCircleIcon className="size-5 shrink-0" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
+                    <span className="hidden xl:inline">{waLabel}</span>
                   </Link>
                 ) : (
                   <span className="adm-pill !px-2.5 sm:!px-3" aria-busy="true" title="جارٍ التحقق من حالة واتساب">
@@ -513,7 +520,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={autoRefresh ? "إيقاف التحديث التلقائي" : "تشغيل التحديث التلقائي"}
                   title={autoRefresh ? "التحديث التلقائي يعمل (كل 5 ثوانٍ) — اضغطي للإيقاف" : "التحديث التلقائي متوقف — اضغطي للتشغيل"}
                   aria-pressed={autoRefresh}
-                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#e36a7e]")}
+                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#FB7185]")}
                 >
                   {autoRefresh ? <PauseIcon className="size-5" aria-hidden="true" /> : <PlayIcon className="size-5" aria-hidden="true" />}
                   <span className="hidden xl:inline">{autoRefresh ? "تلقائي 5ث" : "تلقائي متوقف"}</span>

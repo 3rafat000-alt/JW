@@ -125,7 +125,7 @@ export default function ConversionsPage() {
                 {rows.map((c) => (
                   <tr key={c.id} className="border-b border-line/70 last:border-0">
                     <td className="px-4 py-3">
-                      <Badge tone={c.type === "booked" || c.type === "paid_customer" ? "calm" : c.type === "whatsapp_conversation" || c.type === "qualified_lead" ? "bronze" : "neutral"}>
+                      <Badge tone={c.type === "booked" || c.type === "paid_customer" ? "success" : c.type === "whatsapp_conversation" || c.type === "qualified_lead" ? "bronze" : "neutral"}>
                         {CONVERSION_LABEL[c.type]}
                       </Badge>
                     </td>

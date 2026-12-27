@@ -30,7 +30,7 @@ export default function LiveRadar({
     return (
       <div className="flex flex-col items-center gap-3 border border-dashed border-line px-5 py-10 text-center">
         <span className="relative grid size-16 place-items-center border border-line bg-[#111110] text-ink-soft" aria-hidden="true">
-          {totalOnline > 0 && <span className="absolute inset-0 animate-ping border border-[#c84458]/50 motion-reduce:animate-none" />}
+          {totalOnline > 0 && <span className="absolute inset-0 animate-ping border border-[#E11D48]/50 motion-reduce:animate-none" />}
           <SignalIcon className="size-8" />
         </span>
         <p className="text-[15px] font-bold text-ink">
@@ -71,15 +71,15 @@ export default function LiveRadar({
               aria-label={`عرض تفاصيل الزائر ${v.id} — ${countryName(v.country)}`}
             >
               <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#c84458]/50 motion-reduce:animate-none" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-[#c84458]" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-[#E11D48]" />
               </span>
               <Flag cc={v.country} />
               <span className="min-w-[6.5rem] font-bold text-ink">{countryName(v.country)}</span>
               <span className="text-[13px] text-ink-soft">{pathLabel(v.path)}</span>
               {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
               {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
-              {hasGeo ? <Badge tone="calm">شارك موقعه</Badge> : <Badge tone="neutral">بدون موقع</Badge>}
+              {hasGeo ? <Badge tone="success">شارك موقعه</Badge> : <Badge tone="neutral">بدون موقع</Badge>}
               <Badge tone="neutral">{journey.length} حركة</Badge>
               <span className="ms-auto inline-flex items-center gap-2 text-[12px] tabular-nums text-ink-soft">
                 <span title="مدة الزيارة">{v.seconds_on_site} ث</span>

@@ -166,7 +166,7 @@ export default function AgentPage() {
                   <Badge tone="bronze">{x.reason}</Badge>
                   <span className="text-[12.5px] text-ink-soft">{x.stage_label}</span>
                   <span className="ms-auto text-[12px] text-ink-soft">{x.last_message_at ? fmtAgo(x.last_message_at) : ""}</span>
-                  <Link href="/admin/conversations" className="text-[13px] font-semibold text-[#e36a7e] hover:underline">فتح المحادثات ←</Link>
+                  <Link href="/admin/conversations" className="text-[13px] font-semibold text-[#FB7185] hover:underline">فتح المحادثات ←</Link>
                 </li>
               ))}
             </ul>
@@ -235,13 +235,13 @@ export default function AgentPage() {
                 <li key={l.id} className="py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <b className="text-[14px]">{l.run_date ?? fmtDate(l.created_at)}</b>
-                    <Badge tone={l.status === "applied" ? "calm" : l.status === "pending" ? "bronze" : "neutral"}>{STATUS_LABEL[l.status] ?? l.status}</Badge>
+                    <Badge tone={l.status === "applied" ? "success" : l.status === "pending" || l.status === "running" || l.status === "queued" ? "warning" : l.status === "failed" || l.status === "rejected" ? "error" : "neutral"}>{STATUS_LABEL[l.status] ?? l.status}</Badge>
                     {l.kind === "deep" && <Badge tone="bronze">تدريب عميق</Badge>}
                     <span className="text-[12.5px] text-ink-soft">{l.conversations_analyzed} محادثة · {l.messages_analyzed} رسالة · {l.rules_count} قاعدة</span>
                     <span className="ms-auto text-[12px] text-ink-soft">{fmtAgo(l.created_at)}</span>
                   </div>
                   {l.summary && <p className="mt-1.5 text-[13px] leading-6 text-ink-soft">{l.summary}</p>}
-                  {l.progress && <p className="mt-1 text-[12.5px] font-medium text-[#e36a7e]">{l.progress}</p>}
+                  {l.progress && <p className="mt-1 text-[12.5px] font-medium text-[#FB7185]">{l.progress}</p>}
                 </li>
               ))}
             </ul>

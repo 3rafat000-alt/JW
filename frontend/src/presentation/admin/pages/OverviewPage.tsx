@@ -14,7 +14,7 @@ import { get } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import { useDateRange } from "@/presentation/admin/date-range";
 import {
-  Badge, Card, EmptyState, ErrorState, PageHeader, SearchField, Spinner, StatCard, StaleNotice, cx, inputCls,
+  Badge, Card, EmptyState, ErrorState, FilterBar, PageHeader, SearchField, Spinner, StatCard, StaleNotice, cx, inputCls,
 } from "@/presentation/admin/primitives";
 import { TrendChart } from "@/presentation/admin/trend-chart";
 import HealthCard from "@/presentation/admin/HealthCard";
@@ -45,7 +45,7 @@ function Delta({ cur, prev, suffix = "" }: { cur: number; prev: number | undefin
   const up = pct > 0;
   const Icon = up ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#e36a7e]" : "text-ink-soft")}>
+    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#FB7185]" : "text-ink-soft")}>
       <Icon className="size-3.5" aria-hidden="true" />
       <span dir="ltr">{up ? "+" : ""}{pct}%</span>
       <span className="font-normal text-ink-soft">كانت {num(prev)}{suffix}</span>
@@ -173,7 +173,7 @@ export default function OverviewPage() {
         subtitle={`كيف تتحوّل الزيارات إلى محادثات ثم إلى واتساب — بفترة ${fmtRange(range)} (${spanDays(range.from, range.to)} يوماً). كل الأرقام حيّة من الموقع.`}
         actions={
           <span className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-soft" role="status" aria-live="polite">
-            {loading && stats ? (<><Spinner className="size-3.5" />جارٍ التحديث…</>) : (<><span className="size-2 rounded-full bg-[#c84458]" aria-hidden="true" />تحديث تلقائي كل 5 ثوانٍ</>)}
+            {loading && stats ? (<><Spinner className="size-3.5" />جارٍ التحديث…</>) : (<><span className="size-2 rounded-full bg-[#E11D48]" aria-hidden="true" />تحديث تلقائي كل 5 ثوانٍ</>)}
           </span>
         }
       />
@@ -204,8 +204,8 @@ export default function OverviewPage() {
               <span className="inline-flex items-center gap-2.5">
                 {num(live?.online ?? 0)}
                 <span className="relative flex size-2.5" aria-hidden="true">
-                  {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#c84458]/60 motion-reduce:animate-none" />}
-                  <span className={cx("relative inline-flex size-2.5 rounded-full", live && live.online > 0 ? "bg-[#c84458]" : "bg-ink-soft/40")} />
+                  {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/60 motion-reduce:animate-none" />}
+                  <span className={cx("relative inline-flex size-2.5 rounded-full", live && live.online > 0 ? "bg-[#E11D48]" : "bg-ink-soft/40")} />
                 </span>
               </span>
             }
@@ -241,11 +241,11 @@ export default function OverviewPage() {
       {/* ——— 3) شريط الفلترة الموحّد (يشمل النطاق الزمني) ——— */}
       <section aria-label="فلترة المتابعة والنشاط" className="mb-8">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-bold text-ink">فلترة المتابعة</h2>
+          <h2 className="text-lg font-semibold text-ink">فلترة المتابعة</h2>
           {hasFilters && <Badge tone="bronze">فلاتر مفعّلة</Badge>}
         </div>
         <DatePresetBar />
-        <div className="flex flex-wrap items-end gap-3 border border-line bg-[#111110] p-4">
+        <FilterBar ariaLabel="فلترة المتابعة والنشاط" className="mt-3">
           <div className="min-w-[9.5rem]">
             <label htmlFor="ov-geo" className="mb-1 block text-[12px] font-semibold text-ink-soft">حالة الموقع</label>
             <select id="ov-geo" value={geoFilter} onChange={(e) => setGeoFilter(e.target.value as GeoFilter)} className={inputCls}>
@@ -279,7 +279,7 @@ export default function OverviewPage() {
           <button type="button" onClick={resetFilters} disabled={!hasFilters} className="adm-btn adm-btn--secondary adm-btn--sm">
             <ArrowPathIcon className="size-4" aria-hidden="true" />إعادة ضبط
           </button>
-        </div>
+        </FilterBar>
       </section>
 
       {/* ——— 2) قمع التحويل التفاعلي ——— */}
@@ -402,7 +402,7 @@ export default function OverviewPage() {
               href={l.href}
               className="flex min-h-[3.75rem] items-center gap-3 border border-line px-3.5 py-2.5 text-ink transition-colors hover:border-[var(--adm-accent)] hover:bg-[#171716]"
             >
-              <span className="grid size-9 shrink-0 place-items-center border border-line bg-[#0e0e0d] text-[#e36a7e]"><l.Icon className="size-5" /></span>
+              <span className="grid size-9 shrink-0 place-items-center border border-line bg-[#0e0e0d] text-[#FB7185]"><l.Icon className="size-5" /></span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold leading-tight text-ink">{l.label}</span>
                 <span className="mt-0.5 block text-[12px] leading-tight text-ink-soft">{l.desc}</span>

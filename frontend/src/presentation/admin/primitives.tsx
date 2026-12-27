@@ -87,16 +87,7 @@ export function Card({
   return (
     <section className={cx("adm-card", CARD_TONES[tone], pad && "adm-card--pad", className)}>
       {(title || actions) && (
-        <div className="adm-card-head">
-          <div className="flex min-w-0 items-start gap-2.5">
-            {icon && <span className="adm-icon-chip" aria-hidden="true">{icon}</span>}
-            <div className="min-w-0">
-              {title && <h2 className="adm-card-title">{title}</h2>}
-              {subtitle && <p className="adm-card-sub">{subtitle}</p>}
-            </div>
-          </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        </div>
+        <SectionHeader title={title} subtitle={subtitle} icon={icon} actions={actions} />
       )}
       {children}
     </section>
@@ -230,12 +221,71 @@ export function Spinner({ className }: { className?: string }) {
 const TONES = {
   neutral: "adm-badge--neutral",
   calm: "adm-badge--calm",
+  success: "adm-badge--success",
+  warning: "adm-badge--warning",
   bronze: "adm-badge--bronze",
   danger: "adm-badge--danger",
+  error: "adm-badge--error",
   ink: "adm-badge--ink",
 };
 export function Badge({ tone = "neutral", children, className }: { tone?: keyof typeof TONES; children: React.ReactNode; className?: string }) {
   return <span className={cx("adm-badge", TONES[tone], className)}>{children}</span>;
+}
+
+/* ——— حالة موحّدة: أيقونة/نقطة + نص (لا اللون وحده) ——— */
+export type StatusKey =
+  | "connected" | "disconnected" | "connecting" | "reconnecting" | "failed"
+  | "active" | "inactive" | "pending" | "processing" | "unknown"
+  | "ok" | "warn" | "error";
+const STATUS_MAP: Record<StatusKey, { label: string; tone: "success" | "warning" | "error" | "neutral" }> = {
+  connected: { label: "متصل", tone: "success" },
+  disconnected: { label: "غير متصل", tone: "error" },
+  connecting: { label: "جارٍ الاتصال", tone: "warning" },
+  reconnecting: { label: "يعيد الاتصال", tone: "warning" },
+  failed: { label: "فشل", tone: "error" },
+  active: { label: "نشط", tone: "success" },
+  inactive: { label: "غير نشط", tone: "neutral" },
+  pending: { label: "بانتظار", tone: "warning" },
+  processing: { label: "قيد المعالجة", tone: "warning" },
+  unknown: { label: "غير معروف", tone: "neutral" },
+  ok: { label: "سليم", tone: "success" },
+  warn: { label: "انتباه", tone: "warning" },
+  error: { label: "خطأ", tone: "error" },
+};
+export function StatusBadge({ status, label }: { status: StatusKey; label?: string }) {
+  const meta = STATUS_MAP[status] ?? STATUS_MAP.unknown;
+  return (
+    <span className={cx("adm-status", `adm-status--${meta.tone}`)}>
+      <span className="adm-status__dot" aria-hidden="true" />
+      {label ?? meta.label}
+    </span>
+  );
+}
+
+/* ——— شريط فلترة موحّد ——— */
+export function FilterBar({ children, actions, ariaLabel, className }: { children: React.ReactNode; actions?: React.ReactNode; ariaLabel?: string; className?: string }) {
+  return (
+    <div role="group" aria-label={ariaLabel} className={cx("adm-filterbar", className)}>
+      {children}
+      {actions && <div className="flex flex-wrap items-center gap-2 sm:ms-auto">{actions}</div>}
+    </div>
+  );
+}
+
+/* ——— عنوان قسم موحّد ——— */
+export function SectionHeader({ title, subtitle, actions, icon }: { title?: React.ReactNode; subtitle?: React.ReactNode; actions?: React.ReactNode; icon?: React.ReactNode }) {
+  return (
+    <div className="adm-card-head">
+      <div className="flex min-w-0 items-start gap-2.5">
+        {icon && <span className="adm-icon-chip" aria-hidden="true">{icon}</span>}
+        <div className="min-w-0">
+          {title && <h2 className="adm-card-title">{title}</h2>}
+          {subtitle && <p className="adm-card-sub">{subtitle}</p>}
+        </div>
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+    </div>
+  );
 }
 
 /* ——— الحقول ——— */

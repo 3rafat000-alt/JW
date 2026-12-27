@@ -57,7 +57,7 @@ function MapAnchor({ lat, lng }: { lat: number; lng: number }) {
       target="_blank"
       rel="noreferrer"
       dir="ltr"
-      className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-transparent px-3 text-[13px] font-medium text-[#e36a7e] transition-colors hover:border-ink hover:text-ink"
+      className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-transparent px-3 text-[13px] font-medium text-[#FB7185] transition-colors hover:border-ink hover:text-ink"
     >
       <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
       {lat.toFixed(5)}, {lng.toFixed(5)}
@@ -255,7 +255,7 @@ export default function VisitorsPage() {
                         <span className="text-[13.5px] text-ink-soft">{pathLabel(v.path)}</span>
                         {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
                         {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
-                        {v.geo && <Badge tone="calm">شارك موقعه</Badge>}
+                        {v.geo && <Badge tone="success">شارك موقعه</Badge>}
                         {stats.pages.length > 0 && <Badge tone="neutral">{stats.pages.length} صفحة</Badge>}
                         {stats.maxScroll > 0 && <Badge tone="neutral">تمرير {stats.maxScroll}%</Badge>}
                         <Badge tone="neutral">{stats.events} حركة</Badge>
@@ -293,7 +293,7 @@ export default function VisitorsPage() {
                                 {stats.pages.map(([p, count]) => (
                                   <li key={p} className="inline-flex items-center gap-1.5 border border-line px-2 py-0.5 text-[12.5px]">
                                     <span title={p}>{pathLabel(p)}</span>
-                                    <b className="tabular-nums text-[#e36a7e]">×{count}</b>
+                                    <b className="tabular-nums text-[#FB7185]">×{count}</b>
                                   </li>
                                 ))}
                               </ul>

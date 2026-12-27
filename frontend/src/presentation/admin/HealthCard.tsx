@@ -6,13 +6,13 @@ import type { HealthReport } from "@/domain/admin/types";
 import { fmtDate } from "@/domain/admin/labels";
 import { get } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
-import { Badge, Btn, Card, ErrorState, LoadingBlock, cx } from "@/presentation/admin/primitives";
+import { Btn, Card, ErrorState, LoadingBlock, StatusBadge, cx, type StatusKey } from "@/presentation/admin/primitives";
 
 const LINK: Record<string, string> = { sheets: "/admin/conversions", llm: "/admin/assistant", whatsapp: "/admin/whatsapp", learning: "/admin/learning" };
 const ICON = { ok: CheckCircleIcon, warn: ExclamationTriangleIcon, fail: XCircleIcon };
-const TONE = { ok: "text-calm", warn: "text-bronze-deep", fail: "text-danger" };
+const TONE = { ok: "text-[var(--adm-success)]", warn: "text-[var(--adm-warning)]", fail: "text-[var(--adm-danger)]" };
 const WORD = { ok: "سليم", warn: "انتباه", fail: "يحتاج إصلاحاً" };
-const BADGE = { ok: "calm", warn: "bronze", fail: "danger" } as const;
+const STATUS: Record<HealthReport["checks"][number]["status"], StatusKey> = { ok: "ok", warn: "warn", fail: "error" };
 
 /** صحة النظام بلغة المالكة: كل بند بحالة وسبب وما يلزم، تتحدّث تلقائياً. الحالة بالأيقونة والكلمة معاً لا باللون وحده. */
 export default function HealthCard() {
@@ -63,7 +63,7 @@ export default function HealthCard() {
               <div className="min-w-0 flex-1">
                 <p className="flex flex-wrap items-center gap-2 text-[14.5px] font-semibold text-ink">
                   {c.label}
-                  <Badge tone={BADGE[c.status]}>{WORD[c.status]}</Badge>
+                  <StatusBadge status={STATUS[c.status]} label={WORD[c.status]} />
                 </p>
                 <p className="mt-0.5 text-[13.5px] leading-6 text-ink-soft">{c.detail}</p>
               </div>

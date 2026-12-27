@@ -148,7 +148,7 @@ export default function NotificationsPage() {
           <h2 className="flex items-center gap-2 font-semibold">
             <BellAlertIcon className="size-5 text-bronze" aria-hidden="true" />الخطوة 2 · تفعيل الإشعارات على هذا الجهاز
           </h2>
-          {subscribed && <Badge tone="calm">مفعّلة</Badge>}
+          {subscribed && <Badge tone="success">مفعّلة</Badge>}
           <p className="ms-auto text-[13px] text-ink-soft">
             أجهزة مشتركة: <b className="tabular-nums text-ink">{cfg.data.devices}</b>
           </p>

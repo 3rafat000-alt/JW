@@ -63,7 +63,7 @@ function WhatsappNotice({ status, recent, history }: { status?: WhatsappStatus |
   );
 }
 
-const stageTone = (s: LeadStage) => (s === "booked" ? "calm" : s === "qualified" || s === "handed_off" ? "bronze" : "neutral") as "calm" | "bronze" | "neutral";
+const stageTone = (s: LeadStage) => (s === "booked" ? "success" : s === "qualified" || s === "handed_off" ? "warning" : "neutral") as "calm" | "bronze" | "neutral";
 
 export default function ConversationsPage() {
   const [channel, setChannel] = useState<Channel>("web");
@@ -230,14 +230,14 @@ export default function ConversationsPage() {
                           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
                             <Badge tone={stageTone(c.lead_stage)}>{STAGE_LABEL[c.lead_stage]}</Badge>
                             {c.customer_class_label && (
-                              <Badge tone={c.customer_class === "vip" ? "bronze" : c.customer_class === "first_buyer" ? "calm" : "neutral"}>
+                              <Badge tone={c.customer_class === "vip" ? "bronze" : c.customer_class === "first_buyer" ? "success" : "neutral"}>
                                 {c.customer_class_label}
                               </Badge>
                             )}
                             {c.tags.filter((t) => t !== "vip").map((t) => (
                               <Badge key={t} tone={TAG[t]?.tone ?? "neutral"}>{TAG[t]?.label ?? t}</Badge>
                             ))}
-                            {c.paid_total > 0 && <Badge tone="calm">دفعت {c.paid_total}{c.payments_count && c.payments_count > 1 ? ` · ${c.payments_count} مرات` : ""}</Badge>}
+                            {c.paid_total > 0 && <Badge tone="success">دفعت {c.paid_total}{c.payments_count && c.payments_count > 1 ? ` · ${c.payments_count} مرات` : ""}</Badge>}
                             {c.human_controlled && <Badge tone="ink"><HandRaisedIcon className="size-3" />بيدكِ</Badge>}
                             {c.unread > 0 && <Badge tone="danger">{c.unread} جديدة</Badge>}
                           </span>
@@ -334,7 +334,7 @@ function ConversationView({ id, onBack, onChanged }: { id: number; onBack: () =>
             {c.agent_stage_label ? <span> · {c.agent_stage_label}</span> : null}
             {c.human_controlled
               ? <Badge tone="ink"><HandRaisedIcon className="size-3" />بيدكِ</Badge>
-              : <Badge tone="calm"><SparklesIcon className="size-3" />بيد المساعد</Badge>}
+              : <Badge tone="success"><SparklesIcon className="size-3" />بيد المساعد</Badge>}
           </p>
         </div>
         {c.human_controlled ? (
@@ -513,8 +513,8 @@ function InfoTab({
         <div className="border border-line bg-[var(--adm-surface)] p-4" aria-label="تحليل سلوك الزبونة">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">تحليل السلوك والتصنيف</h3>
-            <Badge tone={prof.class === "vip" ? "bronze" : prof.class === "first_buyer" ? "calm" : "neutral"}>{prof.class_label}</Badge>
-            {prof.whatsapp_received && <Badge tone="calm">وصلت رسالة واتساب</Badge>}
+            <Badge tone={prof.class === "vip" ? "bronze" : prof.class === "first_buyer" ? "success" : "neutral"}>{prof.class_label}</Badge>
+            {prof.whatsapp_received && <Badge tone="success">وصلت رسالة واتساب</Badge>}
             {prof.geo && <Badge tone="neutral">شاركت موقعها</Badge>}
           </div>
           <p className="text-[13.5px] leading-7 text-ink-soft">{prof.summary}</p>
