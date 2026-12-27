@@ -85,6 +85,7 @@ export default function WhatsappPage() {
   return (
     <>
       <PageHeader
+        eyebrow="واتساب · جسر الجلسة"
         title="واتساب والجسر"
         subtitle="اربطي رقمكِ بالجسر ليردّ المساعد على رسائل واتساب ويستلمها حتى تتولّي أنتِ. الجلسة تُحفظ تلقائياً وتُستعاد إن فُقدت."
         actions={
@@ -96,7 +97,7 @@ export default function WhatsappPage() {
 
       <div className="grid gap-6 xl:grid-cols-[1fr_22rem]">
         <div className="space-y-6">
-          <Card title="حالة الاتصال" subtitle={meta.hint} icon={<DevicePhoneMobileIcon className="size-5" />}>
+          <Card title="حالة الاتصال" subtitle={meta.hint} icon={<DevicePhoneMobileIcon className="size-5" />} tone="sand">
             {st.state === "qr" && (
               <div className="flex flex-col items-center gap-4 text-center">
                 <div className="grid size-72 place-items-center rounded-3xl border border-line bg-[#ffffff] p-2 shadow-[var(--jw-shadow-soft)]">
@@ -159,7 +160,7 @@ export default function WhatsappPage() {
             )}
           </Card>
 
-          <Card title="تشخيص الجلسة" subtitle="كل ما يخصّ حفظ الجلسة وإعادة الاتصال — يتحدّث كل 3 ثوانٍ." icon={<ShieldCheckIcon className="size-5" />}>
+          <Card title="تشخيص الجلسة" subtitle="كل ما يخصّ حفظ الجلسة وإعادة الاتصال — يتحدّث كل 3 ثوانٍ." icon={<ShieldCheckIcon className="size-5" />} tone="calm">
             <dl className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
               {diagnostics.map(([k, v]) => (
                 <div key={k} className="flex min-h-11 items-center justify-between gap-3 border-b border-line/60 py-1.5 text-[14px]">

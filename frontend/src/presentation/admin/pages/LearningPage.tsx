@@ -46,6 +46,7 @@ export default function LearningPage() {
   return (
     <>
       <PageHeader
+        eyebrow="التعلّم المستمر"
         title="التعلّم اليومي"
         subtitle="«تدريب الآن» يقرأ كل المحادثات المحفوظة (الموقع وواتساب بما فيها القديمة) ليفهم ما قاد الزبونة إلى الحجز وما عطّلها وأين تتعثّر المحادثة، ثم تُقترح عليكِ قواعد جديدة. وكل فجر يُحلَّل أمس تلقائياً. لا شيء يُطبَّق إلا بموافقتك."
         actions={
@@ -55,7 +56,7 @@ export default function LearningPage() {
         }
       />
 
-      <Card className="mb-5 !bg-sand/50">
+      <Card tone="calm" className="mb-5">
         <p className="text-[15px] leading-7 text-ink-soft">
           <b className="text-ink">كيف يعمل؟</b> الساعة 04:30 يقرأ النظام محادثات اليوم السابق (موقعاً وواتساب)، يقارن المسارات التي وصلت إلى «حجزت جلسة» بالمسارات التي انقطعت، ويستخرج قواعد عملية مثل: «عالجي اعتراض السعر بالإشارة إلى السرّية والمتابعة المباشرة». القواعد المقترحة تنتظر موافقتك هنا؛ ما توافقين عليه يُضاف إلى أسلوب المساعد بحد أقصى 20 قاعدة، وما ترفضينه لا يُطبَّق أبداً.
         </p>
@@ -85,7 +86,7 @@ export default function LearningPage() {
       ) : (
         <div className="space-y-4">
           {data.map((log) => (
-            <Card key={log.id}>
+            <Card key={log.id} tone={log.status === "pending" ? "sand" : "paper"}>
               <div className="flex flex-wrap items-center gap-3 border-b border-line pb-3">
                 <p className="font-semibold">{fmtDate(log.run_date, false)}</p>
                 <Badge tone={STATUS[log.status].tone}>{STATUS[log.status].label}</Badge>

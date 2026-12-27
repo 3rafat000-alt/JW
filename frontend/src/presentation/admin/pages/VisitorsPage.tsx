@@ -5,7 +5,7 @@ import {
   CheckIcon, ChevronDownIcon, ClipboardDocumentIcon, GlobeAltIcon, MapPinIcon, SignalIcon,
 } from "@heroicons/react/24/outline";
 import { countryName, flagSrc, pathLabel } from "@/lib/countries";
-import { useLive, type LiveFeedItem } from "@/lib/live-store";
+import { useLive, type LiveFeedItem, type LiveVisitor } from "@/lib/live-store";
 import { eventSummary, eventTitle, fmtAgo, fmtDate } from "@/domain/admin/labels";
 import {
   Badge, Card, EmptyState, PageHeader, SearchField, Segmented, StatCard, cx, useToast,
@@ -95,6 +95,34 @@ const FEED_FILTERS: { value: string; label: string }[] = [
 
 const matchFeedFilter = (e: LiveFeedItem, f: string) => f === "all" || (f === "whatsapp" ? e.event.startsWith("whatsapp") : e.event === f);
 
+/** ملخص حركة زائر واحد: الصفحات التي فتحها، أقصى تمرير، آخر نشاط، والمصدر من الإسناد.</summary> */
+function visitorStats(v: LiveVisitor) {
+  const journey = v.journey ?? [];
+  const pageCounts: Record<string, number> = {};
+  let maxScroll = 0;
+  let utmSource: string | null = null;
+  let utmCampaign: string | null = null;
+  for (const e of journey) {
+    const p = (e.params ?? {}) as Record<string, unknown>;
+    if (e.event === "page_view" && typeof p.page_path === "string") {
+      pageCounts[p.page_path] = (pageCounts[p.page_path] ?? 0) + 1;
+    }
+    if (e.event === "scroll_depth" && p.percent != null) {
+      maxScroll = Math.max(maxScroll, Number(p.percent) || 0);
+    }
+    if (!utmSource && typeof p.utm_source === "string") utmSource = p.utm_source;
+    if (!utmCampaign && typeof p.utm_campaign === "string") utmCampaign = p.utm_campaign;
+  }
+  return {
+    pages: Object.entries(pageCounts).sort((a, b) => b[1] - a[1]),
+    maxScroll,
+    latestAt: journey[0]?.at ?? null,
+    utmSource,
+    utmCampaign,
+    events: journey.length,
+  };
+}
+
 /** صفحة الزيارات والمواقع: متابعة حيّة لكل زائر وكل حركة، بفلاتر وفتح/إغلاق وتفاصيل كاملة. */
 export default function VisitorsPage() {
   const live = useLive();
@@ -168,20 +196,21 @@ export default function VisitorsPage() {
       />
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="الزوار الآن" value={live?.online ?? 0} hint="خلال آخر 70 ثانية" icon={<SignalIcon className="size-4" />} tone={live && live.online > 0 ? "calm" : "default"} />
-        <StatCard label="زيارات آخر 24 ساعة" value={live?.last_24h ?? 0} hint="كل الزوار" icon={<GlobeAltIcon className="size-4" />} />
-        <StatCard label="شاركن موقعهم" value={locations.length} hint="آخر 24 ساعة" icon={<MapPinIcon className="size-4" />} tone="bronze" />
-        <StatCard label="أحداث مسجّلة الآن" value={feed.length} hint="آخر ساعتين — كل حركة" icon={<SignalIcon className="size-4" />} />
+        <StatCard label="الزوار الآن" value={live?.online ?? 0} hint="خلال آخر 70 ثانية" icon={<SignalIcon className="size-4" />} index={0} tone={live && live.online > 0 ? "calm" : "default"} />
+        <StatCard label="زيارات آخر 24 ساعة" value={live?.last_24h ?? 0} hint="كل الزوار" icon={<GlobeAltIcon className="size-4" />} index={1} />
+        <StatCard label="شاركن موقعهم" value={locations.length} hint="آخر 24 ساعة" icon={<MapPinIcon className="size-4" />} index={2} tone="bronze" />
+        <StatCard label="أحداث مسجّلة الآن" value={feed.length} hint="آخر ساعتين — كل حركة" icon={<SignalIcon className="size-4" />} index={3} />
       </div>
 
       {!live ? (
-        <Card title="جارٍ تحميل الزيارات…" collapsible={false}>
+        <Card title="جارٍ تحميل الزيارات…">
           <p className="animate-pulse py-6 text-center text-ink-soft">نجمع حركة الزوار من الخادم…</p>
         </Card>
       ) : (
         <div className="space-y-8">
           {/* ——— 1) الزوار الآن + فلاترهم ——— */}
           <Card
+            tone="sand"
             title="الزوار الآن"
             subtitle="كل زائر ببطاقة مستقلة؛ افتحي تفاصيله لتري كل حركاته، أو فلتر حسب نوعه."
             icon={<SignalIcon className="size-5" />}
@@ -217,7 +246,7 @@ export default function VisitorsPage() {
               <ul className="divide-y divide-line/70">
                 {filteredVisitors.map((v) => {
                   const open = !!openVisitors[v.id];
-                  const journey = v.journey ?? [];
+                  const stats = visitorStats(v);
                   return (
                     <li key={v.id} className="py-3.5">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -227,7 +256,9 @@ export default function VisitorsPage() {
                         {v.is_ads && <Badge tone="bronze">إعلان Google</Badge>}
                         {!v.is_ads && v.source && <Badge tone="neutral">{v.source}</Badge>}
                         {v.geo && <Badge tone="calm">شارك موقعه</Badge>}
-                        <Badge tone="neutral">{journey.length} حركة</Badge>
+                        {stats.pages.length > 0 && <Badge tone="neutral">{stats.pages.length} صفحة</Badge>}
+                        {stats.maxScroll > 0 && <Badge tone="neutral">تمرير {stats.maxScroll}%</Badge>}
+                        <Badge tone="neutral">{stats.events} حركة</Badge>
                         <span className="ms-auto text-[13px] tabular-nums text-ink-soft">منذ {v.seconds_on_site} ثانية</span>
                         <Toggle
                           open={open}
@@ -243,21 +274,42 @@ export default function VisitorsPage() {
                           <dl className="mb-3 grid gap-x-8 gap-y-1 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
                             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">معرّف الزائر</dt><dd dir="ltr" className="font-semibold">{v.id}</dd></div>
                             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">آخر صفحة</dt><dd className="font-semibold">{pathLabel(v.path)}</dd></div>
-                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">المصدر</dt><dd className="font-semibold">{v.is_ads ? "إعلان Google" : v.source || "—"}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">المصدر</dt><dd className="font-semibold">{stats.utmSource || v.source || (v.is_ads ? "إعلان Google" : "—")}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الحملة</dt><dd className="font-semibold">{stats.utmCampaign || (v.is_ads ? "إعلان Google" : "—")}</dd></div>
                             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">مدة الزيارة</dt><dd className="font-semibold tabular-nums">{v.seconds_on_site} ثانية</dd></div>
                             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">خمول</dt><dd className="font-semibold tabular-nums">{v.idle_seconds} ثانية</dd></div>
-                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الموقع</dt><dd className="font-semibold">{v.geo ? `${v.geo.lat.toFixed(5)}, ${v.geo.lng.toFixed(5)}` : "لم يُشارك"}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">عدد الحركات المسجّلة</dt><dd className="font-semibold tabular-nums">{stats.events}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">أقصى تمرير في الصفحة</dt><dd className="font-semibold tabular-nums">{stats.maxScroll > 0 ? `${stats.maxScroll}%` : "—"}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">آخر نشاط</dt><dd className="font-semibold">{stats.latestAt ? fmtDate(stats.latestAt) : "—"}</dd></div>
+                            <div className="flex justify-between gap-2 border-b border-line/60 py-1 sm:col-span-2 lg:col-span-3"><dt className="text-ink-soft">الموقع الجغرافي</dt><dd className="font-semibold">{v.geo ? `${v.geo.lat.toFixed(5)}, ${v.geo.lng.toFixed(5)}${v.geo.accuracy != null ? ` (±${v.geo.accuracy} م)` : ""}` : "لم يُشارك"}</dd></div>
                           </dl>
+
+                          <div className="mb-3">
+                            <p className="mb-1 text-[12.5px] font-semibold text-ink-soft">الصفحات التي فتحها (الأكثر تكراراً أولاً)</p>
+                            {stats.pages.length === 0 ? (
+                              <p className="text-[12.5px] text-ink-soft">لم تُسجَّل صفحات بعد (ستظهر خلال ثوانٍ من دخوله).</p>
+                            ) : (
+                              <ul className="flex flex-wrap gap-1.5">
+                                {stats.pages.map(([p, count]) => (
+                                  <li key={p} className="inline-flex items-center gap-1.5 border border-line px-2 py-0.5 text-[12.5px]">
+                                    <span title={p}>{pathLabel(p)}</span>
+                                    <b className="tabular-nums text-[#e36a7e]">×{count}</b>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </div>
+
                           {v.geo && (
                             <div className="mb-3 flex flex-wrap items-center gap-2">
                               <MapAnchor lat={v.geo.lat} lng={v.geo.lng} />
                               <CopyButton lat={v.geo.lat} lng={v.geo.lng} />
-                              {v.geo.accuracy != null && <span className="text-[12px] text-ink-soft">دقة ±{v.geo.accuracy} م</span>}
-                              {v.geo.at && <span className="text-[12px] text-ink-soft">· {fmtDate(v.geo.at)}</span>}
+                              {v.geo.at && <span className="text-[12px] text-ink-soft">وقت المشاركة: {fmtDate(v.geo.at)}</span>}
                             </div>
                           )}
+
                           <p className="mb-1 text-[12.5px] font-semibold text-ink-soft">كل الحركات على الموقع (الأحدث أولاً)</p>
-                          <JourneyTimeline visitor={v} limit={40} />
+                          <JourneyTimeline visitor={v} limit={60} />
                         </div>
                       )}
                     </li>
@@ -269,6 +321,7 @@ export default function VisitorsPage() {
 
           {/* ——— 2) شريط حركة الزوار المباشر ——— */}
           <Card
+            tone="calm"
             title="حركة الزوار الآن"
             subtitle="كل صفحة تُفتح، كل تمرير، كل موقع، كل زر — تُحدَّث تلقائياً كل 5 ثوانٍ (آخر ساعتين)."
             icon={<SignalIcon className="size-5" />}
@@ -365,7 +418,7 @@ export default function VisitorsPage() {
             )}
           </Card>
 
-          <Card title="كيف تصل المعلومة إلى الشيخة؟" icon={<GlobeAltIcon className="size-5" />} defaultOpen={false}>
+          <Card title="كيف تصل المعلومة إلى الشيخة؟" icon={<GlobeAltIcon className="size-5" />} tone="ink">
             <ol className="list-decimal space-y-2 ps-5 text-[14px] leading-7 text-ink-soft">
               <li>عند أول زيارة تظهر للزائرة نافذة هادئة لطلب السماح بقراءة موقعها التقريبي.</li>
               <li>إن سمحت: تُحفظ الإحداثيات في متصفحها وتظهر في هذه الصفحة وفي المحادثة ضمن سجل الأحداث.</li>

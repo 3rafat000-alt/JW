@@ -55,18 +55,19 @@ export default function AgentPage() {
       <StaleNotice message={staleError} />
 
       <div className="mb-8 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="كل المحادثات" value={t.conversations} hint={`${t.new_24h} جديدة خلال 24 ساعة`} icon={<ChatBubbleLeftRightIcon className="size-4" />} />
-        <StatCard label="عميلات جديدات (24 ساعة)" value={t.new_24h} hint={`${t.new_7d} خلال أسبوع`} icon={<UserGroupIcon className="size-4" />} />
-        <StatCard label="وصلن إلى واتساب" value={t.whatsapp_received_events} hint={`${t.whatsapp_conversations} محادثة واتساب مباشرة`} icon={<PhoneArrowUpRightIcon className="size-4" />} tone="calm" />
-        <StatCard label="مشتريات (أول مرة)" value={t.buyers} hint="دفعن مرة واحدة على الأقل" icon={<SparklesIcon className="size-4" />} tone="bronze" />
-        <StatCard label="زبونات VIP" value={t.vips} hint="دفعن مرتين أو أكثر" icon={<SparklesIcon className="size-4" />} tone="bronze" />
-        <StatCard label="اكتمال ملف الاستقبال" value={`${data.intake.avg_completeness}%`} hint={`${data.intake.filled_conversations} محادثة فيها الاسم والموضوع`} icon={<CpuChipIcon className="size-4" />} />
+        <StatCard label="كل المحادثات" value={t.conversations} hint={`${t.new_24h} جديدة خلال 24 ساعة`} icon={<ChatBubbleLeftRightIcon className="size-4" />} index={0} />
+        <StatCard label="عميلات جديدات (24 ساعة)" value={t.new_24h} hint={`${t.new_7d} خلال أسبوع`} icon={<UserGroupIcon className="size-4" />} index={1} />
+        <StatCard label="وصلن إلى واتساب" value={t.whatsapp_received_events} hint={`${t.whatsapp_conversations} محادثة واتساب مباشرة`} icon={<PhoneArrowUpRightIcon className="size-4" />} index={2} tone="calm" />
+        <StatCard label="مشتريات (أول مرة)" value={t.buyers} hint="دفعن مرة واحدة على الأقل" icon={<SparklesIcon className="size-4" />} index={3} tone="bronze" />
+        <StatCard label="زبونات VIP" value={t.vips} hint="دفعن مرتين أو أكثر" icon={<SparklesIcon className="size-4" />} index={4} tone="bronze" />
+        <StatCard label="اكتمال ملف الاستقبال" value={`${data.intake.avg_completeness}%`} hint={`${data.intake.filled_conversations} محادثة فيها الاسم والموضوع`} icon={<CpuChipIcon className="size-4" />} index={5} />
       </div>
 
       <div className="space-y-8">
         {/* ——— المواضيع الأكثر تكراراً ——— */}
         <div className="grid gap-8 xl:grid-cols-2">
           <Card
+            tone="sand"
             title="أكثر المواضيع التي تسأل عنها العميلات"
             subtitle="تُستخرج من ملف الاستقبال المحفوظ لكل محادثة (وكذلك من الرسائل إن لم يوجد ملف)."
             icon={<LightBulbIcon className="size-5" />}
@@ -92,6 +93,7 @@ export default function AgentPage() {
 
           {/* ——— المراحل الحالية ——— */}
           <Card
+            tone="calm"
             title="مراحل المحادثات الآن"
             subtitle="مرحلة كل محادثة محفوظة في الخادم وتتحدّث مع كل رسالة (استقبال، تفاصيل، جاهزة للشيخة…)."
             icon={<CpuChipIcon className="size-5" />}
@@ -141,6 +143,7 @@ export default function AgentPage() {
 
         {/* ——— بحاجة إلى متابعة ——— */}
         <Card
+          tone="sand"
           title="محادثات تحتاج متابعة"
           subtitle="بانتظار رد، أو بيدكِ، أو فيها رسالة بلا إجابة."
           icon={<ExclamationTriangleIcon className="size-5" />}
@@ -245,7 +248,6 @@ export default function AgentPage() {
           title="كيف تتعلّم الوكيلة وتتحسّن؟"
           subtitle="دورة التعلّم تعمل تلقائياً كل فجر، ويمكن تشغيلها يدوياً، ولا يُطبَّق أي تغيير إلا بموافقتك."
           icon={<AcademicCapIcon className="size-5" />}
-          defaultOpen={false}
         >
           <ol className="list-decimal space-y-2 ps-5 text-[14px] leading-7 text-ink-soft">
             <li>تجميع المحادثات والرسائل (الموقع + واتساب) مع احترام الخصوصية.</li>

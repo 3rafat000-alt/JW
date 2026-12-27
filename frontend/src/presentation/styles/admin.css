@@ -226,9 +226,27 @@
   background: transparent;
   box-shadow: none;
 }
-.adm-card--sand, .adm-card--calm { background: transparent; border-top-color: var(--adm-accent); }
-.adm-card--ink { background: var(--adm-surface); color: var(--adm-text); border-top-color: var(--adm-line-strong); padding: 1.1rem; }
+/* نمط القسم المميز: خط علوي عنّابي */
+.adm-card--sand { background: transparent; border-top: 2px solid var(--adm-accent); }
+/* نمط الشريط الجانبي: خلفية سطح + حد جانبي عنّابي */
+.adm-card--calm {
+  background: #111110;
+  border-top: 0;
+  border-inline-start: 3px solid var(--adm-accent);
+  padding: 1rem 1.15rem;
+}
+/* نمط الإطار الكامل: لوحة مركّزة بحدود رفيعة */
+.adm-card--ink {
+  background: #0f0f0e;
+  color: var(--adm-text);
+  border-top: 1px solid var(--adm-line-strong);
+  border-inline: 1px solid var(--adm-line);
+  border-bottom: 1px solid var(--adm-line);
+  padding: 1.1rem;
+}
 .adm-card--pad { padding: 1rem 0 1.35rem; }
+.adm-card--calm.adm-card--pad { padding: 1rem 1.15rem; }
+.adm-card--ink.adm-card--pad { padding: 1.1rem; }
 .adm-card-head {
   display: flex;
   flex-wrap: wrap;

@@ -54,6 +54,7 @@ export default function ConversionsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="المدخلات · التحويلات وGoogle"
         title="سجل التحويلات"
         subtitle="كل إحالة ناجحة تُكتب تلقائياً في ورقتكِ ثم تصل Google Ads، فيتعلّم أي إعلان يجلب العميلات الفعليات."
         actions={
@@ -95,7 +96,7 @@ export default function ConversionsPage() {
         </div>
       </div>
 
-      <Card pad={false}>
+      <Card pad={false} tone="sand" title="سجل الإحالات" subtitle="كل ما سُجّل من تحويلات في الفترة المختارة — مع حالة الكتابة في الورقة وملف Ads." actions={<Badge tone="neutral">{rows.length} من {summary.total}</Badge>}>
         {loading && !data ? (
           <LoadingBlock />
         ) : error ? (

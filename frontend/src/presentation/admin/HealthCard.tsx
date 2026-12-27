@@ -37,6 +37,7 @@ export default function HealthCard() {
   return (
     <Card
       className="mb-6"
+      tone="calm"
       icon={<HeartIcon className="size-5" />}
       title="صحة النظام"
       subtitle={

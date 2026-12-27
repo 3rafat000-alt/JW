@@ -69,6 +69,7 @@ export default function OverviewPage() {
   return (
     <>
       <PageHeader
+        eyebrow="المتابعة اليومية · نظرة عامة"
         title="لوحة المتابعة"
         subtitle={`كيف تتحول الزيارات إلى محادثات ثم إلى واتساب. الفترة: ${fmtRange(range)} (${spanDays(range.from, range.to)} يوماً).`}
         actions={
@@ -92,8 +93,8 @@ export default function OverviewPage() {
         funnel && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              {cards.map((c) => (
-                <StatCard key={c.k} label={c.k} value={num(c.v)} hint={c.hint} icon={c.icon} tone={c.tone} delta={<Delta cur={c.v} prev={c.prev} />} />
+              {cards.map((c, i) => (
+                <StatCard key={c.k} label={c.k} value={num(c.v)} hint={c.hint} icon={c.icon} tone={c.tone} index={i} delta={<Delta cur={c.v} prev={c.prev} />} />
               ))}
             </div>
 
@@ -112,7 +113,7 @@ export default function OverviewPage() {
             </Card>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card title="مسار التحويل" subtitle="من الزيارة حتى وصول المحادثة لواتساب — مع نسبة كل خطوة.">
+              <Card title="مسار التحويل" subtitle="من الزيارة حتى وصول المحادثة لواتساب — مع نسبة كل خطوة." tone="sand">
                 <ol className="space-y-3">
                   {funnel.map((f, i) => {
                     const base = funnel[0].v || 1;
@@ -139,7 +140,7 @@ export default function OverviewPage() {
                 </ol>
               </Card>
 
-              <Card title="المصادر والحملات" subtitle="بحسب وسائط UTM أو معرّف النقرة.">
+              <Card title="المصادر والحملات" subtitle="بحسب وسائط UTM أو معرّف النقرة." tone="calm">
                 {data.by_source.length === 0 ? (
                   <EmptyState title="لا مصادر بعد" text="ستظهر مصادر الزيارات هنا بعد أول زيارة من حملة." />
                 ) : (
@@ -173,7 +174,7 @@ export default function OverviewPage() {
               </Card>
             </div>
 
-            <Card title="اختصارات سريعة" subtitle="أكثر الصفحات استخداماً — بضغطة واحدة.">
+            <Card title="اختصارات سريعة" subtitle="أكثر الصفحات استخداماً — بضغطة واحدة." tone="ink">
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {QUICK_LINKS.map((l) => (
                   <Link

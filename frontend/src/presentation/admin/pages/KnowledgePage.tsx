@@ -90,6 +90,7 @@ export default function KnowledgePage() {
   return (
     <>
       <PageHeader
+        eyebrow="قاعدة معرفة أمينة"
         title="مكتبة المعرفة"
         subtitle="ما تكتبينه هنا هو كل ما يعرفه المساعد. يقسّمه النظام تلقائياً ويستشهد بالأنسب عند الرد."
         actions={

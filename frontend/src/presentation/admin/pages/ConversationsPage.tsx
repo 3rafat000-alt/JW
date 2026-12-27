@@ -122,7 +122,7 @@ export default function ConversationsPage() {
 
   return (
     <>
-      <PageHeader title="صندوق المحادثات" subtitle="تابعي كل ما يجري مع الزائرات، وتولّي أي محادثة متى شئتِ." />
+      <PageHeader eyebrow="المحادثات · الموقع وواتساب" title="صندوق المحادثات" subtitle="تابعي كل ما يجري مع الزائرات، وتولّي أي محادثة متى شئتِ." />
       <div className="grid gap-5 lg:h-[calc(100dvh-13rem)] lg:grid-cols-[22rem_1fr]">
         {/* القائمة */}
         <Card pad={false} className={cx("flex min-h-0 flex-col overflow-hidden", selected !== null && "hidden lg:flex")}>

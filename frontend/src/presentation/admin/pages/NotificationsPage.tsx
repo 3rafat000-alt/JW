@@ -117,9 +117,9 @@ export default function NotificationsPage() {
 
   return (
     <>
-      <PageHeader title="التنبيهات والتثبيت" subtitle="ثبّتي اللوحة على هاتفكِ كتطبيق، وتصلكِ إشعارات فورية بصوت عن كل ما يحدث." />
+      <PageHeader eyebrow="الإعدادات · تنبيهات الجهاز" title="التنبيهات والتثبيت" subtitle="ثبّتي اللوحة على هاتفكِ كتطبيق، وتصلكِ إشعارات فورية بصوت عن كل ما يحدث." />
 
-      <Card className="mb-6">
+      <Card tone="sand" className="mb-6">
         <h2 className="flex items-center gap-2 font-semibold">
           <DevicePhoneMobileIcon className="size-5 text-bronze" aria-hidden="true" />الخطوة 1 · تثبيت اللوحة على هاتفكِ
         </h2>
@@ -143,7 +143,7 @@ export default function NotificationsPage() {
         )}
       </Card>
 
-      <Card className="mb-6">
+      <Card tone="calm" className="mb-6">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="flex items-center gap-2 font-semibold">
             <BellAlertIcon className="size-5 text-bronze" aria-hidden="true" />الخطوة 2 · تفعيل الإشعارات على هذا الجهاز

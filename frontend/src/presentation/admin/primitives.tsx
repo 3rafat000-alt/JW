@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
-import { CheckCircleIcon, ChevronDownIcon, ExclamationTriangleIcon, InboxIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { CheckCircleIcon, ExclamationTriangleIcon, InboxIcon, MagnifyingGlassIcon, XMarkIcon } from "@heroicons/react/24/outline";
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(" ");
 
@@ -78,16 +78,12 @@ const CARD_TONES = {
 };
 
 export function Card({
-  children, className, pad = true, title, subtitle, icon, actions, tone = "paper", collapsible = true, defaultOpen = true,
+  children, className, pad = true, title, subtitle, icon, actions, tone = "paper",
 }: {
   children: React.ReactNode; className?: string; pad?: boolean;
   title?: React.ReactNode; subtitle?: React.ReactNode; icon?: React.ReactNode; actions?: React.ReactNode;
-  tone?: keyof typeof CARD_TONES; collapsible?: boolean; defaultOpen?: boolean;
+  tone?: keyof typeof CARD_TONES;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
-  const bodyId = useId();
-  const canCollapse = !!title && collapsible;
-  const expanded = !canCollapse || open;
   return (
     <section className={cx("adm-card", CARD_TONES[tone], pad && "adm-card--pad", className)}>
       {(title || actions) && (
@@ -95,43 +91,14 @@ export function Card({
           <div className="flex min-w-0 items-start gap-2.5">
             {icon && <span className="adm-icon-chip" aria-hidden="true">{icon}</span>}
             <div className="min-w-0">
-              {title && (
-                <h2 className="adm-card-title">
-                  {canCollapse ? (
-                    <button
-                      type="button"
-                      onClick={() => setOpen((v) => !v)}
-                      aria-expanded={open}
-                      aria-controls={bodyId}
-                      className="inline-flex items-center gap-2 text-start hover:text-[var(--adm-accent-soft)]"
-                    >
-                      <span>{title}</span>
-                      <ChevronDownIcon className={cx("size-4 shrink-0 transition-transform", open && "rotate-180")} aria-hidden="true" />
-                    </button>
-                  ) : title}
-                </h2>
-              )}
+              {title && <h2 className="adm-card-title">{title}</h2>}
               {subtitle && <p className="adm-card-sub">{subtitle}</p>}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {actions}
-            {canCollapse && (
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-expanded={open}
-                aria-controls={bodyId}
-                className="adm-btn adm-btn--ghost adm-btn--sm !px-2"
-                title={open ? "إغلاق القسم" : "فتح القسم"}
-              >
-                {open ? "إغلاق" : "فتح"}
-              </button>
-            )}
-          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
       )}
-      <div id={bodyId} hidden={!expanded}>{expanded ? children : null}</div>
+      {children}
     </section>
   );
 }
@@ -191,25 +158,30 @@ export function Segmented<T extends string>({
 
 /* ——— بطاقة مؤشّر ——— */
 export function StatCard({
-  label, value, hint, icon, delta, tone = "default",
+  label, value, hint, icon, delta, tone = "default", index,
 }: {
   label: string; value: React.ReactNode; hint?: string; icon?: React.ReactNode; delta?: React.ReactNode;
-  tone?: "default" | "calm" | "bronze" | "ink";
+  tone?: "default" | "calm" | "bronze" | "ink"; index?: number;
 }) {
   const tones = { default: "", calm: "adm-stat--calm", bronze: "adm-stat--bronze", ink: "adm-stat--ink" };
   const light = tone === "ink";
   return (
-    <section className={cx("adm-stat adm-rise", tones[tone])}>
+    <section className={cx("adm-stat", tones[tone])}>
       <div className="flex items-center gap-2">
         {icon && (
           <span
-            className={cx("grid size-8 shrink-0 place-items-center rounded-lg", light ? "bg-white/10 text-paper" : "bg-white/80 text-bronze-deep ring-1 ring-line/70")}
+            className={cx("grid size-8 shrink-0 place-items-center", light ? "bg-white/10 text-paper" : "border border-line bg-transparent text-bronze-deep")}
             aria-hidden="true"
           >
             {icon}
           </span>
         )}
         <p className={cx("text-[12.5px] font-semibold", light ? "text-paper/80" : "text-ink-soft")}>{label}</p>
+        {index !== undefined && (
+          <span aria-hidden="true" className="ms-auto text-[10px] font-bold tracking-[0.18em] text-ink-soft/50 tabular-nums">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        )}
       </div>
       <p className="adm-stat__value">{value}</p>
       {hint && <p className={cx("mt-1 text-[12px]", light ? "text-paper/65" : "text-ink-soft/90")}>{hint}</p>}

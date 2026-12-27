@@ -96,6 +96,7 @@ export default function LiveVisitors() {
   return (
     <Card
       className="mb-6"
+      tone="sand"
       icon={<SignalIcon className="size-5" />}
       title={
         <span className="flex flex-wrap items-center gap-2.5">

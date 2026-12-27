@@ -72,6 +72,7 @@ export default function AdsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="التسويق · وكيل الحملات"
         title="وكيل الإعلانات"
         subtitle="كل يوم الساعة 12 ظهراً بتوقيت تركيا يقرأ الوكيل تقرير الحملة ويحلّل عبارات البحث والجمهور، ثم يقترح عليكِ تحسينات هنا. لا يتغيّر شيء في حساب Google Ads إلا بعد أن تضغطي «قبول»."
       />
@@ -79,7 +80,7 @@ export default function AdsPage() {
       <StaleNotice message={staleError} />
 
       {stale && (
-        <Card className="mb-5 !border-bronze/40 !bg-[#f7efe4]">
+        <Card tone="calm" className="mb-5">
           <p className="text-[15px] leading-7 text-ink">
             <b>الوكيل لم يتصل منذ أكثر من يوم ونصف.</b>{" "}
             {data.last_contact_at ? `آخر اتصال: ${fmtDate(data.last_contact_at)}.` : "لم يتصل بعد."} تأكّدي من أن الجهاز المجدول يعمل.
