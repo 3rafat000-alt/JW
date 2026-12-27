@@ -12,7 +12,7 @@ export function WhatsAppIcon({ className = "size-6" }: { className?: string }) {
 }
 
 const BASE =
-  "inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-none px-6 text-[1.02rem] font-semibold transition-colors duration-200 ease-[var(--jw-ease-out)] active:translate-y-px";
+  "inline-flex min-h-[var(--jw-control-h)] items-center justify-center gap-2 rounded-none px-5 text-[0.97rem] font-semibold transition-colors duration-200 ease-[var(--jw-ease-out)] active:translate-y-px";
 
 export function WhatsAppButton({
   label,

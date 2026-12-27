@@ -34,7 +34,7 @@ export default function ReturningBanner() {
     <div
       role="region"
       aria-label="عودة عميلة"
-      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto flex max-w-xl items-center gap-3 border border-ink bg-paper p-3.5 md:bottom-6"
+      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto flex max-w-xl items-center gap-3 border border-line bg-paper p-3 md:bottom-5"
     >
       <p className="min-w-0 flex-1 text-[0.95rem] leading-6 text-ink">
         أهلاً بعودتكِ 🤍 تواصلتِ معنا من قبل، فلا حاجة لبدء من جديد.

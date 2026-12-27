@@ -292,7 +292,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       aria-label={`محادثة مع ${assistantName}`}
       className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:border md:border-ink"
     >
-      <header className="flex items-center gap-3 border-b border-line bg-white px-4 py-3 text-ink">
+      <header className="flex items-center gap-3 border-b border-line bg-white px-4 py-2.5 text-ink">
         <div className="grid size-11 place-items-center bg-sand text-lg font-semibold text-[#E50046]" aria-hidden="true">
           أ
         </div>
@@ -403,7 +403,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         <button
           type="button"
           onClick={goWhatsApp}
-          className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 font-semibold transition-colors ${
+          className={`mb-2.5 inline-flex min-h-[var(--jw-control-h)] w-full items-center justify-center gap-2 font-semibold transition-colors ${
             suggest || booking
               ? "bg-[#E50046] text-white hover:bg-[#C4003C]"
               : "border border-line bg-transparent text-ink hover:bg-sand"
@@ -430,13 +430,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
               }
             }}
             placeholder="اكتبي رسالتك هنا…"
-            className="max-h-32 min-h-[52px] flex-1 resize-none border border-line bg-white px-4 py-3 text-[1.02rem] leading-snug placeholder:text-ink-muted focus:border-ink focus:outline-none"
+            className="max-h-32 min-h-[var(--jw-control-h)] flex-1 resize-none border border-line bg-white px-4 py-3 text-[1.02rem] leading-snug placeholder:text-ink-muted focus:border-ink focus:outline-none"
           />
           <button
             type="submit"
             disabled={!input.trim() || typing || !token}
             aria-label="إرسال"
-            className="grid size-[52px] shrink-0 place-items-center bg-[#E50046] text-white transition-colors hover:bg-[#C4003C] disabled:opacity-40"
+            className="grid size-[var(--jw-control-h)] shrink-0 place-items-center bg-[#E50046] text-white transition-colors hover:bg-[#C4003C] disabled:opacity-40"
           >
             <PaperAirplaneIcon className="size-6 -scale-x-100" />
           </button>

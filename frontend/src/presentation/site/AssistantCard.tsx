@@ -10,39 +10,39 @@ import { useSite } from "@/presentation/site/SiteProvider";
 export default function AssistantCard({ topic, chips, source }: { topic: string; chips: string[]; source: string }) {
   const { openChat, assistantName } = useSite();
   return (
-    <section aria-label="ابدئي المحادثة" className="bg-ivory pb-12 md:pb-16">
+    <section aria-label="ابدئي المحادثة" className="bg-ivory pb-8 md:pb-10">
       <div className="jw-shell">
-        <div className="border border-ink bg-paper">
-          <div className="flex items-center gap-3 border-b border-line bg-[#F1F3F5] px-5 py-4 text-ink">
-            <span className="grid size-12 shrink-0 place-items-center bg-sand text-[1.2rem] font-bold text-[#E50046]" aria-hidden="true">
+        <div className="border border-line bg-paper">
+          <div className="flex items-center gap-3 border-b border-line bg-[#F7F7F8] px-4 py-3.5 text-ink md:px-5">
+            <span className="grid size-11 shrink-0 place-items-center bg-sand text-[1.1rem] font-bold text-[#E50046]" aria-hidden="true">
               أ
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-[1.05rem] font-semibold leading-tight">{assistantName}</p>
-              <p className="flex items-center gap-1.5 text-[0.86rem] text-ink-soft">
+              <p className="text-[1rem] font-semibold leading-tight">{assistantName}</p>
+              <p className="flex items-center gap-1.5 text-[0.83rem] text-ink-soft">
                 <span className="inline-block size-2 bg-[#E50046]" aria-hidden="true" />
                 مساعدة الشيخة نهلى · تسمعكِ الآن
               </p>
             </div>
           </div>
 
-          <div className="grid gap-7 px-5 py-6 md:grid-cols-[1.2fr_1fr] md:gap-10 md:px-7">
+          <div className="grid gap-5 px-4 py-5 md:grid-cols-[1.2fr_1fr] md:gap-8 md:px-6">
             <div>
-              <p className="max-w-[94%] border border-line bg-ivory px-5 py-4 text-[1.05rem] leading-[1.9]">
+              <p className="max-w-[94%] border border-line bg-ivory px-4 py-3.5 text-[1rem] leading-[1.85]">
                 أهلاً فيج 🤍 هل تقرئين عن «{topic}» وتحسّين إن هذا اللي يصير معكِ؟ احكي لي بكلماتكِ وش اللي ثقيل على قلبكِ، وأنا سامعتكِ؛ ومتى ما حبّيتِ نكمّل بسرّية على واتساب مع الشيخة نهلى.
               </p>
-              <p className="mt-4 text-[0.9rem] text-ink-soft">كلامكِ سرّي، وما يُشارك مع أحد.</p>
+              <p className="mt-3 text-[0.88rem] text-ink-soft">كلامكِ سرّي، وما يُشارك مع أحد.</p>
             </div>
 
             <div>
-              <p className="text-[0.96rem] font-semibold text-ink-soft">اختاري اللي يناسبكِ واكتبي لي:</p>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <p className="text-[0.92rem] font-semibold text-ink-soft">اختاري اللي يناسبكِ واكتبي لي:</p>
+              <ul className="mt-2.5 flex flex-wrap gap-2">
                 {chips.map((chip) => (
                   <li key={chip}>
                     <button
                       type="button"
                       onClick={() => openChat(source, { topic, starter: chip })}
-                      className="min-h-11 border border-line bg-ivory px-4 py-2 text-start text-[0.95rem] font-medium text-ink transition-colors hover:border-ink hover:bg-sand"
+                      className="min-h-10 border border-line bg-ivory px-3.5 py-2 text-start text-[0.9rem] font-medium text-ink transition-colors hover:border-ink hover:bg-sand"
                     >
                       {chip}
                     </button>
@@ -52,9 +52,9 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
               <button
                 type="button"
                 onClick={() => openChat(source, { topic })}
-                className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-[#E50046] px-6 text-[1.02rem] font-semibold text-white transition-colors hover:bg-[#C4003C]"
+                className="mt-4 inline-flex min-h-[var(--jw-control-h)] w-full items-center justify-center gap-2 bg-[#E50046] px-5 text-[0.97rem] font-semibold text-white transition-colors hover:bg-[#C4003C]"
               >
-                <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
+                <ChatBubbleLeftEllipsisIcon className="size-5" aria-hidden="true" />
                 احكي لي هنا بهدوء
               </button>
             </div>

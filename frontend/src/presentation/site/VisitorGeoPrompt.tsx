@@ -130,7 +130,7 @@ export default function VisitorGeoPrompt({
               <button
                 type="button"
                 onClick={() => { onOpenWhatsApp(saved); setOpen(false); }}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C]"
+                className="inline-flex min-h-[var(--jw-control-h)] items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C]"
               >
                 <WhatsAppIcon />
                 كمّلي على واتساب الآن
@@ -206,16 +206,16 @@ export default function VisitorGeoPrompt({
                 type="button"
                 onClick={allow}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:opacity-60"
+                className="inline-flex min-h-[var(--jw-control-h)] flex-1 items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:opacity-60"
               >
                 <MapPinIcon className="size-5" aria-hidden="true" />
-                {busy ? "جارٍ تحديد الموقع…" : "السماح بتحديد موقعي"}
+                {busy ? "جارٍ تحديد الموقع…" : "السماح بالموقع"}
               </button>
               <button
                 type="button"
                 onClick={dismiss}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center border border-line bg-transparent px-5 font-medium text-ink transition-colors hover:bg-sand disabled:opacity-60"
+                className="inline-flex min-h-[var(--jw-control-h)] flex-1 items-center justify-center border border-line bg-transparent px-5 font-medium text-ink transition-colors hover:bg-sand disabled:opacity-60"
               >
                 ليس الآن
               </button>

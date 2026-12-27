@@ -6,7 +6,7 @@ import { GROUPS, chipsOf, groupOf, landings } from "@/content/services";
 import AssistantCard from "@/presentation/site/AssistantCard";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import {
-  About, AssistantIntro, Faq, FinalCta, Footer, Method, PageHeader, Principles, Privacy, Recognition, Services,
+  About, Faq, FinalCta, Footer, Method, PageHeader, Principles, Privacy, Recognition, Services,
 } from "@/presentation/site/Sections";
 import { SectionHeading } from "@/presentation/site/Layout";
 import SiteProvider from "@/presentation/site/SiteProvider";
@@ -23,8 +23,8 @@ export default function CountryLanding({ country, landing }: { country: CountryK
             <div className="thread mb-10" aria-hidden="true" />
             <div className="max-w-3xl unfold">
               <span className="jw-eyebrow mb-5">{landing.eyebrow} · مجلس خاص للنساء في {cfg.name}</span>
-              <h1 className="display text-[2.15rem] md:text-[3.15rem]">{landing.title}</h1>
-              <p className="mt-6 text-[1.1rem] leading-[1.95] text-ink-soft">{landing.lead}</p>
+              <h1 className="display text-[clamp(1.9rem,4vw,2.7rem)]">{landing.title}</h1>
+              <p className="mt-4 text-[1.02rem] leading-[1.9] text-ink-soft">{landing.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-${landing.slug}-hero`} />
                 <ChatButton label="احكي لي هنا بهدوء" source={`${country}-${landing.slug}-hero`} topic={landing.eyebrow} />
@@ -41,7 +41,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
 
         <AssistantCard topic={landing.eyebrow} chips={chipsOf(landing)} source={`${country}-${landing.slug}-card`} />
 
-        <section className="bg-sand py-14 md:py-20">
+        <section className="bg-sand py-10 md:py-14">
           <div className="jw-shell grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
             <SectionHeading eyebrow="اعرفي نفسكِ" title="هل تجدين نفسكِ هنا؟" />
             <ul className="border-t border-line">
@@ -52,7 +52,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
           </div>
         </section>
 
-        <section className="bg-ivory py-14 md:py-20">
+        <section className="bg-ivory py-10 md:py-14">
           <div className="jw-shell">
             <SectionHeading eyebrow="الطريق" title="كيف نرافقكِ" />
             <ol className="mt-8 border-t border-line">
@@ -69,7 +69,7 @@ export default function CountryLanding({ country, landing }: { country: CountryK
           </div>
         </section>
 
-        <section className="bg-ivory py-12 md:py-16" aria-label="كل الأقسام">
+        <section className="bg-ivory py-10 md:py-14" aria-label="كل الأقسام">
           <div className="jw-shell space-y-8">
             <SectionHeading eyebrow="أبواب أخرى" title="أقسام أخرى قد تبحثين عنها" />
             {GROUPS.map((group) => {
@@ -101,7 +101,6 @@ export default function CountryLanding({ country, landing }: { country: CountryK
         <Method />
         <Principles />
         <Privacy />
-        <AssistantIntro />
         <Faq items={landing.faq} tone="sand" />
         <FinalCta />
       </main>

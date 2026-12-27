@@ -24,9 +24,9 @@ export function SectionShell({
   withThread?: boolean;
 }) {
   return (
-    <section id={id} className={`scroll-mt-20 py-16 md:py-24 ${TONE_BG[tone]} ${className}`}>
+    <section id={id} className={`scroll-mt-20 py-[var(--jw-section-y)] ${TONE_BG[tone]} ${className}`}>
       <div className="jw-shell">
-        {withThread && <div className="thread mb-10 md:mb-14" aria-hidden="true" />}
+        {withThread && <div className="thread mb-7 md:mb-10" aria-hidden="true" />}
         {children}
       </div>
     </section>
@@ -50,9 +50,9 @@ export function SectionHeading({
   const alignCls = align === "center" ? "mx-auto text-center items-center" : "";
   return (
     <div className={`flex max-w-2xl flex-col items-start ${alignCls} ${className}`}>
-      {eyebrow && <span className="jw-eyebrow mb-4">{eyebrow}</span>}
-      <h2 className="display text-[1.8rem] md:text-[2.35rem]">{title}</h2>
-      {lead && <p className="mt-4 text-ink-soft">{lead}</p>}
+      {eyebrow && <span className="jw-eyebrow mb-3">{eyebrow}</span>}
+      <h2 className="display text-[clamp(1.55rem,3.2vw,2.1rem)]">{title}</h2>
+      {lead && <p className="mt-3.5 max-w-xl text-[1rem] leading-[1.9] text-ink-soft">{lead}</p>}
     </div>
   );
 }

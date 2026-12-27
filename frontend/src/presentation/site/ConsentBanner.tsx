@@ -24,7 +24,7 @@ export default function ConsentBanner() {
     <div
       role="dialog"
       aria-label="الموافقة على ملفات الارتباط والقياس"
-      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto max-w-xl border border-line bg-paper p-3.5 md:bottom-6"
+      className="fixed inset-x-3 bottom-[5.75rem] z-[var(--jw-z-banner)] mx-auto max-w-xl border border-line bg-paper p-3 md:bottom-5"
     >
       <p className="text-[0.9rem] leading-[1.65] text-ink">
         نقيس زيارات إعلانات Google لنحسّن خدمتنا، ولا يحدث ذلك إلا بموافقتكِ، ويمكنكِ الرفض ومتابعة الموقع كاملاً.{" "}

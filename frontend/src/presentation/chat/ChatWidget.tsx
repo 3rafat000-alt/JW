@@ -28,9 +28,9 @@ export default function ChatWidget({ open, onOpenChange }: { open: boolean; onOp
         <button
           type="button"
           onClick={() => onOpenChange(true)}
-          className="fixed bottom-6 end-6 z-[var(--jw-z-sticky)] hidden min-h-[56px] items-center gap-2.5 bg-[#E50046] px-6 text-[1rem] font-semibold text-white transition-colors hover:bg-[#C4003C] md:inline-flex"
+          className="fixed bottom-5 end-5 z-[var(--jw-z-sticky)] hidden min-h-[var(--jw-control-h)] items-center gap-2 bg-[#E50046] px-5 text-[0.95rem] font-semibold text-white transition-colors hover:bg-[#C4003C] md:inline-flex"
         >
-          <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
+          <ChatBubbleLeftEllipsisIcon className="size-5" aria-hidden="true" />
           احكي لي هنا
         </button>
       )}

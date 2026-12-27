@@ -57,6 +57,10 @@
   --jw-text-3xl: 2.35rem;
   --jw-text-4xl: 3.15rem;
   --jw-leading-body: 1.9;
+  /* ----- إيقاع المسافات وأحجام أدوات التحكم ----- */
+  --jw-section-y: clamp(2.75rem, 5vw, 4rem);
+  --jw-control-h: 3rem;
+  --jw-control-h-sm: 2.75rem;
 
   /* ----- Radii — حادّة ----- */
   --jw-radius-sm: 0px;

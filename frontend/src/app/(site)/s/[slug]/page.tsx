@@ -5,7 +5,7 @@ import { GROUPS, chipsOf, groupOf, landingBySlug, landings } from "@/content/ser
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import AssistantCard from "@/presentation/site/AssistantCard";
 import SectionsBar from "@/presentation/site/SectionsBar";
-import { Faq, FinalCta, Footer, PageHeader, Principles, Privacy, AssistantIntro } from "@/presentation/site/Sections";
+import { Faq, FinalCta, Footer, PageHeader, Principles, Privacy } from "@/presentation/site/Sections";
 import { SectionHeading } from "@/presentation/site/Layout";
 import SiteProvider from "@/presentation/site/SiteProvider";
 
@@ -114,7 +114,6 @@ export default async function LandingPage({ params }: PageProps) {
 
         <Principles />
         <Privacy />
-        <AssistantIntro />
         <Faq items={l.faq} tone="sand" />
         <FinalCta />
       </main>

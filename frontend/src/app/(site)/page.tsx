@@ -1,8 +1,6 @@
 import AssistantCard from "@/presentation/site/AssistantCard";
 import {
   About,
-  AssistantIntro,
-  Audiences,
   Faq,
   FinalCta,
   Footer,
@@ -64,18 +62,16 @@ export default function Home() {
         <Hero />
         <AssistantCard
           topic="مشكلتكِ"
-          chips={["عندي مشكلة وأبي أحكي لكِ", "أبحث عن رقية شرعية أو فك سحر", "كم تكلفة الجلسة وكم تستغرق؟"]}
+          chips={["عندي مشكلة وأبي أحكي لكِ", "كم تكلفة الجلسة وكم تستغرق؟"]}
           source="home-card"
         />
         <Recognition />
         <ValueProps />
         <Services />
-        <Audiences />
         <About />
         <Method />
         <Principles />
         <Privacy />
-        <AssistantIntro />
         <Faq />
         <Prepare />
         <FinalCta />

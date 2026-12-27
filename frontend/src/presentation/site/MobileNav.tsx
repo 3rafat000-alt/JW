@@ -2,11 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { ChatButton, WhatsAppButton } from "@/presentation/site/Buttons";
+import { WhatsAppButton } from "@/presentation/site/Buttons";
 
 const LINKS = [
   { href: "#services", label: "الأقسام" },
-  { href: "#values", label: "لماذا نهلى" },
   { href: "#about", label: "عن الشيخة" },
   { href: "#method", label: "كيف نبدأ" },
   { href: "#faq", label: "أسئلة شائعة" },
@@ -64,7 +63,7 @@ export default function MobileNav() {
                     <a
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="flex min-h-14 items-center justify-between text-[1.05rem] font-semibold text-ink transition-colors hover:text-[#E50046]"
+                      className="flex min-h-12 items-center justify-between text-[1rem] font-semibold text-ink transition-colors hover:text-[#E50046]"
                     >
                       {item.label}
                       <span aria-hidden="true" className="text-ink-soft">←</span>
@@ -73,11 +72,10 @@ export default function MobileNav() {
                 ))}
               </ul>
             </nav>
-            <div className="mt-5 grid gap-2.5">
-              <WhatsAppButton label="اكتبي لي على واتساب" source="mobile_nav" />
-              <ChatButton label="احكي لي هنا بهدوء" source="mobile_nav" />
+            <div className="mt-5">
+              <WhatsAppButton label="اكتبي لي على واتساب" source="mobile_nav" className="w-full" />
             </div>
-            <p className="mt-4 text-[0.85rem] leading-6 text-ink-soft">
+            <p className="mt-3.5 text-[0.83rem] leading-6 text-ink-soft">
               للنساء فقط · سرّية تامة · بلا وعود ولا ضغط
             </p>
           </div>

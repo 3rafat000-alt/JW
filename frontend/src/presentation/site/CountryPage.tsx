@@ -6,7 +6,7 @@ import { homeFaq } from "@/content/faqs";
 import AssistantCard from "@/presentation/site/AssistantCard";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import {
-  About, AssistantIntro, Faq, FinalCta, Footer, Method, PageHeader, Prepare, Principles, Privacy, Recognition, Services,
+  About, Faq, FinalCta, Footer, Method, PageHeader, Prepare, Principles, Privacy, Recognition, Services,
 } from "@/presentation/site/Sections";
 import SiteProvider from "@/presentation/site/SiteProvider";
 
@@ -30,8 +30,8 @@ export default function CountryPage({ country }: { country: CountryKey }) {
           <div className="jw-shell relative grid items-center gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-16">
             <div className="unfold">
               <span className="jw-eyebrow mb-5">{cfg.eyebrow}</span>
-              <h1 className="display text-[2.25rem] md:text-[3.25rem]">{cfg.title}</h1>
-              <p className="mt-6 max-w-xl text-[1.1rem] leading-[1.95] text-ink-soft">{cfg.lead}</p>
+              <h1 className="display text-[clamp(1.95rem,4.2vw,2.8rem)]">{cfg.title}</h1>
+              <p className="mt-4 max-w-xl text-[1.02rem] leading-[1.9] text-ink-soft">{cfg.lead}</p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <WhatsAppButton label="اكتبي لي على واتساب" source={`${country}-hero`} />
                 <ChatButton label="احكي لي هنا بهدوء" source={`${country}-hero`} />
@@ -85,7 +85,6 @@ export default function CountryPage({ country }: { country: CountryKey }) {
         <Method />
         <Principles />
         <Privacy />
-        <AssistantIntro />
         <Faq items={homeFaq.items} />
         <Prepare />
         <FinalCta />
