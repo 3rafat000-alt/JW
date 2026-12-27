@@ -12,6 +12,7 @@ import { STAGE_LABEL, STATUS_LABEL, contactTitle, eventLocation, eventSummary, e
 import { get, patch, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import { useDateRange } from "@/presentation/admin/date-range";
+import DatePresetBar from "@/presentation/admin/DatePresetBar";
 import {
   Badge, Btn, Card, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, StaleNotice, cx, inputCls, useToast,
 } from "@/presentation/admin/primitives";
@@ -102,14 +103,12 @@ export default function ConversationsPage() {
     if (status) p.set("status", status);
     if (segment) p.set("segment", segment);
     if (dq) p.set("q", dq);
-    // فلتر الفترة يخصّ «الكل» و«جديدة» فقط؛ قديمة/مدفوعة/غنية/غير جادة/محتملة... تصنيفات لا علاقة لها بتاريخ اليوم.
-    if (segment === "" || segment === "new") {
-      p.set("from", range.from);
-      p.set("to", range.to);
-    }
+    // فلتر الفترة يُطبَّق على كل الشرائح (يدعم آخر ساعة وآخر 12 ساعة).
+    p.set("from", range.fromAt ?? range.from);
+    p.set("to", range.toAt ?? range.to);
     p.set("page", String(page));
     return p.toString();
-  }, [channel, status, segment, dq, range.from, range.to, page]);
+  }, [channel, status, segment, dq, range.from, range.to, range.fromAt, range.toAt, page]);
 
   const counts = useResource(() => get<InboxCounts>("/admin/conversations/counts"), [], 15000);
   const seg = useResource(() => get<{ segments: Record<string, number> }>(`/admin/conversations/counts?channel=${channel}`), [channel], 15000);
@@ -123,7 +122,8 @@ export default function ConversationsPage() {
   return (
     <>
       <PageHeader eyebrow="المحادثات · الموقع وواتساب" title="صندوق المحادثات" subtitle="تابعي كل ما يجري مع الزائرات، وتولّي أي محادثة متى شئتِ." />
-      <div className="grid gap-5 lg:h-[calc(100dvh-13rem)] lg:grid-cols-[22rem_1fr]">
+      <DatePresetBar />
+      <div className="grid gap-5 lg:h-[calc(100dvh-16.5rem)] lg:grid-cols-[22rem_1fr]">
         {/* القائمة */}
         <Card pad={false} className={cx("flex min-h-0 flex-col overflow-hidden", selected !== null && "hidden lg:flex")}>
           <div role="tablist" aria-label="قناة المحادثات" className="grid grid-cols-2 gap-1 border-b border-line bg-sand/50 p-1.5">

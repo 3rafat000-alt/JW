@@ -6,6 +6,7 @@
    ========================================================================= */
 
 .admin-root {
+  direction: rtl;
   --adm-black: #0a0a0a;
   --adm-bg: #0b0b0b;
   --adm-surface: #121211;
@@ -372,6 +373,24 @@
 .adm-table th { font-weight: 700; }
 .adm-table tbody tr { border-bottom: 1px solid var(--adm-line); transition: background 0.12s ease; }
 .adm-table tbody tr:hover { background: var(--adm-surface); }
+
+/* ————— أزرار الإجراءات السريعة في جدول المواقع ————— */
+.adm-actionbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.3rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--adm-line);
+  background: transparent;
+  color: var(--adm-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.adm-actionbtn:hover { border-color: var(--adm-text); color: var(--adm-text); background: var(--adm-surface); }
+.adm-actionbtn:focus-visible { outline: 2px solid var(--adm-accent-soft); outline-offset: 2px; }
 
 /* ————— درج الجوال ————— */
 .adm-drawer {

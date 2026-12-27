@@ -17,7 +17,7 @@ export type LiveLocation = {
   lat: number; lng: number; accuracy?: number | null; at?: string | null; seen_at?: string | null;
 };
 export type LiveSnapshot = {
-  online: number; last_24h: number; visitors: LiveVisitor[];
+  online: number; last_24h: number; prev_24h?: number; geo_shared?: number; visitors: LiveVisitor[];
   countries: { country: string | null; count: number }[]; locations?: LiveLocation[];
   feed?: LiveFeedItem[];
 };

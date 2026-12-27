@@ -9,6 +9,8 @@ use App\Domain\Learning\Models\LearningLog;
 use App\Domain\Tracking\Models\Conversion;
 use App\Domain\Tracking\Models\TrackingEvent;
 use App\Http\Controllers\Controller;
+use App\Support\DateRange;
+use Illuminate\Http\Request;
 use Dedoc\Scramble\Attributes\Endpoint;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\Response;
@@ -19,23 +21,35 @@ class AgentController extends Controller
 {
     #[Endpoint(title: 'Agent intelligence overview', description: 'Aggregated metrics computed from conversations, messages, tracking events, conversions and learning logs.')]
     #[Response(200, description: 'Agent metrics')]
-    public function __invoke(IntakeEngine $intake)
+    public function __invoke(IntakeEngine $intake, Request $r)
     {
         $now = now();
-        $convs = Conversation::query()->orderByDesc('id')->limit(2000)->get([
+        $range = DateRange::fromRequest($r);
+
+        $convsQuery = Conversation::query()->orderByDesc('id');
+        if ($range) {
+            $convsQuery->whereBetween('created_at', [$range->from, $range->to]);
+        }
+        $convs = $convsQuery->limit(2000)->get([
             'id', 'channel', 'status', 'lead_stage', 'contact_name', 'contact_phone', 'ref_code',
             'intake', 'agent_stage', 'last_message_at', 'human_controlled', 'unanswered_since', 'created_at',
         ]);
         $convIds = $convs->pluck('id')->all();
 
-        $payments = Conversion::where('type', 'booked')->whereIn('conversation_id', $convIds)->get(['conversation_id', 'value']);
+        $payQ = Conversion::where('type', 'booked')->whereIn('conversation_id', $convIds);
+        if ($range) {
+            $payQ->whereBetween('occurred_at', [$range->from, $range->to]);
+        }
+        $payments = $payQ->get(['conversation_id', 'value']);
         $payByConv = $payments->groupBy('conversation_id');
         $buyers = $payments->pluck('conversation_id')->unique()->count();
         $vips = $payByConv->filter(fn ($rows) => $rows->count() >= 2)->count();
 
-        $userMessages = Message::where('role', 'user')->whereIn('conversation_id', $convIds)->orderByDesc('id')->limit(1500)->pluck('content');
-        $assistantCount = Message::where('role', 'assistant')->whereIn('conversation_id', $convIds)->count();
-        $fallbackCount = Message::where('role', 'assistant')->whereIn('conversation_id', $convIds)->where('content', 'like', '%النظام عندي ثقيل شوي%')->count();
+        $msgBase = fn () => Message::whereIn('conversation_id', $convIds)->when($range, fn ($q) => $q->whereBetween('created_at', [$range->from, $range->to]));
+        $userMessages = $msgBase()->where('role', 'user')->orderByDesc('id')->limit(1500)->pluck('content');
+        $assistantCount = $msgBase()->where('role', 'assistant')->count();
+        $fallbackCount = $msgBase()->where('role', 'assistant')->where('content', 'like', '%النظام عندي ثقيل شوي%')->count();
+        $eventRange = fn () => TrackingEvent::query()->when($range, fn ($q) => $q->whereBetween('created_at', [$range->from, $range->to]));
 
         $intakeList = $convs->pluck('intake')->filter(fn ($i) => is_array($i) && count($i) > 0);
         $avgCompleteness = $intakeList->count() > 0
@@ -79,7 +93,9 @@ class AgentController extends Controller
                 'last_message_at' => $c->last_message_at?->toIso8601String(),
             ])->values()->all();
 
-        $logs = LearningLog::orderByDesc('run_date')->orderByDesc('id')->limit(60)->get();
+        $logs = LearningLog::query()
+            ->when($range, fn ($q) => $q->whereDate('run_date', '>=', $range->from->toDateString())->whereDate('run_date', '<=', $range->to->toDateString()))
+            ->orderByDesc('run_date')->orderByDesc('id')->limit(60)->get();
         $gaps = [];
         foreach ($logs as $log) {
             foreach ((array) ($log->suggested_knowledge ?? []) as $k) {
@@ -98,17 +114,18 @@ class AgentController extends Controller
 
         return [
             'generated_at' => $now->toIso8601String(),
+            'range' => $range ? ['from' => $range->from->toIso8601String(), 'to' => $range->to->toIso8601String()] : null,
             'totals' => [
                 'conversations' => $convs->count(),
                 'new_24h' => $convs->where('created_at', '>=', $now->copy()->subDay())->count(),
                 'new_7d' => $convs->where('created_at', '>=', $now->copy()->subDays(7))->count(),
                 'completed' => $convs->filter(fn (Conversation $c) => $c->status === 'closed' || $c->lead_stage === 'booked')->count(),
                 'whatsapp_conversations' => $convs->where('channel', 'whatsapp')->count(),
-                'whatsapp_received_events' => TrackingEvent::where('event', 'whatsapp_received')->count(),
-                'whatsapp_handoffs' => TrackingEvent::where('event', 'whatsapp_handoff')->count(),
+                'whatsapp_received_events' => $eventRange()->where('event', 'whatsapp_received')->count(),
+                'whatsapp_handoffs' => $eventRange()->where('event', 'whatsapp_handoff')->count(),
                 'buyers' => $buyers,
                 'vips' => $vips,
-                'geo_shared' => TrackingEvent::where('event', 'geolocation')->distinct('conversation_id')->count('conversation_id'),
+                'geo_shared' => $eventRange()->where('event', 'geolocation')->distinct('conversation_id')->count('conversation_id'),
             ],
             'intake' => [
                 'avg_completeness' => $avgCompleteness,

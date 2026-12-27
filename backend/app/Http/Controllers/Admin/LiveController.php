@@ -42,6 +42,10 @@ class LiveController extends Controller
         return [
             'online' => $visitors->count(),
             'last_24h' => LiveVisitor::where('first_seen_at', '>=', $now->copy()->subDay())->count(),
+            'prev_24h' => LiveVisitor::where('first_seen_at', '>=', $now->copy()->subHours(48))
+                ->where('first_seen_at', '<', $now->copy()->subDay())->count(),
+            'geo_shared' => LiveVisitor::where('first_seen_at', '>=', $now->copy()->subDay())
+                ->whereNotNull('geo_lat')->whereNotNull('geo_lng')->count(),
             'visitors' => $visitors->map(fn (LiveVisitor $v) => [
                 'id' => substr($v->visitor_id, 0, 8),
                 'country' => $v->country, 'path' => $v->path, 'source' => $v->source, 'is_ads' => $v->is_ads,

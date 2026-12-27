@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  AcademicCapIcon, ArrowPathIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon,
-  ArrowsPointingInIcon, ArrowsPointingOutIcon, Bars3Icon, BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon,
+  AcademicCapIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon,
+  Bars3Icon, BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon,
   CheckCircleIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, ExclamationTriangleIcon,
-  HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon, QrCodeIcon, SparklesIcon, XMarkIcon,
+  HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon, PauseIcon, PlayIcon, QrCodeIcon, SparklesIcon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { AdminUser, Badges, WhatsappStatus } from "@/domain/admin/types";
 import { MOCK, get, post } from "@/infrastructure/admin/AdminHttpClient";
@@ -75,7 +75,7 @@ const GROUPS: NavGroup[] = [
 
 const ALL = GROUPS.flatMap((g) => g.items);
 /** الصفحات التي تتأثر بفلتر الفترة في الشريط العلوي. */
-const RANGE_PAGES = ["/admin", "/admin/conversations", "/admin/conversions"];
+const RANGE_PAGES = ["/admin", "/admin/conversations", "/admin/conversions", "/admin/agent", "/admin/learning"];
 const BADGE_LABEL: Record<BadgeKey, string> = {
   unread_conversations: "غير مقروءة",
   pending_learning: "بانتظار موافقتك",
@@ -234,8 +234,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
+  const [autoRefresh, setAutoRefresh] = useState(true);
   const live = useLive();
 
   useEffect(() => {
@@ -245,11 +244,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       // تطبيق تفضيلات العرض المحفوظة (الكثافة وأوصاف القائمة) من صفحة الإعدادات.
       const rootEl = document.querySelector(".admin-root");
       const savedDensity = localStorage.getItem("jw_admin_density") === "compact" ? "compact" : "comfortable";
-      setDensity(savedDensity);
       if (rootEl) {
         rootEl.setAttribute("data-density", savedDensity);
         rootEl.setAttribute("data-nav-desc", localStorage.getItem("jw_admin_descriptions") || "on");
       }
+      // التحديث التلقائي كل 5 ثوانٍ مفعّل افتراضياً ويمكن إيقافه من زر الترويسة.
+      setAutoRefresh(localStorage.getItem("jw_admin_autorefresh") !== "0");
     } catch {
       /* ignore */
     }
@@ -323,25 +323,28 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     });
   }
 
-  /** تحديث بيانات الصفحة الحالية: يوقظ كل useResource في اللوحة ويعيد تحميلها. */
-  function refreshData() {
-    setRefreshing(true);
-    window.dispatchEvent(new CustomEvent("jw:admin-refresh"));
-    router.refresh();
-    window.setTimeout(() => setRefreshing(false), 900);
+  /** تبديل التحديث التلقائي كل 5 ثوانٍ (يُحفظ الاختيار في المتصفح). */
+  function toggleAutoRefresh() {
+    setAutoRefresh((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("jw_admin_autorefresh", next ? "1" : "0");
+      } catch {
+        /* ignore */
+      }
+      if (next) window.dispatchEvent(new CustomEvent("jw:admin-refresh"));
+      return next;
+    });
   }
 
-  /** تبديل كثافة العرض سريعاً من الترويسة (تُحفظ في هذا المتصفح). */
-  function toggleDensity() {
-    const next = density === "compact" ? "comfortable" : "compact";
-    setDensity(next);
-    try {
-      localStorage.setItem("jw_admin_density", next);
-      document.querySelector(".admin-root")?.setAttribute("data-density", next);
-    } catch {
-      /* ignore */
-    }
-  }
+  // تحديث تلقائي شامل كل 5 ثوانٍ لكل موارد الصفحة (يتوقف مؤقتاً حين يكون التبويب مخفياً).
+  useEffect(() => {
+    if (isLogin || !autoRefresh) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") window.dispatchEvent(new CustomEvent("jw:admin-refresh"));
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [autoRefresh, isLogin]);
 
   const current = ALL.find((n) => isActive(path, n.href));
   const currentGroup = GROUPS.find((g) => g.items.some((n) => isActive(path, n.href)));
@@ -469,7 +472,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                {RANGE_PAGES.includes(path) && <div className="hidden md:block"><DateRangePicker /></div>}
+                {RANGE_PAGES.includes(path) && <div className="hidden lg:block"><DateRangePicker /></div>}
 
                 <Link
                   href="/admin/visitors"
@@ -482,7 +485,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#c84458]" : "bg-ink-soft/40")} />
                   </span>
                   <span className="font-bold tabular-nums text-ink">{live?.online ?? "—"}</span>
-                  <span className="hidden text-ink-soft sm:inline">زائر الآن</span>
+                  <span className="hidden text-ink-soft lg:inline">زائر الآن</span>
                 </Link>
 
                 {wa.data ? (
@@ -492,13 +495,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     aria-label={waOk ? "واتساب متصل" : "واتساب غير متصل"}
                     className={cx("adm-pill !px-2.5 sm:!px-3", waOk ? "" : "adm-pill--warn")}
                   >
-                    {waOk ? <CheckCircleIcon className="size-5 shrink-0 text-[#8a1d2f]" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
-                    <span className="hidden sm:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>
+                    {waOk ? <CheckCircleIcon className="size-5 shrink-0 text-[#e36a7e]" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
+                    <span className="hidden xl:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>
                   </Link>
                 ) : (
                   <span className="adm-pill !px-2.5 sm:!px-3" aria-busy="true" title="جارٍ التحقق من حالة واتساب">
                     <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-50" aria-hidden="true" />
-                    <span className="hidden sm:inline text-ink-soft">جارٍ الفحص</span>
+                    <span className="hidden xl:inline text-ink-soft">جارٍ الفحص</span>
                   </span>
                 )}
 
@@ -506,24 +509,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
                 <button
                   type="button"
-                  onClick={refreshData}
-                  aria-label="تحديث بيانات الصفحة"
-                  title="تحديث بيانات الصفحة"
-                  className="adm-toolbtn hidden sm:inline-flex"
+                  onClick={toggleAutoRefresh}
+                  aria-label={autoRefresh ? "إيقاف التحديث التلقائي" : "تشغيل التحديث التلقائي"}
+                  title={autoRefresh ? "التحديث التلقائي يعمل (كل 5 ثوانٍ) — اضغطي للإيقاف" : "التحديث التلقائي متوقف — اضغطي للتشغيل"}
+                  aria-pressed={autoRefresh}
+                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#e36a7e]")}
                 >
-                  <ArrowPathIcon className={cx("size-5", refreshing && "animate-spin")} aria-hidden="true" />
-                  <span className="hidden xl:inline">تحديث</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleDensity}
-                  aria-label={density === "compact" ? "التبديل إلى العرض المريح" : "التبديل إلى العرض المضغوط"}
-                  title={density === "compact" ? "العرض الحالي مضغوط — اضغطي للعرض المريح" : "العرض الحالي مريح — اضغطي للعرض المضغوط"}
-                  aria-pressed={density === "compact"}
-                  className="adm-toolbtn hidden md:inline-flex"
-                >
-                  {density === "compact" ? <ArrowsPointingOutIcon className="size-5" aria-hidden="true" /> : <ArrowsPointingInIcon className="size-5" aria-hidden="true" />}
+                  {autoRefresh ? <PauseIcon className="size-5" aria-hidden="true" /> : <PlayIcon className="size-5" aria-hidden="true" />}
+                  <span className="hidden xl:inline">{autoRefresh ? "تلقائي 5ث" : "تلقائي متوقف"}</span>
                 </button>
 
                 <button
@@ -531,11 +524,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setPaletteOpen(true)}
                   aria-label="بحث سريع في صفحات اللوحة"
                   title="بحث سريع في صفحات اللوحة (Ctrl K)"
-                  className="adm-toolbtn md:!w-auto md:!px-3"
+                  className="adm-toolbtn"
                 >
-                  <MagnifyingGlassIcon className="size-5 md:size-4" aria-hidden="true" />
-                  <span className="hidden md:inline">بحث سريع</span>
-                  <kbd className="hidden bg-transparent px-1 text-[10px] font-semibold text-ink-soft md:inline" dir="ltr">Ctrl K</kbd>
+                  <MagnifyingGlassIcon className="size-5 xl:size-4" aria-hidden="true" />
+                  <span className="hidden xl:inline">بحث سريع</span>
+                  <kbd className="hidden bg-transparent px-1 text-[10px] font-semibold text-ink-soft xl:inline" dir="ltr">Ctrl K</kbd>
                 </button>
 
                 <a
@@ -544,7 +537,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   rel="noreferrer"
                   aria-label="فتح الموقع"
                   title="فتح الموقع في تبويب جديد"
-                  className="adm-toolbtn hidden xl:inline-flex"
+                  className="adm-toolbtn hidden 2xl:inline-flex"
                 >
                   <ArrowTopRightOnSquareIcon className="size-5" aria-hidden="true" />
                   <span>الموقع</span>

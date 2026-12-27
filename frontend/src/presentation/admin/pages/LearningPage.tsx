@@ -1,10 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
 import { PlayIcon } from "@heroicons/react/24/outline";
 import type { LearningLog } from "@/domain/admin/types";
 import { fmtDate } from "@/domain/admin/labels";
 import { get, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
+import { useDateRange } from "@/presentation/admin/date-range";
+import DatePresetBar from "@/presentation/admin/DatePresetBar";
 import {
   Badge, Btn, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard, StaleNotice, useToast,
 } from "@/presentation/admin/primitives";
@@ -21,7 +24,17 @@ const STATUS: Record<LearningLog["status"], { label: string; tone: "calm" | "bro
 
 export default function LearningPage() {
   const toast = useToast();
-  const { data, error, staleError, loading, reload } = useResource(() => get<LearningLog[]>("/admin/learning"), [], 6000);
+  const { range } = useDateRange();
+  const { data: allLogs, error, staleError, loading, reload } = useResource(() => get<LearningLog[]>("/admin/learning"), [], 6000);
+  // فلترة سجل التدريب حسب الفترة المختارة (آخر ساعة/12 ساعة/اليوم/أمس/آخر 7 أيام…).
+  const data = useMemo(() => {
+    const list = allLogs ?? [];
+    return list.filter((l) => {
+      const d = String(l.run_date ?? "").slice(0, 10);
+      return d !== "" && d >= range.from && d <= range.to;
+    });
+  }, [allLogs, range.from, range.to]);
+  const hasAnyLogs = (allLogs?.length ?? 0) > 0;
 
   async function runNow() {
     try {
@@ -56,6 +69,8 @@ export default function LearningPage() {
         }
       />
 
+      <DatePresetBar />
+
       <Card tone="calm" className="mb-5">
         <p className="text-[15px] leading-7 text-ink-soft">
           <b className="text-ink">كيف يعمل؟</b> الساعة 04:30 يقرأ النظام محادثات اليوم السابق (موقعاً وواتساب)، يقارن المسارات التي وصلت إلى «حجزت جلسة» بالمسارات التي انقطعت، ويستخرج قواعد عملية مثل: «عالجي اعتراض السعر بالإشارة إلى السرّية والمتابعة المباشرة». القواعد المقترحة تنتظر موافقتك هنا؛ ما توافقين عليه يُضاف إلى أسلوب المساعد بحد أقصى 20 قاعدة، وما ترفضينه لا يُطبَّق أبداً.
@@ -77,12 +92,15 @@ export default function LearningPage() {
         </div>
       )}
 
-      {loading && !data ? (
+      {loading && !allLogs ? (
         <LoadingBlock />
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
-      ) : !data?.length ? (
-        <EmptyState title="لا تدريب بعد" text="سيظهر السجل بعد أول جلسة تحليل (04:30 يومياً) أو حين تضغطين «تدريب الآن»." />
+      ) : !data.length ? (
+        <EmptyState
+          title={hasAnyLogs ? "لا تدريب في هذه الفترة" : "لا تدريب بعد"}
+          text={hasAnyLogs ? "جرّبي اختيار فترة أوسع من شريط الفترة أعلى الصفحة." : "سيظهر السجل بعد أول جلسة تحليل (04:30 يومياً) أو حين تضغطين «تدريب الآن»."}
+        />
       ) : (
         <div className="space-y-4">
           {data.map((log) => (

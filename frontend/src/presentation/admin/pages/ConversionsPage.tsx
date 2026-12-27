@@ -7,6 +7,7 @@ import { CONVERSION_LABEL, contactTitle, fmtDate } from "@/domain/admin/labels";
 import { get, post } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
 import { useDateRange } from "@/presentation/admin/date-range";
+import DatePresetBar from "@/presentation/admin/DatePresetBar";
 import {
   Badge, Btn, Card, Dialog, EmptyState, ErrorState, Field, LoadingBlock, PageHeader, StatCard, StaleNotice, inputCls, useToast,
 } from "@/presentation/admin/primitives";
@@ -64,6 +65,7 @@ export default function ConversionsPage() {
         }
       />
 
+      <DatePresetBar />
       <SheetsConnect />
       <AdsGuide />
 

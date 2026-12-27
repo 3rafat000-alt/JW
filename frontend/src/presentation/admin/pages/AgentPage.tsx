@@ -9,6 +9,8 @@ import type { AgentOverview } from "@/domain/admin/types";
 import { fmtAgo, fmtDate } from "@/domain/admin/labels";
 import { get } from "@/infrastructure/admin/AdminHttpClient";
 import { useResource } from "@/application/admin/useResource";
+import { useDateRange } from "@/presentation/admin/date-range";
+import DatePresetBar from "@/presentation/admin/DatePresetBar";
 import {
   Badge, Btn, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, StatCard, StaleNotice,
 } from "@/presentation/admin/primitives";
@@ -24,7 +26,8 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default function AgentPage() {
-  const { data, error, staleError, loading, refresh, reload } = useResource(() => get<AgentOverview>("/admin/agent"), [], 30000);
+  const { qs } = useDateRange();
+  const { data, error, staleError, loading, refresh, reload } = useResource(() => get<AgentOverview>(`/admin/agent?${qs}`), [qs], 30000);
 
   if (loading && !data) return <LoadingBlock label="جارٍ تحليل بيانات الوكيلة…" />;
   if (error && !data) return <ErrorState message={error} onRetry={reload} />;
@@ -53,6 +56,7 @@ export default function AgentPage() {
       />
 
       <StaleNotice message={staleError} />
+      <DatePresetBar />
 
       <div className="mb-8 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard label="كل المحادثات" value={t.conversations} hint={`${t.new_24h} جديدة خلال 24 ساعة`} icon={<ChatBubbleLeftRightIcon className="size-4" />} index={0} />

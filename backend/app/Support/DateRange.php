@@ -7,7 +7,10 @@ use Carbon\CarbonTimeZone;
 use Illuminate\Http\Request;
 
 /**
- * نطاق تاريخ من/إلى (Y-m-d) بتوقيت حساب المالكة (jw.timezone_offset) يُحوَّل إلى حدود UTC للاستعلام.
+ * نطاق زمني من/إلى بتوقيت حساب المالكة (jw.timezone_offset) يُحوَّل إلى حدود UTC للاستعلام.
+ * يقبل:
+ *  - تاريخًا باليوم (Y-m-d) — من بداية اليوم حتى نهايته،
+ *  - أو وقتاً كاملاً بصيغة ISO (مثل 2026-12-27T09:00:00.000Z) لدعم «آخر ساعة» و«آخر 12 ساعة».
  * الأقصى 366 يوماً. إن لم يُرسَل النطاق أو كان غير صالح يعيد null.
  */
 final class DateRange
@@ -26,29 +29,62 @@ final class DateRange
 
     public static function fromRequest(Request $r): ?self
     {
-        $from = (string) $r->query('from');
-        $to = (string) $r->query('to');
-        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        $from = trim((string) $r->query('from'));
+        $to = trim((string) $r->query('to'));
+        if ($from === '' || $to === '') {
             return null;
         }
 
-        return self::make($from, $to);
+        return self::fromStrings($from, $to);
     }
 
+    /** @deprecated استخدم fromRequest؛ تُقبل نفس الصيغ (تاريخ يوم أو ISO datetime). */
     public static function make(string $from, string $to): ?self
     {
-        try {
-            $tz = self::timezone();
-            $f = Carbon::createFromFormat('Y-m-d', $from, $tz)->startOfDay();
-            $t = Carbon::createFromFormat('Y-m-d', $to, $tz)->endOfDay();
-        } catch (\Throwable) {
+        return self::fromStrings($from, $to);
+    }
+
+    private static function fromStrings(string $from, string $to): ?self
+    {
+        $f = self::parseBoundary($from, false);
+        $t = self::parseBoundary($to, true);
+        if (! $f || ! $t) {
             return null;
         }
-        if ($f->gt($t) || $f->diffInDays($t) >= self::MAX_DAYS) {
+        if ($f->gt($t) || $f->diffInDays($t) > self::MAX_DAYS) {
             return null;
         }
 
         return new self($f->copy()->utc(), $t->copy()->utc());
+    }
+
+    private static function parseBoundary(string $value, bool $endOfDay): ?Carbon
+    {
+        $tz = self::timezone();
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            try {
+                $c = Carbon::createFromFormat('Y-m-d', $value, $tz);
+            } catch (\Throwable) {
+                return null;
+            }
+
+            return $endOfDay ? $c->endOfDay() : $c->startOfDay();
+        }
+        try {
+            // الوقت الكامل (Z أو ±hh:mm) يُقرأ كما هو ثم يُحوَّل لـUTC عند التخزين.
+            return Carbon::parse($value, $tz);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    /** آخر N ساعة تنتهي الآن. */
+    public static function lastHours(int $hours): self
+    {
+        $hours = min(self::MAX_DAYS * 24, max(1, $hours));
+        $now = now('UTC');
+
+        return new self($now->copy()->subHours($hours), $now);
     }
 
     /** آخر N يوماً تنتهي اليوم (بتوقيت المالكة). */

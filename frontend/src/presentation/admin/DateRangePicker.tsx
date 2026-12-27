@@ -185,7 +185,7 @@ export default function DateRangePicker() {
                   <p className="font-medium tabular-nums">{anchor ? "اختاري اليوم الأخير" : fmtDay(draft.to)}</p>
                 </div>
               </div>
-              <Calendar draft={draft} anchor={anchor} setAnchor={setAnchor} setDraft={(d) => setDraftState({ ...draft, ...d, key: "custom" })} />
+              <Calendar draft={draft} anchor={anchor} setAnchor={setAnchor} setDraft={(d) => setDraftState({ ...draft, ...d, key: "custom", fromAt: undefined, toAt: undefined })} />
             </div>
           </div>
 
