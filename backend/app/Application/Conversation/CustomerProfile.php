@@ -69,10 +69,10 @@ class CustomerProfile
         if ($paymentsCount === 1) {
             return 'first_buyer';
         }
-        if ($c->channel === 'whatsapp' || $c->lead_stage === 'handed_off') {
+        if ($c->channel === 'whatsapp') {
             return 'whatsapp';
         }
-        if (in_array($c->lead_stage, ['qualified', 'booked'], true)) {
+        if (in_array($c->lead_stage, ['qualified', 'handed_off', 'booked'], true)) {
             return 'qualified';
         }
         if ($c->messages()->exists()) {
