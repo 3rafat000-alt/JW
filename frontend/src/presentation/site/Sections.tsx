@@ -17,7 +17,7 @@ import {
 import { BRAND } from "@/domain/brand/Brand";
 import type { FaqItem } from "@/domain/consultation/Faq";
 import type { ServiceDoor } from "@/domain/consultation/ServiceDoor";
-import { about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro, valueProps } from "@/content/home";
+import { about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro, story, valueProps } from "@/content/home";
 import { homeFaq, prepare } from "@/content/faqs";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import { Ornament, SectionShell, SectionHeading } from "@/presentation/site/Layout";
@@ -122,8 +122,8 @@ export function Hero() {
           </div>
 
           <div className="relative">
-            <div className="relative mx-auto w-full max-w-[330px]">
-              <div className="absolute -bottom-3 -start-3 hidden h-24 w-24 bg-[#E50046]/10 sm:block" aria-hidden="true" />
+            <div className="relative mx-auto w-full max-w-[400px]">
+              <div className="absolute -bottom-3 -start-3 hidden h-28 w-28 bg-[#E50046]/10 sm:block" aria-hidden="true" />
               <figure className="relative overflow-hidden border border-line bg-white p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -131,6 +131,8 @@ export function Hero() {
                   alt={about.imageAlt}
                   width={400}
                   height={500}
+                  loading="eager"
+                  fetchPriority="high"
                   className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
                 />
                 <figcaption className="flex items-center justify-between gap-2 border-t border-line px-1 pt-2.5 text-[0.8rem] text-ink-soft">
@@ -150,6 +152,33 @@ export function Hero() {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+/* 2.5 — قصة المجلس (مساحات بيضاء واسعة، بلا بطاقات) */
+export function Story() {
+  return (
+    <section id="story" className="scroll-mt-20 bg-white py-14 md:py-20" aria-labelledby="story-title">
+      <div className="jw-shell">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="jw-eyebrow mb-5">{story.eyebrow}</span>
+          <h2 id="story-title" className="display text-[clamp(1.7rem,3.6vw,2.5rem)] leading-[1.4] text-ink">
+            {story.title}
+          </h2>
+          <blockquote className="mx-auto mt-8 max-w-2xl border-y border-line py-7">
+            <p className="text-[clamp(1.15rem,2.2vw,1.5rem)] font-semibold leading-[1.9] text-[#C4003C]">
+              «{story.quote}»
+            </p>
+          </blockquote>
+          <div className="mx-auto mt-8 max-w-2xl space-y-4 text-[1.02rem] leading-[2] text-ink-soft">
+            {story.paragraphs.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          <p className="mt-8 text-[0.85rem] font-medium tracking-wide text-ink-muted">{story.signature}</p>
+        </div>
       </div>
     </section>
   );
@@ -191,20 +220,55 @@ const VALUE_ICONS: Record<string, typeof SparklesIcon> = {
   steps: CheckIcon,
 };
 
+const BENTO = [
+  "md:col-span-3 md:row-span-2 bg-[#FFF1F4] border-[#E50046]/25 flex-col justify-between min-h-[13.5rem]",
+  "md:col-span-3 bg-white border-line",
+  "md:col-span-2 bg-[#F7F7F8] border-line",
+  "md:col-span-4 bg-white border-line",
+];
+
 export function ValueProps() {
   return (
     <SectionShell id="values" tone="sand">
       <SectionHeading eyebrow={valueProps.eyebrow} title={valueProps.title} lead={valueProps.lead} />
-      <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-8 grid gap-4 md:grid-cols-6">
         {valueProps.items.map((item, i) => {
           const Icon = VALUE_ICONS[item.key] ?? SparklesIcon;
+          const big = i === 0;
+          const horizontal = i === 3;
           return (
-            <Reveal as="li" key={item.key} delay={i * 60} className="flex h-full flex-col border border-line bg-paper p-5">
-              <span className="grid size-10 place-items-center border border-line bg-ivory text-[#E50046]" aria-hidden="true">
-                <Icon className="size-5" />
-              </span>
-              <h3 className="mt-4 text-[1.08rem] font-semibold leading-snug text-ink">{item.title}</h3>
-              <p className="mt-1.5 text-[0.95rem] leading-[1.85] text-ink-soft">{item.body}</p>
+            <Reveal
+              as="li"
+              key={item.key}
+              delay={i * 60}
+              className={`flex h-full border p-5 md:p-6 ${BENTO[i] ?? "md:col-span-3 bg-white border-line"}`}
+            >
+              <div className={horizontal ? "flex w-full items-start gap-4" : big ? "flex h-full flex-col justify-between" : ""}>
+                <span
+                  className={
+                    big
+                      ? "grid size-12 place-items-center border border-[#E50046]/30 bg-white text-[#E50046]"
+                      : "grid size-10 shrink-0 place-items-center border border-line bg-white text-[#E50046]"
+                  }
+                  aria-hidden="true"
+                >
+                  <Icon className={big ? "size-6" : "size-5"} />
+                </span>
+                <div className={big ? "mt-8" : horizontal ? "min-w-0" : "mt-4"}>
+                  <h3
+                    className={
+                      big
+                        ? "text-[clamp(1.25rem,2vw,1.6rem)] font-semibold leading-snug text-ink"
+                        : "text-[1.05rem] font-semibold leading-snug text-ink"
+                    }
+                  >
+                    {item.title}
+                  </h3>
+                  <p className={big ? "mt-2 max-w-md text-[0.99rem] leading-[1.9] text-ink-soft" : "mt-1.5 text-[0.94rem] leading-[1.85] text-ink-soft"}>
+                    {item.body}
+                  </p>
+                </div>
+              </div>
             </Reveal>
           );
         })}
@@ -228,29 +292,36 @@ export function Services() {
         </Link>
       </div>
 
-      <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ol className="mt-8 grid gap-x-10 border-t border-line md:grid-cols-2">
         {serviceDoors.map((door, i) => {
           const Icon = DOOR_ICONS[door.icon];
           return (
-            <Reveal as="li" key={door.href} delay={i * 50}>
+            <Reveal as="li" key={door.href} delay={i * 40} className="border-b border-line">
               <Link
                 href={door.href}
-                className="group flex h-full flex-col border border-line bg-paper p-5 transition-colors duration-200 hover:border-[#E50046] hover:bg-[#F7F7F8]"
+                className="group flex items-start gap-4 py-5 transition-colors duration-200"
               >
-                <span className="grid size-10 place-items-center border border-line bg-[#F7F7F8] text-ink transition-colors group-hover:border-[#E50046] group-hover:bg-[#E50046] group-hover:text-white">
+                <span className="mt-0.5 hidden w-7 shrink-0 text-[0.82rem] font-bold tabular-nums text-ink-muted transition-colors group-hover:text-[#E50046] sm:block" aria-hidden="true">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="mt-0.5 grid size-10 shrink-0 place-items-center border border-line bg-[#F7F7F8] text-ink transition-colors group-hover:border-[#E50046] group-hover:bg-[#E50046] group-hover:text-white">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3.5 text-[1.1rem] font-semibold leading-snug text-ink group-hover:text-[#E50046]">{door.title}</h3>
-                <p className="mt-1.5 flex-1 text-[0.95rem] leading-[1.8] text-ink-soft">{door.body}</p>
-                <span className="mt-4 inline-flex items-center gap-2 text-[0.9rem] font-semibold text-[#C4003C] group-hover:text-[#E50046]">
-                  التفاصيل
-                  <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+                <span className="min-w-0 flex-1">
+                  <h3 className="text-[1.08rem] font-semibold leading-snug text-ink transition-colors group-hover:text-[#E50046]">
+                    {door.title}
+                  </h3>
+                  <p className="mt-1 text-[0.93rem] leading-[1.8] text-ink-soft">{door.body}</p>
+                  <span className="mt-2 inline-flex items-center gap-1.5 text-[0.88rem] font-semibold text-[#C4003C]">
+                    التفاصيل
+                    <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
+                  </span>
                 </span>
               </Link>
             </Reveal>
           );
         })}
-      </ul>
+      </ol>
     </SectionShell>
   );
 }
@@ -450,7 +521,7 @@ export function Prepare() {
 /* 12 — الدعوة الختامية */
 export function FinalCta() {
   return (
-    <section className="relative overflow-hidden border-y border-line bg-white py-12 text-ink md:py-16">
+    <section className="relative overflow-hidden border-y border-[#E50046]/20 bg-[#FFF1F4] py-12 text-ink md:py-16">
       <div className="jw-shell relative">
         <Ornament className="mx-auto mb-6 max-w-xs opacity-80" />
         <div className="mx-auto max-w-2xl text-center">

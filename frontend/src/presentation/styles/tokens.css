@@ -47,7 +47,7 @@
   --jw-cta-strong: var(--jw-accent-deep);
 
   /* ----- Typography ----- */
-  --jw-font-sans: var(--font-plex), "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --jw-font-sans: var(--font-cairo), "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --jw-text-xs: 0.875rem;
   --jw-text-sm: 0.95rem;
   --jw-text-base: 1.0625rem;

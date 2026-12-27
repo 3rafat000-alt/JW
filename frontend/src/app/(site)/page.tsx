@@ -12,10 +12,17 @@ import {
   Privacy,
   Recognition,
   Services,
+  Story,
   ValueProps,
 } from "@/presentation/site/Sections";
 import SiteProvider from "@/presentation/site/SiteProvider";
 import { homeFaq } from "@/content/faqs";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { url: "/" },
+};
 
 /** بيانات منظّمة مطابقة لما يظهر فعلاً في الصفحة (المؤسسة، الموقع، والأسئلة الشائعة). */
 const jsonLd = {
@@ -65,6 +72,7 @@ export default function Home() {
           chips={["عندي مشكلة وأبي أحكي لكِ", "كم تكلفة الجلسة وكم تستغرق؟"]}
           source="home-card"
         />
+        <Story />
         <Recognition />
         <ValueProps />
         <Services />
