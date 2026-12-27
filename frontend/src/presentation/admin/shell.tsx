@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  AcademicCapIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon, Bars3Icon,
-  BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon, CheckCircleIcon, ChevronDoubleLeftIcon,
-  ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, ExclamationTriangleIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon,
-  QrCodeIcon, SparklesIcon, XMarkIcon,
+  AcademicCapIcon, ArrowPathIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon,
+  ArrowsPointingInIcon, ArrowsPointingOutIcon, Bars3Icon, BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon,
+  CheckCircleIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, ExclamationTriangleIcon,
+  HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon, QrCodeIcon, SparklesIcon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { AdminUser, Badges, WhatsappStatus } from "@/domain/admin/types";
 import { MOCK, get, post } from "@/infrastructure/admin/AdminHttpClient";
@@ -234,6 +234,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [density, setDensity] = useState<"comfortable" | "compact">("comfortable");
   const live = useLive();
 
   useEffect(() => {
@@ -242,8 +244,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       setCollapsed(localStorage.getItem("jw_admin_sidebar") === "collapsed");
       // تطبيق تفضيلات العرض المحفوظة (الكثافة وأوصاف القائمة) من صفحة الإعدادات.
       const rootEl = document.querySelector(".admin-root");
+      const savedDensity = localStorage.getItem("jw_admin_density") === "compact" ? "compact" : "comfortable";
+      setDensity(savedDensity);
       if (rootEl) {
-        rootEl.setAttribute("data-density", localStorage.getItem("jw_admin_density") || "comfortable");
+        rootEl.setAttribute("data-density", savedDensity);
         rootEl.setAttribute("data-nav-desc", localStorage.getItem("jw_admin_descriptions") || "on");
       }
     } catch {
@@ -317,6 +321,26 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
+  }
+
+  /** تحديث بيانات الصفحة الحالية: يوقظ كل useResource في اللوحة ويعيد تحميلها. */
+  function refreshData() {
+    setRefreshing(true);
+    window.dispatchEvent(new CustomEvent("jw:admin-refresh"));
+    router.refresh();
+    window.setTimeout(() => setRefreshing(false), 900);
+  }
+
+  /** تبديل كثافة العرض سريعاً من الترويسة (تُحفظ في هذا المتصفح). */
+  function toggleDensity() {
+    const next = density === "compact" ? "comfortable" : "compact";
+    setDensity(next);
+    try {
+      localStorage.setItem("jw_admin_density", next);
+      document.querySelector(".admin-root")?.setAttribute("data-density", next);
+    } catch {
+      /* ignore */
+    }
   }
 
   const current = ALL.find((n) => isActive(path, n.href));
@@ -409,15 +433,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </aside>
 
           <div className="flex h-full min-h-0 min-w-0 flex-col">
-            {/* ——— النافبار ——— */}
-            <header className="adm-topbar flex h-16 shrink-0 items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+            {/* ——— النافبار (الترويسة الرئيسية) ——— */}
+            <header className="adm-topbar flex h-16 shrink-0 items-center gap-2 px-3 sm:gap-2.5 sm:px-5 lg:px-7">
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="فتح القائمة"
                 aria-haspopup="dialog"
                 aria-expanded={drawerOpen}
-                className="grid size-11 shrink-0 place-items-center rounded-xl text-ink transition-colors hover:bg-sand lg:hidden"
+                className="adm-toolbtn shrink-0 lg:hidden"
               >
                 <Bars3Icon className="size-6" />
               </button>
@@ -444,46 +468,88 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </nav>
               </div>
 
-              {RANGE_PAGES.includes(path) && <div className="hidden sm:block"><DateRangePicker /></div>}
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {RANGE_PAGES.includes(path) && <div className="hidden md:block"><DateRangePicker /></div>}
 
-              <Link
-                href="/admin/visitors"
-                className={cx("adm-pill hidden sm:inline-flex", live && live.online > 0 && "adm-pill--ok")}
-                title="الزوار على الموقع الآن"
-              >
-                <span className={cx("relative flex size-2", live && live.online > 0 && "text-calm")} aria-hidden="true">
-                  {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-calm/50 motion-reduce:animate-none" />}
-                  <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-calm" : "bg-ink-soft/40")} />
-                </span>
-                <span className="tabular-nums">{live?.online ?? 0}</span>
-                <span>الآن</span>
-              </Link>
-
-              {wa.data && (
                 <Link
-                  href="/admin/whatsapp"
-                  title={!waOk && wa.data.last_disconnect ? `آخر انقطاع: ${wa.data.last_disconnect.reason || wa.data.last_disconnect.code}` : "حالة جسر واتساب"}
-                  className={cx("adm-pill", waOk ? "" : "adm-pill--warn")}
+                  href="/admin/visitors"
+                  className={cx("adm-pill !px-2.5 sm:!px-3", live && live.online > 0 && "adm-pill--live")}
+                  title="الزوار على الموقع الآن"
+                  aria-label={`الزوار على الموقع الآن: ${live?.online ?? 0}`}
                 >
-                  {waOk ? <CheckCircleIcon className="size-5 shrink-0" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
-                  <span className="hidden sm:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>
+                  <span className="relative flex size-2" aria-hidden="true">
+                    {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#c84458]/60 motion-reduce:animate-none" />}
+                    <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#c84458]" : "bg-ink-soft/40")} />
+                  </span>
+                  <span className="font-bold tabular-nums text-ink">{live?.online ?? "—"}</span>
+                  <span className="hidden text-ink-soft sm:inline">زائر الآن</span>
                 </Link>
-              )}
 
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                aria-label="بحث سريع في صفحات اللوحة"
-                className="adm-searchbtn hidden md:inline-flex"
-              >
-                <MagnifyingGlassIcon className="size-4" />
-                بحث سريع
-                <kbd className="rounded-md bg-sand px-1.5 py-0.5 text-[11px] font-medium text-ink-soft" dir="ltr">Ctrl K</kbd>
-              </button>
+                {wa.data ? (
+                  <Link
+                    href="/admin/whatsapp"
+                    title={!waOk && wa.data.last_disconnect ? `آخر انقطاع: ${wa.data.last_disconnect.reason || wa.data.last_disconnect.code}` : "حالة جسر واتساب"}
+                    aria-label={waOk ? "واتساب متصل" : "واتساب غير متصل"}
+                    className={cx("adm-pill !px-2.5 sm:!px-3", waOk ? "" : "adm-pill--warn")}
+                  >
+                    {waOk ? <CheckCircleIcon className="size-5 shrink-0 text-[#8a1d2f]" /> : <ExclamationTriangleIcon className="size-5 shrink-0" />}
+                    <span className="hidden sm:inline">{waOk ? "واتساب متصل" : "واتساب غير متصل"}</span>
+                  </Link>
+                ) : (
+                  <span className="adm-pill !px-2.5 sm:!px-3" aria-busy="true" title="جارٍ التحقق من حالة واتساب">
+                    <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent opacity-50" aria-hidden="true" />
+                    <span className="hidden sm:inline text-ink-soft">جارٍ الفحص</span>
+                  </span>
+                )}
 
-              <a href="/" target="_blank" rel="noreferrer" className="hidden min-h-11 items-center gap-1.5 rounded-xl px-2.5 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-sand hover:text-ink xl:flex">
-                فتح الموقع<ArrowTopRightOnSquareIcon className="size-4" />
-              </a>
+                <span className="mx-0.5 hidden h-6 w-px bg-line md:block" aria-hidden="true" />
+
+                <button
+                  type="button"
+                  onClick={refreshData}
+                  aria-label="تحديث بيانات الصفحة"
+                  title="تحديث بيانات الصفحة"
+                  className="adm-toolbtn hidden sm:inline-flex"
+                >
+                  <ArrowPathIcon className={cx("size-5", refreshing && "animate-spin")} aria-hidden="true" />
+                  <span className="hidden xl:inline">تحديث</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={toggleDensity}
+                  aria-label={density === "compact" ? "التبديل إلى العرض المريح" : "التبديل إلى العرض المضغوط"}
+                  title={density === "compact" ? "العرض الحالي مضغوط — اضغطي للعرض المريح" : "العرض الحالي مريح — اضغطي للعرض المضغوط"}
+                  aria-pressed={density === "compact"}
+                  className="adm-toolbtn hidden md:inline-flex"
+                >
+                  {density === "compact" ? <ArrowsPointingOutIcon className="size-5" aria-hidden="true" /> : <ArrowsPointingInIcon className="size-5" aria-hidden="true" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setPaletteOpen(true)}
+                  aria-label="بحث سريع في صفحات اللوحة"
+                  title="بحث سريع في صفحات اللوحة (Ctrl K)"
+                  className="adm-toolbtn md:!w-auto md:!px-3"
+                >
+                  <MagnifyingGlassIcon className="size-5 md:size-4" aria-hidden="true" />
+                  <span className="hidden md:inline">بحث سريع</span>
+                  <kbd className="hidden bg-transparent px-1 text-[10px] font-semibold text-ink-soft md:inline" dir="ltr">Ctrl K</kbd>
+                </button>
+
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="فتح الموقع"
+                  title="فتح الموقع في تبويب جديد"
+                  className="adm-toolbtn hidden xl:inline-flex"
+                >
+                  <ArrowTopRightOnSquareIcon className="size-5" aria-hidden="true" />
+                  <span>الموقع</span>
+                </a>
+              </div>
             </header>
 
             {/* ——— المحتوى ——— */}

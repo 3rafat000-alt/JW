@@ -53,6 +53,13 @@ export function useResource<T>(fn: () => Promise<T>, deps: unknown[] = [], every
     return () => clearInterval(timer);
   }, [every]);
 
+  // زر «تحديث» في الترويسة: يطلق حدثاً عاماً فيعيد كل الموارد تحديث نفسها.
+  useEffect(() => {
+    const onRefresh = () => setTick((x) => x + 1);
+    window.addEventListener("jw:admin-refresh", onRefresh);
+    return () => window.removeEventListener("jw:admin-refresh", onRefresh);
+  }, []);
+
   const setData = useCallback(
     (d: T | ((prev: T | null) => T)) =>
       setSt((s) => ({
