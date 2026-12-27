@@ -57,7 +57,7 @@ function MapAnchor({ lat, lng }: { lat: number; lng: number }) {
       target="_blank"
       rel="noreferrer"
       dir="ltr"
-      className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-transparent px-3 text-[13px] font-medium text-[#BE123C] transition-colors hover:border-ink hover:text-ink"
+      className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-transparent px-3 text-[13px] font-medium text-[#C4003C] transition-colors hover:border-ink hover:text-ink"
     >
       <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
       {lat.toFixed(5)}, {lng.toFixed(5)}
@@ -293,7 +293,7 @@ export default function VisitorsPage() {
                                 {stats.pages.map(([p, count]) => (
                                   <li key={p} className="inline-flex items-center gap-1.5 border border-line px-2 py-0.5 text-[12.5px]">
                                     <span title={p}>{pathLabel(p)}</span>
-                                    <b className="tabular-nums text-[#BE123C]">×{count}</b>
+                                    <b className="tabular-nums text-[#C4003C]">×{count}</b>
                                   </li>
                                 ))}
                               </ul>

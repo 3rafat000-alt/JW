@@ -166,7 +166,7 @@ export default function AgentPage() {
                   <Badge tone="bronze">{x.reason}</Badge>
                   <span className="text-[12.5px] text-ink-soft">{x.stage_label}</span>
                   <span className="ms-auto text-[12px] text-ink-soft">{x.last_message_at ? fmtAgo(x.last_message_at) : ""}</span>
-                  <Link href="/admin/conversations" className="text-[13px] font-semibold text-[#BE123C] hover:underline">فتح المحادثات ←</Link>
+                  <Link href="/admin/conversations" className="text-[13px] font-semibold text-[#C4003C] hover:underline">فتح المحادثات ←</Link>
                 </li>
               ))}
             </ul>
@@ -241,7 +241,7 @@ export default function AgentPage() {
                     <span className="ms-auto text-[12px] text-ink-soft">{fmtAgo(l.created_at)}</span>
                   </div>
                   {l.summary && <p className="mt-1.5 text-[13px] leading-6 text-ink-soft">{l.summary}</p>}
-                  {l.progress && <p className="mt-1 text-[12.5px] font-medium text-[#BE123C]">{l.progress}</p>}
+                  {l.progress && <p className="mt-1 text-[12.5px] font-medium text-[#C4003C]">{l.progress}</p>}
                 </li>
               ))}
             </ul>

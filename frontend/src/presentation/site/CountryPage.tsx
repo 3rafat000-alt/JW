@@ -49,7 +49,7 @@ export default function CountryPage({ country }: { country: CountryKey }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-6 max-w-xl border-s-2 border-[#E11D48] bg-paper px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
+              <p className="mt-6 max-w-xl border-s-2 border-[#E50046] bg-paper px-4 py-3 text-[0.95rem] leading-[1.9] text-ink-soft">
                 {cfg.areas}
               </p>
             </div>

@@ -125,6 +125,8 @@ export interface CustomerProfile {
   messages_count: number;
   events_count: number;
   geo: { lat: number; lng: number; accuracy?: number | null } | null;
+  nationality?: string | null;
+  gender?: string | null;
   milestones: { key: string; label: string; at: string }[];
   summary: string;
 }

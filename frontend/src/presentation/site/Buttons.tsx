@@ -29,7 +29,7 @@ export function WhatsAppButton({
   const url = waUrl();
   const style =
     variant === "solid"
-      ? "bg-[#E11D48] text-white hover:bg-[#BE123C]"
+      ? "bg-[#E50046] text-white hover:bg-[#C4003C]"
       : variant === "dark"
         ? "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand"
         : "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand";
@@ -99,7 +99,7 @@ export function WhatsAppNumberLine({ source, className = "" }: { source: string;
           e.preventDefault();
           void openWhatsApp(source);
         }}
-        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#BE123C] underline decoration-[#E11D48] underline-offset-4 transition-colors hover:text-[#BE123C]"
+        className="inline-flex min-h-11 items-center px-1.5 font-semibold text-[#C4003C] underline decoration-[#E50046] underline-offset-4 transition-colors hover:text-[#C4003C]"
       >
         {waDisplay}
       </a>

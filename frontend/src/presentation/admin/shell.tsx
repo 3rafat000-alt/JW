@@ -86,7 +86,7 @@ const isActive = (path: string, href: string) => (href === "/admin" ? path === "
 
 function NavCount({ n, label, collapsed }: { n: number; label: string; collapsed?: boolean }) {
   if (!n) return null;
-  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#E11D48] ring-2 ring-paper" />;
+  if (collapsed) return <span aria-hidden="true" className="absolute end-1.5 top-1.5 size-2.5 rounded-full bg-[#E50046] ring-2 ring-paper" />;
   return (
     <span aria-label={`${n} ${label}`} className="adm-count">
       {n > 99 ? "99+" : n}
@@ -488,8 +488,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={`الزوار على الموقع الآن: ${live?.online ?? 0}`}
                 >
                   <span className="relative flex size-2" aria-hidden="true">
-                    {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/60 motion-reduce:animate-none" />}
-                    <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#E11D48]" : "bg-ink-soft/40")} />
+                    {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E50046]/60 motion-reduce:animate-none" />}
+                    <span className={cx("relative inline-flex size-2 rounded-full", live && live.online > 0 ? "bg-[#E50046]" : "bg-ink-soft/40")} />
                   </span>
                   <span className="font-bold tabular-nums text-ink">{live?.online ?? "—"}</span>
                   <span className="hidden text-ink-soft lg:inline">زائر الآن</span>
@@ -520,7 +520,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={autoRefresh ? "إيقاف التحديث التلقائي" : "تشغيل التحديث التلقائي"}
                   title={autoRefresh ? "التحديث التلقائي يعمل (كل 5 ثوانٍ) — اضغطي للإيقاف" : "التحديث التلقائي متوقف — اضغطي للتشغيل"}
                   aria-pressed={autoRefresh}
-                  className={cx("adm-toolbtn adm-toolbtn--sm", autoRefresh && "text-[#BE123C]")}
+                  className={cx("adm-toolbtn adm-toolbtn--sm", autoRefresh && "text-[#C4003C]")}
                 >
                   {autoRefresh ? <PauseIcon className="size-5" aria-hidden="true" /> : <PlayIcon className="size-5" aria-hidden="true" />}
                   <span className="hidden xl:inline">{autoRefresh ? "تلقائي 5ث" : "تلقائي متوقف"}</span>

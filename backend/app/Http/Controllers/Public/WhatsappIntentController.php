@@ -24,6 +24,8 @@ class WhatsappIntentController extends Controller
             'geo_lat' => 'nullable|numeric|between:-90,90',
             'geo_lng' => 'nullable|numeric|between:-180,180',
             'geo_accuracy' => 'nullable|integer|min:0|max:1000000',
+            'nationality' => 'nullable|string|max:60',
+            'gender' => 'nullable|string|in:female,male',
             'page_path' => 'nullable|string|max:200',
         ]);
 
@@ -36,7 +38,12 @@ class WhatsappIntentController extends Controller
             $geo = ['lat' => (float) $d['geo_lat'], 'lng' => (float) $d['geo_lng'], 'accuracy' => $d['geo_accuracy'] ?? null];
         }
 
-        $intents->open($c, $d['visitor_id'] ?? null, $geo, $d['page_path'] ?? null);
+        $profile = array_filter([
+            'nationality' => isset($d['nationality']) ? trim((string) $d['nationality']) : null,
+            'gender' => $d['gender'] ?? null,
+        ], fn ($v) => $v !== null && $v !== '');
+
+        $intents->open($c, $d['visitor_id'] ?? null, $geo, $d['page_path'] ?? null, $profile);
 
         return ['ok' => true, 'expires_in_minutes' => WhatsappIntents::TTL_MINUTES];
     }

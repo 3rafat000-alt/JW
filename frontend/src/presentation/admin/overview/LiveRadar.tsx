@@ -30,7 +30,7 @@ export default function LiveRadar({
     return (
       <div className="flex flex-col items-center gap-3 border border-dashed border-line px-5 py-10 text-center">
         <span className="relative grid size-16 place-items-center border border-line bg-white text-ink-soft" aria-hidden="true">
-          {totalOnline > 0 && <span className="absolute inset-0 animate-ping border border-[#E11D48]/50 motion-reduce:animate-none" />}
+          {totalOnline > 0 && <span className="absolute inset-0 animate-ping border border-[#E50046]/50 motion-reduce:animate-none" />}
           <SignalIcon className="size-8" />
         </span>
         <p className="text-[15px] font-bold text-ink">
@@ -71,8 +71,8 @@ export default function LiveRadar({
               aria-label={`عرض تفاصيل الزائر ${v.id} — ${countryName(v.country)}`}
             >
               <span className="relative flex size-2.5 shrink-0" aria-hidden="true">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/50 motion-reduce:animate-none" />
-                <span className="relative inline-flex size-2.5 rounded-full bg-[#E11D48]" />
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E50046]/50 motion-reduce:animate-none" />
+                <span className="relative inline-flex size-2.5 rounded-full bg-[#E50046]" />
               </span>
               <Flag cc={v.country} />
               <span className="min-w-[6.5rem] font-bold text-ink">{countryName(v.country)}</span>

@@ -5,6 +5,7 @@ import { ConsentManager } from "@/application/tracking/ConsentManager";
 import { LocationSharer } from "@/application/tracking/LocationSharer";
 import { PresenceTracker } from "@/application/tracking/PresenceTracker";
 import { VisitorLocation } from "@/application/tracking/VisitorLocation";
+import { VisitorProfileStore } from "@/application/tracking/VisitorProfile";
 import { LaravelChatRepository } from "@/infrastructure/api/LaravelChatRepository";
 import { LaravelPublicConfigRepository } from "@/infrastructure/api/LaravelPublicConfigRepository";
 import { GtmTrackingGateway } from "@/infrastructure/analytics/GtmTrackingGateway";
@@ -26,6 +27,7 @@ const chatRepository = new LaravelChatRepository(httpClient);
 export const attributionTracker = new AttributionTracker(storage, trackingGateway, API_BASE_URL, () => consentRepository.get());
 export const consentManager = new ConsentManager(consentRepository, trackingGateway, attributionTracker);
 export const visitorLocation = new VisitorLocation(storage);
+export const visitorProfile = new VisitorProfileStore(storage);
 export const presenceTracker = new PresenceTracker(API_BASE_URL, storage);
 /** يطلب الموقع الجغرافي التقريبي ويُسجّله حدثًا منسوبًا للمحادثة الحالية. */
 export const locationSharer = new LocationSharer((params) => attributionTracker.track("geolocation", params));

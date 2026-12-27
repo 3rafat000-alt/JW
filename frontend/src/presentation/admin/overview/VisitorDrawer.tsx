@@ -151,7 +151,7 @@ export default function VisitorDrawer({
                 {pages.map((p) => (
                   <li key={p.path} className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[12.5px]">
                     <span title={p.path}>{pathLabel(p.path)}</span>
-                    <b className="tabular-nums text-[#BE123C]">×{p.count}</b>
+                    <b className="tabular-nums text-[#C4003C]">×{p.count}</b>
                   </li>
                 ))}
               </ul>

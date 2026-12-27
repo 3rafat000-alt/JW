@@ -90,7 +90,7 @@ class CustomerProfile
     /**
      * تحليل كامل: التصنيف، الدفعات، الإحداثيات، الصفحات، الاهتمامات، المحطات الزمنية، وملخص عربي.
      *
-     * @return array{class:string,class_label:string,payments_count:int,paid_total:float,whatsapp_received:bool,whatsapp_received_at:?string,pages:array<int,string>,interests:array<int,string>,messages_count:int,events_count:int,geo:?array{lat:float,lng:float,accuracy:?int},milestones:array<int,array{key:string,label:string,at:string}>,summary:string}
+     * @return array{class:string,class_label:string,payments_count:int,paid_total:float,whatsapp_received:bool,whatsapp_received_at:?string,pages:array<int,string>,interests:array<int,string>,messages_count:int,events_count:int,geo:?array{lat:float,lng:float,accuracy:?int},nationality:?string,gender:?string,milestones:array<int,array{key:string,label:string,at:string}>,summary:string}
      */
     public function analyze(Conversation $c): array
     {
@@ -134,6 +134,19 @@ class CustomerProfile
             'accuracy' => isset($geoEvent->params['geo_accuracy']) ? (int) $geoEvent->params['geo_accuracy'] : null,
         ] : null;
 
+        // الجنسية والجنس اختياريتان، تُقرآن من أحداث السماح بالموقع داخل المحادثة.
+        $nationality = null;
+        $gender = null;
+        foreach ($events->where('event', 'geolocation') as $ge) {
+            $gp = $ge->params ?? [];
+            if ($nationality === null && ! empty($gp['nationality'])) {
+                $nationality = (string) $gp['nationality'];
+            }
+            if ($gender === null && ! empty($gp['gender'])) {
+                $gender = (string) $gp['gender'];
+            }
+        }
+
         $milestones = [];
         $add = function (string $key, string $label, $at) use (&$milestones) {
             if ($at) {
@@ -146,7 +159,7 @@ class CustomerProfile
         $add('payment_1', 'أول دفعة', $payments->get(0)?->occurred_at);
         $add('payment_2', 'الدفعة الثانية — أصبحت VIP', $payments->get(1)?->occurred_at);
 
-        $summary = $this->summary($c, $class, $paymentsCount, $paidTotal, $pages->all(), $interests, $userMessages->count(), $waAt, $geo);
+        $summary = $this->summary($c, $class, $paymentsCount, $paidTotal, $pages->all(), $interests, $userMessages->count(), $waAt, $geo, $nationality, $gender);
 
         return [
             'class' => $class,
@@ -160,6 +173,8 @@ class CustomerProfile
             'messages_count' => $userMessages->count(),
             'events_count' => $events->count(),
             'geo' => $geo,
+            'nationality' => $nationality,
+            'gender' => $gender,
             'milestones' => $milestones,
             'summary' => $summary,
         ];
@@ -170,7 +185,7 @@ class CustomerProfile
      * @param  array<int,string>  $interests
      * @param  ?array{lat:float,lng:float,accuracy:?int}  $geo
      */
-    private function summary(Conversation $c, string $class, int $paymentsCount, float $paidTotal, array $pages, array $interests, int $messagesCount, $waAt, ?array $geo): string
+    private function summary(Conversation $c, string $class, int $paymentsCount, float $paidTotal, array $pages, array $interests, int $messagesCount, $waAt, ?array $geo, ?string $nationality = null, ?string $gender = null): string
     {
         $parts = [];
         $a = $c->attribution ?? [];
@@ -191,6 +206,12 @@ class CustomerProfile
         $parts[] = $waAt ? 'وصلت أول رسالة واتساب '.$waAt->format('H:i') : 'لم تصل بعد إلى واتساب';
         if ($geo) {
             $parts[] = 'شاركت موقعها (' . $geo['lat'] . ', ' . $geo['lng'] . ')';
+        }
+        if ($nationality) {
+            $parts[] = 'الجنسية: '.$nationality;
+        }
+        if ($gender) {
+            $parts[] = 'الجنس: '.($gender === 'female' ? 'أنثى' : 'ذكر');
         }
         if ($paymentsCount > 0) {
             $parts[] = 'الدفعات: '.$paymentsCount.' (الإجمالي '.$paidTotal.')';

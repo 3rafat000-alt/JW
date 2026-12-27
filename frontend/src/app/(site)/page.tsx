@@ -2,6 +2,7 @@ import AssistantCard from "@/presentation/site/AssistantCard";
 import {
   About,
   AssistantIntro,
+  Audiences,
   Faq,
   FinalCta,
   Footer,
@@ -13,12 +14,51 @@ import {
   Privacy,
   Recognition,
   Services,
+  ValueProps,
 } from "@/presentation/site/Sections";
 import SiteProvider from "@/presentation/site/SiteProvider";
+import { homeFaq } from "@/content/faqs";
+
+/** بيانات منظّمة مطابقة لما يظهر فعلاً في الصفحة (المؤسسة، الموقع، والأسئلة الشائعة). */
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://jw.zanjour.com/#organization",
+      name: "نهلى آل شامان",
+      alternateName: "مجلس نهلى الخاص",
+      url: "https://jw.zanjour.com",
+      description:
+        "مجلس خاص للنساء للإصغاء والإرشاد والرقية الشرعية والأسباب المشروعة، مع الشيخة نهلى آل شامان ومساعدة الاستقبال الذكية أمينة.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://jw.zanjour.com/#website",
+      url: "https://jw.zanjour.com",
+      name: "نهلى آل شامان",
+      inLanguage: "ar",
+      publisher: { "@id": "https://jw.zanjour.com/#organization" },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://jw.zanjour.com/#faq",
+      mainEntity: homeFaq.items.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: { "@type": "Answer", text: item.a },
+      })),
+    },
+  ],
+};
 
 export default function Home() {
   return (
     <SiteProvider>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <Header />
       <main>
         <Hero />
@@ -28,7 +68,9 @@ export default function Home() {
           source="home-card"
         />
         <Recognition />
+        <ValueProps />
         <Services />
+        <Audiences />
         <About />
         <Method />
         <Principles />

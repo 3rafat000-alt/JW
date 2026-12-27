@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckCircleIcon, InformationCircleIcon, MapPinIcon, PaperAirplaneIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import type { ChatMessage } from "@/domain/chat/Chat";
-import { attributionTracker, chatUseCases, locationSharer, visitorLocation } from "@/infrastructure/container";
+import { attributionTracker, chatUseCases, locationSharer, visitorLocation, visitorProfile } from "@/infrastructure/container";
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
 import { useSite } from "@/presentation/site/SiteProvider";
 
@@ -145,7 +145,11 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
     setGeoBusy(true);
     setGeoNote(null);
     try {
-      const pos = await locationSharer.request();
+      const prof = visitorProfile.get();
+      const pos = await locationSharer.request({
+        ...(prof?.nationality ? { nationality: prof.nationality } : {}),
+        ...(prof?.gender ? { gender: prof.gender } : {}),
+      });
       visitorLocation.save(pos);
       try {
         sessionStorage.setItem("jw_geo_decision", "granted");
@@ -289,7 +293,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:border md:border-ink"
     >
       <header className="flex items-center gap-3 border-b border-line bg-white px-4 py-3 text-ink">
-        <div className="grid size-11 place-items-center bg-sand text-lg font-semibold text-[#E11D48]" aria-hidden="true">
+        <div className="grid size-11 place-items-center bg-sand text-lg font-semibold text-[#E50046]" aria-hidden="true">
           أ
         </div>
         <div className="min-w-0 flex-1">
@@ -312,11 +316,11 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       </div>
 
       {geoPrompt && token && (
-        <div className="border-b border-line bg-[#FDF2F4] px-4 py-3 text-[0.9rem] leading-6 text-[#BE123C]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
-          <p className="font-semibold">تسمحين لنا بمعرفة موقعك التقريبي؟</p>
-          <p className="mt-0.5 text-calm-deep/85">يساعدنا نعرف منطقتك لخدمتكِ بشكل أقرب، ولا يُشارك مع أحد.</p>
+        <div className="border-b border-line bg-[#FDF2F4] px-4 py-3 text-[0.9rem] leading-6 text-[#C4003C]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
+          <p className="font-semibold">لو تحبين نكون أقرب منكِ 🤍</p>
+          <p className="mt-0.5 text-ink-soft">تسمحين للمتصفح يعرف مدينتكِ التقريبية فقط؟ تبقى بيننا للخدمة، ما تُكتب في رسالتكِ، وما تُشارك مع أحد.</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#E11D48] px-4 font-semibold text-white transition-colors hover:bg-[#BE123C] disabled:opacity-60">
+            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#E50046] px-4 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:opacity-60">
               {geoBusy ? "جارٍ تحديد الموقع…" : "السماح"}
             </button>
             <button type="button" onClick={dismissGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center border border-line bg-transparent px-4 font-medium text-ink transition-colors hover:bg-sand">
@@ -338,13 +342,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
             <div
               className={`max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[1.0rem] leading-relaxed ${
                 m.role === "user"
-                  ? "bg-[#E11D48] text-white"
+                  ? "bg-[#E50046] text-white"
                   : m.role === "owner"
-                    ? "border-s-2 border-[#E11D48] bg-[#FDF2F4]"
+                    ? "border-s-2 border-[#E50046] bg-[#FDF2F4]"
                     : "border border-line bg-[#F1F3F5]"
               }`}
             >
-              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-[#BE123C]">الشيخة نهلى</span>}
+              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-[#C4003C]">الشيخة نهلى</span>}
               {m.content}
             </div>
           </div>
@@ -360,7 +364,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         )}
         {waiting && !typing && <p className="text-center text-[0.95rem] text-ink-soft">سأتابع محادثتك وسيصلك ردّي هنا.</p>}
         {error && (
-          <p role="alert" className="border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-[0.93rem] text-[#BE123C]">
+          <p role="alert" className="border-s-2 border-[#E50046] bg-[#FDF2F4] px-3 py-2 text-[0.93rem] text-[#C4003C]">
             {error}
           </p>
         )}
@@ -387,12 +391,12 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         )}
         {geoReady && (
           <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.83rem] text-ink-soft">
-            <MapPinIcon className="size-4 shrink-0 text-[#BE123C]" aria-hidden="true" />
+            <MapPinIcon className="size-4 shrink-0 text-[#C4003C]" aria-hidden="true" />
             موقعكِ التقريبي يوصل للإدارة مع رسالتكِ لحظة إرسالها على واتساب.
           </p>
         )}
         {config?.whatsapp && !config.whatsapp.connected && (
-          <p className="mb-2 border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#BE123C]">
+          <p className="mb-2 border-s-2 border-[#E50046] bg-[#FDF2F4] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#C4003C]">
             واتساب الشيخة غير متصل الآن — رسالتك ستصل فور عودة الاتصال، وقد يتأخر ظهور التأكيد.
           </p>
         )}
@@ -401,7 +405,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
           onClick={goWhatsApp}
           className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 font-semibold transition-colors ${
             suggest || booking
-              ? "bg-[#E11D48] text-white hover:bg-[#BE123C]"
+              ? "bg-[#E50046] text-white hover:bg-[#C4003C]"
               : "border border-line bg-transparent text-ink hover:bg-sand"
           }`}
         >
@@ -432,7 +436,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
             type="submit"
             disabled={!input.trim() || typing || !token}
             aria-label="إرسال"
-            className="grid size-[52px] shrink-0 place-items-center bg-[#E11D48] text-white transition-colors hover:bg-[#BE123C] disabled:opacity-40"
+            className="grid size-[52px] shrink-0 place-items-center bg-[#E50046] text-white transition-colors hover:bg-[#C4003C] disabled:opacity-40"
           >
             <PaperAirplaneIcon className="size-6 -scale-x-100" />
           </button>

@@ -77,22 +77,41 @@ class OwnerAlerts
         $lines[] = 'المرجع: '.$c->ref_code;
         $lines[] = 'الرسالة: «'.mb_substr(trim($text), 0, 120).'»';
 
-        // الإحداثيات: من حدث السماح بالموقع داخل هذه المحادثة، أو من نفس جلسة المتصفح (visitor_id) إن سمحت قبل بدء المحادثة.
-        $geo = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->orderByDesc('id')->first();
-        if (! $geo) {
+        // الإحداثيات والاختيارات: من أحداث السماح بالموقع داخل هذه المحادثة، أو من نفس جلسة المتصفح (visitor_id).
+        $geoEvents = TrackingEvent::where('conversation_id', $c->id)->where('event', 'geolocation')->orderByDesc('id')->get();
+        if ($geoEvents->isEmpty()) {
             $visitorId = TrackingEvent::where('conversation_id', $c->id)->whereNotNull('visitor_id')->value('visitor_id');
             if ($visitorId) {
-                $geo = TrackingEvent::where('visitor_id', $visitorId)->where('event', 'geolocation')->orderByDesc('id')->first();
+                $geoEvents = TrackingEvent::where('visitor_id', $visitorId)->where('event', 'geolocation')->orderByDesc('id')->get();
             }
         }
-        $gp = $geo?->params ?? [];
-        if (isset($gp['geo_lat'], $gp['geo_lng']) && is_numeric($gp['geo_lat']) && is_numeric($gp['geo_lng'])) {
+        $geoParams = $geoEvents->map(fn ($e) => $e->params ?? [])->all();
+        $gp = collect($geoParams)->first(fn ($p) => isset($p['geo_lat'], $p['geo_lng']) && is_numeric($p['geo_lat']) && is_numeric($p['geo_lng'])) ?? [];
+        if (isset($gp['geo_lat'], $gp['geo_lng'])) {
             $lat = (float) $gp['geo_lat'];
             $lng = (float) $gp['geo_lng'];
             $acc = isset($gp['geo_accuracy']) ? ' (دقة ±'.$gp['geo_accuracy'].' م)' : '';
             $lines[] = '';
             $lines[] = "📍 الموقع التقريبي: {$lat}, {$lng}{$acc}";
             $lines[] = "🗺️ الموقع على Google Earth: https://earth.google.com/web/@{$lat},{$lng},0a,1500d,35y,0h,0t,0r";
+        }
+        $profile = [];
+        foreach ($geoParams as $p) {
+            if (empty($profile['nationality']) && ! empty($p['nationality'])) {
+                $profile['nationality'] = (string) $p['nationality'];
+            }
+            if (empty($profile['gender']) && ! empty($p['gender'])) {
+                $profile['gender'] = (string) $p['gender'];
+            }
+        }
+        if ($profile) {
+            $lines[] = '';
+            if (! empty($profile['nationality'])) {
+                $lines[] = '🌍 الجنسية: '.$profile['nationality'];
+            }
+            if (! empty($profile['gender'])) {
+                $lines[] = '👤 الجنس: '.($profile['gender'] === 'female' ? 'أنثى' : 'ذكر');
+            }
         }
 
         // آخر 6 حركات على الموقع قبل وصولها لواتساب.

@@ -17,10 +17,11 @@ import {
 import { BRAND } from "@/domain/brand/Brand";
 import type { FaqItem } from "@/domain/consultation/Faq";
 import type { ServiceDoor } from "@/domain/consultation/ServiceDoor";
-import { assistant, about, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro } from "@/content/home";
+import { assistant, about, audiences, finalCta, footerLinks, hero, method, principles, privacy, recognition, serviceDoors, servicesIntro, valueProps } from "@/content/home";
 import { homeFaq, prepare } from "@/content/faqs";
 import { ChatButton, WhatsAppButton, WhatsAppNumberLine } from "@/presentation/site/Buttons";
 import { Ornament, SectionShell, SectionHeading } from "@/presentation/site/Layout";
+import MobileNav from "@/presentation/site/MobileNav";
 import Reveal from "@/presentation/site/Reveal";
 
 /* ——————————————————————————————— */
@@ -36,7 +37,8 @@ const DOOR_ICONS: Record<ServiceDoor["icon"], typeof SparklesIcon> = {
 
 const NAV = [
   { href: "#services", label: "الأقسام" },
-  { href: "#about", label: "عنّي" },
+  { href: "#values", label: "لماذا نهلى" },
+  { href: "#about", label: "عن الشيخة" },
   { href: "#method", label: "كيف نبدأ" },
   { href: "#faq", label: "أسئلة شائعة" },
 ];
@@ -44,9 +46,9 @@ const NAV = [
 /* 1 — الترويسة */
 export function Header() {
   return (
-    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-ink bg-ivory">
+    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-line bg-white/95">
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
-        <Link href="/" aria-label={BRAND.name} className="flex items-center">
+        <Link href="/" aria-label={BRAND.name} className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-nahla-light.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
         </Link>
@@ -55,13 +57,20 @@ export function Header() {
             <a
               key={item.href}
               href={item.href}
-              className="text-[1rem] font-medium text-ink-soft transition-colors hover:text-ink hover:underline hover:decoration-bronze hover:underline-offset-4"
+              className="text-[0.97rem] font-medium text-ink-soft transition-colors hover:text-[#E50046]"
             >
               {item.label}
             </a>
           ))}
         </nav>
-        <WhatsAppButton label="واتساب" source="header" className="!hidden !min-h-[44px] !px-5 !text-[0.95rem] sm:!inline-flex" />
+        <div className="flex items-center gap-2">
+          <WhatsAppButton
+            label="واتساب"
+            source="header"
+            className="!hidden !min-h-[44px] !px-5 !text-[0.95rem] sm:!inline-flex"
+          />
+          <MobileNav />
+        </div>
       </div>
     </header>
   );
@@ -70,16 +79,16 @@ export function Header() {
 /* ترويسة الصفحات الداخلية */
 export function PageHeader({ source }: { source: string }) {
   return (
-    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-ink bg-ivory">
+    <header className="sticky top-0 z-[var(--jw-z-header)] border-b border-line bg-white/95">
       <div className="jw-shell flex h-[4.5rem] items-center justify-between gap-4">
-        <Link href="/" aria-label={BRAND.name} className="flex items-center">
+        <Link href="/" aria-label={BRAND.name} className="flex shrink-0 items-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-nahla-light.svg" alt={BRAND.name} width={150} height={40} className="h-10 w-auto" />
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="hidden min-h-11 items-center rounded-xl px-3.5 text-[0.95rem] font-medium text-ink-soft transition-colors hover:bg-sand hover:text-ink sm:inline-flex"
+            className="hidden min-h-11 items-center px-3.5 text-[0.95rem] font-medium text-ink-soft transition-colors hover:text-[#E50046] sm:inline-flex"
           >
             الرئيسية
           </Link>
@@ -93,36 +102,64 @@ export function PageHeader({ source }: { source: string }) {
 /* 2 — البداية */
 export function Hero() {
   return (
-    <section id="top" className="relative bg-ivory pb-14 pt-10 md:pb-20 md:pt-16">
-      <div className="jw-shell relative grid items-center gap-12 md:grid-cols-[1.15fr_.85fr] md:gap-16">
-        <div className="unfold">
-          <span className="jw-eyebrow mb-4">{hero.eyebrow}</span>
-          <h1 className="display text-[2rem] md:text-[3.2rem]">{hero.title}</h1>
-          <p className="mt-5 max-w-xl text-[1.02rem] leading-[1.9] text-ink-soft md:text-[1.08rem]">{hero.lead}</p>
-          <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-            <WhatsAppButton label={hero.primary} source="hero" />
-            <WhatsAppNumberLine source="hero_number" />
-          </div>
-          <p className="mt-5 flex items-start gap-2 text-[0.9rem] leading-7 text-ink-soft">
-            <LockClosedIcon className="mt-1 size-4 shrink-0 text-bronze-deep" aria-hidden="true" />
-            {hero.note}
-          </p>
-        </div>
+    <section id="top" className="relative bg-white pb-0 pt-10 md:pt-16">
+      <div className="jw-shell">
+        <div className="grid items-center gap-10 md:grid-cols-[1.08fr_.92fr] md:gap-16">
+          <div className="unfold">
+            <span className="jw-eyebrow mb-5">{hero.eyebrow}</span>
+            <h1 className="display text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.22]">{hero.title}</h1>
+            <p className="mt-5 max-w-xl text-[1.05rem] leading-[1.95] text-ink-soft">{hero.lead}</p>
 
-        <div className="relative">
-          <div className="relative mx-auto w-full max-w-[330px]">
-            <div className="overflow-hidden border border-ink bg-white p-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/brand/portrait-nahla.jpg"
-                alt={about.imageAlt}
-                width={400}
-                height={500}
-                className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
-              />
+            <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+              <WhatsAppButton label={hero.primary} source="hero" />
+              <ChatButton label={hero.secondary} source="hero_secondary" />
+            </div>
+            <WhatsAppNumberLine source="hero_number" className="mt-4 !text-[0.93rem]" />
+
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[0.9rem] font-medium text-ink-soft">
+              {hero.pillars.map((pillar) => (
+                <li key={pillar} className="flex items-center gap-1.5">
+                  <CheckIcon className="size-4 shrink-0 text-[#E50046]" aria-hidden="true" />
+                  {pillar}
+                </li>
+              ))}
+            </ul>
+
+            <p className="mt-4 flex items-start gap-2 text-[0.9rem] leading-7 text-ink-soft">
+              <LockClosedIcon className="mt-1 size-4 shrink-0 text-[#E50046]" aria-hidden="true" />
+              {hero.note}
+            </p>
+          </div>
+
+          <div className="relative">
+            <div className="relative mx-auto w-full max-w-[350px]">
+              <div className="absolute -bottom-4 -start-4 hidden h-28 w-28 bg-[#E50046]/10 sm:block" aria-hidden="true" />
+              <figure className="relative overflow-hidden border border-line bg-white p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/brand/portrait-nahla.jpg"
+                  alt={about.imageAlt}
+                  width={400}
+                  height={500}
+                  className="aspect-[4/5] w-full object-cover object-[50%_18%] grayscale"
+                />
+                <figcaption className="flex items-center justify-between gap-2 border-t border-line px-1 pt-2.5 text-[0.82rem] text-ink-soft">
+                  <span className="font-semibold text-ink">الشيخة نهلى آل شامان</span>
+                  <span>مجلس خاص للنساء</span>
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>
+
+        <ul className="mt-12 grid gap-px border-y border-line bg-line sm:grid-cols-3">
+          {hero.pillars.map((pillar) => (
+            <li key={pillar} className="flex items-center justify-center gap-2 bg-white px-4 py-4 text-center text-[0.95rem] font-semibold text-ink">
+              <CheckIcon className="size-4 shrink-0 text-[#E50046]" aria-hidden="true" />
+              {pillar}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -141,7 +178,7 @@ export function Recognition() {
             <Reveal as="li" key={item} delay={i * 60} className="border-b border-line">
               <div className="flex items-start gap-4 py-5">
                 <span
-                  className="mt-1.5 grid size-8 shrink-0 place-items-center border border-ink bg-ivory text-[0.9rem] font-semibold text-[#BE123C]"
+                  className="mt-1.5 grid size-8 shrink-0 place-items-center border border-ink bg-ivory text-[0.9rem] font-semibold text-[#C4003C]"
                   aria-hidden="true"
                 >
                   {i + 1}
@@ -152,6 +189,84 @@ export function Recognition() {
           ))}
         </ul>
       </div>
+    </SectionShell>
+  );
+}
+
+/* 3.5 — لماذا مجلس نهلى */
+const VALUE_ICONS: Record<string, typeof SparklesIcon> = {
+  listening: ChatBubbleLeftEllipsisIcon,
+  ruqya: SparklesIcon,
+  honesty: ShieldCheckIcon,
+  steps: CheckIcon,
+};
+
+export function ValueProps() {
+  return (
+    <SectionShell id="values" tone="sand">
+      <SectionHeading eyebrow={valueProps.eyebrow} title={valueProps.title} lead={valueProps.lead} />
+      <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {valueProps.items.map((item, i) => {
+          const Icon = VALUE_ICONS[item.key] ?? SparklesIcon;
+          return (
+            <Reveal as="li" key={item.key} delay={i * 60} className="flex h-full flex-col border border-line bg-paper p-6">
+              <span className="grid size-11 place-items-center border border-line bg-ivory text-[#E50046]" aria-hidden="true">
+                <Icon className="size-5" />
+              </span>
+              <h3 className="mt-5 text-[1.15rem] font-semibold leading-snug text-ink">{item.title}</h3>
+              <p className="mt-2 leading-[1.9] text-ink-soft">{item.body}</p>
+            </Reveal>
+          );
+        })}
+      </ul>
+    </SectionShell>
+  );
+}
+
+/* 3.6 — لمن هذا المجلس */
+const AUDIENCE_ICONS: Record<string, typeof SparklesIcon> = {
+  "/s/jalab-alhabib": HeartIcon,
+  "/s/alsulh-bayn-alzawjayn": HomeModernIcon,
+  "/s/taateel-alzawaj": MoonIcon,
+  "/s/alruqya-alshariya": SparklesIcon,
+};
+
+export function Audiences() {
+  return (
+    <SectionShell id="audiences">
+      <SectionHeading eyebrow={audiences.eyebrow} title={audiences.title} lead={audiences.lead} />
+      <ul className="mt-10 grid gap-5 md:grid-cols-2">
+        {audiences.items.map((a, i) => {
+          const Icon = AUDIENCE_ICONS[a.href] ?? HeartIcon;
+          return (
+            <Reveal
+              as="li"
+              key={a.href}
+              delay={i * 60}
+              className="flex h-full flex-col justify-between border border-line bg-paper p-6 transition-colors hover:border-[#E50046]"
+            >
+              <div>
+                <div className="flex items-center gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center border border-line bg-ivory text-[#E50046]" aria-hidden="true">
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="text-[0.82rem] font-semibold text-[#E50046]">
+                    <span className="tabular-nums" dir="ltr">0{i + 1}</span> · {a.label}
+                  </span>
+                </div>
+                <p className="mt-4 text-[1.08rem] leading-[1.9] text-ink">{a.need}</p>
+              </div>
+              <Link
+                href={a.href}
+                className="mt-5 inline-flex min-h-11 items-center gap-2 text-[0.97rem] font-semibold text-[#E50046] hover:underline"
+              >
+                {a.cta}
+                <span aria-hidden="true">←</span>
+              </Link>
+            </Reveal>
+          );
+        })}
+      </ul>
     </SectionShell>
   );
 }
@@ -178,14 +293,14 @@ export function Services() {
             <Reveal as="li" key={door.href} delay={i * 50}>
               <Link
                 href={door.href}
-                className="group flex h-full flex-col border border-line bg-paper p-6 transition-colors duration-200 hover:border-[#E11D48] hover:bg-[#F1F3F5]"
+                className="group flex h-full flex-col border border-line bg-paper p-6 transition-colors duration-200 hover:border-[#E50046] hover:bg-[#F1F3F5]"
               >
-                <span className="grid size-12 place-items-center border border-ink bg-[#F1F3F5] text-ink transition-colors group-hover:border-[#E11D48] group-hover:bg-[#E11D48] group-hover:text-white">
+                <span className="grid size-12 place-items-center border border-ink bg-[#F1F3F5] text-ink transition-colors group-hover:border-[#E50046] group-hover:bg-[#E50046] group-hover:text-white">
                   <Icon className="size-6" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 text-[1.2rem] font-semibold leading-snug text-ink group-hover:text-[#E11D48]">{door.title}</h3>
+                <h3 className="mt-4 text-[1.2rem] font-semibold leading-snug text-ink group-hover:text-[#E50046]">{door.title}</h3>
                 <p className="mt-2 flex-1 text-[1rem] leading-[1.85] text-ink-soft">{door.body}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-[#BE123C] group-hover:text-[#E11D48]">
+                <span className="mt-5 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-[#C4003C] group-hover:text-[#E50046]">
                   التفاصيل
                   <span aria-hidden="true" className="transition-transform duration-300 group-hover:-translate-x-1">←</span>
                 </span>
@@ -251,7 +366,7 @@ export function Method() {
       <ol className="mt-10 max-w-3xl">
         {method.steps.map((step, i) => (
           <Reveal as="li" key={step.title} delay={i * 60} className="grid gap-4 border-t border-line py-7 last:border-b md:grid-cols-[3.5rem_1fr]">
-            <span className="grid size-11 place-items-center bg-[#E11D48] text-[1.1rem] font-semibold text-white" aria-hidden="true">
+            <span className="grid size-11 place-items-center bg-[#E50046] text-[1.1rem] font-semibold text-white" aria-hidden="true">
               {i + 1}
             </span>
             <div>
@@ -285,8 +400,8 @@ export function Principles() {
             ))}
           </ul>
         </Reveal>
-        <Reveal delay={80} className="border-t-2 border-[#E11D48] bg-paper p-6 md:p-7">
-          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-[#BE123C]">
+        <Reveal delay={80} className="border-t-2 border-[#E50046] bg-paper p-6 md:p-7">
+          <h3 className="flex items-center gap-2.5 text-[1.25rem] font-semibold text-[#C4003C]">
             <XMarkIcon className="size-6" aria-hidden="true" />
             {principles.doesnt.title}
           </h3>
@@ -310,7 +425,7 @@ export function Privacy() {
     <SectionShell>
       <div className="grid gap-10 md:grid-cols-[.9fr_1.5fr] md:gap-16">
         <div>
-          <span className="mb-5 grid size-14 place-items-center border border-line bg-white text-[#E11D48]">
+          <span className="mb-5 grid size-14 place-items-center border border-line bg-white text-[#E50046]">
             <LockClosedIcon className="size-7" aria-hidden="true" />
           </span>
           <SectionHeading eyebrow={privacy.eyebrow} title={privacy.title} lead={privacy.lead} />
@@ -344,12 +459,12 @@ export function AssistantIntro() {
             ))}
           </ul>
           <div className="mt-8">
-            <ChatButton label={assistant.cta} source="assistant_section" className="!bg-[#E11D48] !text-white hover:!bg-[#BE123C]" />
+            <ChatButton label={assistant.cta} source="assistant_section" className="!bg-[#E50046] !text-white hover:!bg-[#C4003C]" />
           </div>
         </div>
         <div className="border border-ink bg-paper p-6 md:p-7" aria-label="مثال على المحادثة">
           <div className="mb-5 flex items-center gap-3 border-b border-ink pb-4">
-            <div className="grid size-11 place-items-center bg-sand font-semibold text-[#E11D48]" aria-hidden="true">أ</div>
+            <div className="grid size-11 place-items-center bg-sand font-semibold text-[#E50046]" aria-hidden="true">أ</div>
             <div className="leading-tight">
               <p className="font-semibold">أمينة</p>
               <p className="text-sm text-ink-soft">مساعدة الشيخة نهلى · تسمعكِ الآن</p>
@@ -357,7 +472,7 @@ export function AssistantIntro() {
           </div>
           <div className="space-y-4 text-[1rem]">
             <p className="w-fit max-w-[88%] border border-line bg-ivory px-4 py-3">هلا والله فيج 🤍 قولي لي وش اللي مضايقكِ، وأنا سامعتكِ.</p>
-            <p className="ms-auto w-fit max-w-[88%] bg-[#E11D48] px-4 py-3 text-white">أحس إن حياتي متعطّلة من سنة وما أعرف من وين أبدأ.</p>
+            <p className="ms-auto w-fit max-w-[88%] bg-[#E50046] px-4 py-3 text-white">أحس إن حياتي متعطّلة من سنة وما أعرف من وين أبدأ.</p>
             <p className="w-fit max-w-[88%] border border-line bg-ivory px-4 py-3">أفهمكِ… خليني أسمعكِ أولاً، ونرتّب الخطوة الأولى معاً بهدوء.</p>
           </div>
         </div>
@@ -385,11 +500,11 @@ export function Faq({
         <div className="mt-8 border-y border-line">
           {items.map((item) => (
             <details key={item.q} className="group border-b border-line py-1 last:border-b-0">
-              <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 text-[1.1rem] font-semibold [&::-webkit-details-marker]:hidden">
+              <summary className="flex min-h-[64px] cursor-pointer list-none items-center justify-between gap-4 text-[1.08rem] font-semibold text-ink transition-colors hover:text-[#E50046] [&::-webkit-details-marker]:hidden">
                 {item.q}
-                <ChevronDownIcon className="size-5 shrink-0 text-bronze-deep transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
+                <ChevronDownIcon className="size-5 shrink-0 text-[#E50046] transition-transform duration-300 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <p className="pb-5 pe-8 leading-[1.9] text-ink-soft">{item.a}</p>
+              <p className="pb-5 pe-8 leading-[1.95] text-ink-soft">{item.a}</p>
             </details>
           ))}
         </div>
@@ -435,13 +550,14 @@ export function FinalCta() {
       <div className="jw-shell relative">
         <Ornament className="mx-auto mb-8 max-w-xs opacity-80" />
         <div className="mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 bg-[#E11D48] px-4 py-1 text-[0.85rem] font-semibold text-white">
+          <span className="inline-flex items-center gap-2 bg-[#E50046] px-4 py-1 text-[0.85rem] font-semibold text-white">
             {finalCta.eyebrow}
           </span>
           <h2 className="display mt-4 text-[1.9rem] md:text-[2.5rem]">{finalCta.title}</h2>
           <p className="mt-5 text-[1.1rem] leading-[1.9] text-ink-soft">{finalCta.body}</p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <WhatsAppButton label={finalCta.primary} source="final_cta" />
+            <ChatButton label={finalCta.secondary} source="final_cta_secondary" />
           </div>
         </div>
       </div>
@@ -452,24 +568,34 @@ export function FinalCta() {
 /* 13 — التذييل */
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-white pb-28 pt-6 text-ink-soft md:pb-12">
+    <footer className="border-t border-line bg-sand/60 pb-28 pt-10 text-ink-soft md:pb-12">
       <div className="jw-shell">
-        <div className="thread !bg-none border-t border-line" aria-hidden="true" />
-        <div className="flex flex-col gap-6 pt-8 md:flex-row md:items-start md:justify-between">
+        <div className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
           <div>
-            <p className="text-[1.3rem] font-semibold text-ink">{BRAND.name}</p>
+            <p className="text-[1.35rem] font-semibold text-ink">{BRAND.name}</p>
             <p className="mt-1 text-ink-soft">{BRAND.tagline}</p>
+            <p className="mt-4 max-w-md text-[0.95rem] leading-[1.9] text-ink-soft">
+              مجلس خاص للنساء: إصغاء صادق، ورقية شرعية وأسباب مشروعة، بسرّية تامة — بلا وعود ولا ضغط.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <WhatsAppButton label="واتساب" source="footer" className="!min-h-11 !px-5 !text-[0.95rem]" />
+              <ChatButton label="احكي لي هنا" source="footer" className="!min-h-11 !px-5 !text-[0.95rem]" />
+            </div>
           </div>
-          <nav aria-label="روابط التذييل" className="flex flex-wrap gap-x-6 gap-y-2">
+          <nav aria-label="روابط التذييل" className="flex flex-wrap content-start gap-x-6 gap-y-1 md:justify-end">
             {footerLinks.map((link) => (
-              <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center px-1 hover:text-ink">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center px-1 text-[0.96rem] transition-colors hover:text-[#E50046]"
+              >
                 {link.label}
               </Link>
             ))}
           </nav>
         </div>
-        <p className="mt-8 max-w-3xl text-[0.93rem] leading-[1.9] text-ink-muted">{BRAND.disclaimer}</p>
-        <p className="mt-6 text-[0.9rem] text-ink-muted">© {new Date().getFullYear()} {BRAND.name}. جميع الحقوق محفوظة.</p>
+        <p className="mt-8 max-w-3xl border-t border-line pt-6 text-[0.9rem] leading-[1.9] text-ink-muted">{BRAND.disclaimer}</p>
+        <p className="mt-4 text-[0.88rem] text-ink-muted">© {new Date().getFullYear()} {BRAND.name}. جميع الحقوق محفوظة.</p>
       </div>
     </footer>
   );

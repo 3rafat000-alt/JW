@@ -2,30 +2,54 @@
 
 import { useEffect, useState } from "react";
 import { CheckCircleIcon, MapPinIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { locationSharer, visitorLocation } from "@/infrastructure/container";
+import { attributionTracker, locationSharer, visitorLocation, visitorProfile } from "@/infrastructure/container";
 import type { StoredGeo } from "@/application/tracking/VisitorLocation";
+import { NATIONALITY_SUGGESTIONS } from "@/application/tracking/VisitorProfile";
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
 
 const PROMPT_KEY = "jw_geo_prompt";
 
 /**
- * عند أول زيارة: سؤال هادئ وواضح للسماح بقراءة الموقع التقريبي من المتصفح.
- * الإحداثيات تُحفظ للإدارة فقط وتُرسل مع معلومات وصول الزبونة إلى واتساب الشيخة — لا تُكتب داخل الرسالة.
+ * عند أول زيارة: سؤال هادئ بلطف للسماح بقراءة الموقع التقريبي من المتصفح،
+ * مع اختيارين اختياريين (الجنسية والجنس) يبقيان في متصفح الزائرة فقط.
+ * لا تُكتب هذه المعلومات داخل رسالة واتساب ولا تُشارك مع أي جهة.
  */
 export default function VisitorGeoPrompt({
   onOpenWhatsApp,
 }: {
-  onOpenWhatsApp: (geo: StoredGeo) => void;
+  onOpenWhatsApp: (geo: StoredGeo | null) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<StoredGeo | null>(null);
+  const [nationality, setNationality] = useState("");
+  const [gender, setGender] = useState("");
+
+  function trackProfile(nat: string, gen: string) {
+    attributionTracker.track("geolocation", {
+      target: "profile",
+      ...(nat.trim() ? { nationality: nat.trim() } : {}),
+      ...(gen ? { gender: gen } : {}),
+    });
+  }
+
+  function persistProfile(nextNat = nationality, nextGen = gender, track = true) {
+    const before = visitorProfile.get();
+    const after = visitorProfile.save({ nationality: nextNat, gender: nextGen });
+    if (track && (before?.nationality !== after.nationality || before?.gender !== after.gender)) {
+      trackProfile(after.nationality ?? "", after.gender ?? "");
+    }
+  }
 
   useEffect(() => {
+    const profile = visitorProfile.get();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (profile?.nationality) setNationality(profile.nationality);
+    if (profile?.gender) setGender(profile.gender);
+
     if (!locationSharer.isSupported()) return;
     const existing = visitorLocation.get();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (existing) { setSaved(existing); return; }
     let decided: string | null = null;
     try {
@@ -42,7 +66,12 @@ export default function VisitorGeoPrompt({
     setBusy(true);
     setError(null);
     try {
-      const pos = await locationSharer.request();
+      persistProfile(nationality, gender, false);
+      const extra = {
+        ...(nationality.trim() ? { nationality: nationality.trim() } : {}),
+        ...(gender ? { gender } : {}),
+      };
+      const pos = await locationSharer.request(extra);
       const stored = visitorLocation.save(pos);
       setSaved(stored);
     } catch (e) {
@@ -53,6 +82,7 @@ export default function VisitorGeoPrompt({
   }
 
   function dismiss() {
+    persistProfile();
     try {
       sessionStorage.setItem(PROMPT_KEY, "dismissed");
     } catch {
@@ -67,12 +97,12 @@ export default function VisitorGeoPrompt({
   const lng = saved?.lng.toFixed(5);
 
   return (
-    <div className="fixed inset-0 z-[45] flex items-end justify-center bg-black/65 p-3 sm:items-center sm:p-6" role="presentation">
+    <div className="fixed inset-0 z-[45] flex items-end justify-center bg-black/35 p-3 sm:items-center sm:p-6" role="presentation">
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="geo-title"
-        className="relative w-full max-w-md border border-ink bg-paper p-5 pt-6 sm:p-6"
+        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto border border-line bg-paper p-5 pt-6 sm:p-6"
       >
         <button
           type="button"
@@ -85,22 +115,22 @@ export default function VisitorGeoPrompt({
 
         {saved ? (
           <>
-            <span className="grid size-12 place-items-center border border-line bg-white text-[#E11D48]">
+            <span className="grid size-12 place-items-center border border-line bg-white text-[#E50046]">
               <CheckCircleIcon className="size-7" aria-hidden="true" />
             </span>
-            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">تم تحديد موقعكِ التقريبي 🤍</h2>
+            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">شكراً لثقتكِ 🤍</h2>
             <p className="mt-2 text-[15px] leading-7 text-ink-soft">
-              الإحداثيات: <b dir="ltr" className="text-ink">{lat}, {lng}</b>
+              وصلني موقعكِ التقريبي فقط: <b dir="ltr" className="text-ink">{lat}, {lng}</b>
               {saved.accuracy ? ` (دقة ±${saved.accuracy} م)` : ""}
             </p>
-            <p className="mt-1 text-[14px] leading-6 text-ink-soft">
-              موقعكِ يصل للإدارة مع طلبكِ فقط عندما تراسلين الشيخة على واتساب — لا يُكتب داخل رسالتكِ ولا يُشارك مع أي جهة أخرى.
+            <p className="mt-1 text-[14px] leading-7 text-ink-soft">
+              يبقى هذا بيننا للخدمة فقط — لا يُكتب داخل رسالتكِ على واتساب، ولا يُشارك مع أي جهة. وتقدرين تكمّلين براحتكِ.
             </p>
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => { onOpenWhatsApp(saved); setOpen(false); }}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#E11D48] px-5 font-semibold text-white transition-colors hover:bg-[#BE123C]"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C]"
               >
                 <WhatsAppIcon />
                 كمّلي على واتساب الآن
@@ -112,15 +142,62 @@ export default function VisitorGeoPrompt({
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center border border-line bg-white text-[#E11D48]">
+            <span className="grid size-12 place-items-center border border-line bg-white text-[#E50046]">
               <MapPinIcon className="size-7" aria-hidden="true" />
             </span>
-            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">أهلاً فيج 🤍 وين موقعكِ تقريباً؟</h2>
+            <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">قبل ما نبدأ… شيء بسيط يقرّبنا منكِ 🤍</h2>
             <p className="mt-2 text-[15px] leading-7 text-ink-soft">
-              نطلب الإحداثيات التقريبية من متصفحكِ حتى نخدمكِ بشكل أقرب، وتصل للإدارة مع طلبكِ لحظة مراسلتنا على واتساب — لا تُكتب داخل الرسالة ولا تُشارك مع أحد. يمكنكِ الرفض ومتابعة الموقع كاملاً.
+              لو تحبين، سمّحي للمتصفح يعرف <b className="text-ink">مدينتكِ التقريبية فقط</b> — حتى نكون أقرب لكِ ونستقبلكِ كما يليق بكِ. وإذا ارتحتِ، اختاري جنسيتكِ وجنسكِ؛ كلها اختيارية وما أحد يجبركِ على شيء.
             </p>
+            <p className="mt-2 text-[14px] leading-7 text-ink-muted">
+              وهذه اللمسة تبقى بيننا: ما تُكتب في رسالتكِ على واتساب، وما تُشارك مع أي جهة — ولو ما حبّيتِ تشاركينها، تكمّلين عادي جداً وبالراحة.
+            </p>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="jw-nationality" className="mb-1.5 block text-[13px] font-semibold text-ink">
+                  الجنسية <span className="font-normal text-ink-muted">(اختياري)</span>
+                </label>
+                <input
+                  id="jw-nationality"
+                  type="text"
+                  list="jw-nationalities"
+                  maxLength={60}
+                  value={nationality}
+                  onChange={(e) => setNationality(e.target.value)}
+                  onBlur={() => persistProfile()}
+                  placeholder="مثال: كويتية"
+                  className="adm-input"
+                  autoComplete="country-name"
+                />
+                <datalist id="jw-nationalities">
+                  {NATIONALITY_SUGGESTIONS.map((n) => (
+                    <option key={n} value={n} />
+                  ))}
+                </datalist>
+              </div>
+              <div>
+                <label htmlFor="jw-gender" className="mb-1.5 block text-[13px] font-semibold text-ink">
+                  الجنس <span className="font-normal text-ink-muted">(اختياري)</span>
+                </label>
+                <select
+                  id="jw-gender"
+                  value={gender}
+                  onChange={(e) => {
+                    setGender(e.target.value);
+                    persistProfile(nationality, e.target.value);
+                  }}
+                  className="adm-input"
+                >
+                  <option value="">أفضّل عدم الذكر</option>
+                  <option value="female">أنثى</option>
+                  <option value="male">ذكر</option>
+                </select>
+              </div>
+            </div>
+
             {error && (
-              <p role="alert" className="mt-3 border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-[14px] leading-6 text-[#BE123C]">
+              <p role="alert" className="mt-3 border-s-2 border-[#E50046] bg-[#FFF1F4] px-3 py-2 text-[14px] leading-6 text-[#C4003C]">
                 {error}
               </p>
             )}
@@ -129,7 +206,7 @@ export default function VisitorGeoPrompt({
                 type="button"
                 onClick={allow}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#E11D48] px-5 font-semibold text-white transition-colors hover:bg-[#BE123C] disabled:opacity-60"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:opacity-60"
               >
                 <MapPinIcon className="size-5" aria-hidden="true" />
                 {busy ? "جارٍ تحديد الموقع…" : "السماح بتحديد موقعي"}

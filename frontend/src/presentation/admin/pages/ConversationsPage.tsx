@@ -523,6 +523,8 @@ function InfoTab({
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">إجمالي المدفوع</dt><dd className="font-semibold tabular-nums">{prof.paid_total}</dd></div>
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">رسائل الزبونة</dt><dd className="font-semibold tabular-nums">{prof.messages_count}</dd></div>
             <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">أحداث مسجّلة</dt><dd className="font-semibold tabular-nums">{prof.events_count}</dd></div>
+            {prof.nationality && <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الجنسية</dt><dd className="font-semibold">{prof.nationality}</dd></div>}
+            {prof.gender && <div className="flex justify-between gap-2 border-b border-line/60 py-1"><dt className="text-ink-soft">الجنس</dt><dd className="font-semibold">{prof.gender === "female" ? "أنثى" : "ذكر"}</dd></div>}
           </dl>
           {prof.interests.length > 0 && (
             <p className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[13px]">

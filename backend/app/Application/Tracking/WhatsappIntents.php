@@ -24,8 +24,9 @@ class WhatsappIntents
      * تسجيل نية جديدة وربطها بمحادثة الموقع (إن وُجدت).
      *
      * @param  array{lat?:?float,lng?:?float,accuracy?:?int}  $geo
+     * @param  array{nationality?:?string,gender?:?string}  $profile
      */
-    public function open(?Conversation $c, ?string $visitorId = null, array $geo = [], ?string $pagePath = null): WhatsappIntent
+    public function open(?Conversation $c, ?string $visitorId = null, array $geo = [], ?string $pagePath = null, array $profile = []): WhatsappIntent
     {
         $this->prune();
         $lat = isset($geo['lat']) && is_numeric($geo['lat']) ? (float) $geo['lat'] : null;
@@ -37,7 +38,7 @@ class WhatsappIntents
             $geo['accuracy'] = $g['accuracy'] ?? null;
         }
 
-        return WhatsappIntent::create([
+        $intent = WhatsappIntent::create([
             'conversation_id' => $c?->id,
             'session_token' => $c?->session_token,
             'visitor_id' => $visitorId,
@@ -47,6 +48,25 @@ class WhatsappIntents
             'page_path' => $pagePath ? mb_substr($pagePath, 0, 200) : null,
             'created_at' => now(),
         ]);
+
+        // الجنسية والجنس الاختياريان يُحفظان كحدث تتبّع مرتبط بالمحادثة (لا تغيير على مخطط قاعدة البيانات).
+        if ($c && (! empty($profile['nationality']) || ! empty($profile['gender']))) {
+            $exists = TrackingEvent::where('conversation_id', $c->id)
+                ->where('event', 'geolocation')
+                ->where('params->target', 'profile')
+                ->exists();
+            if (! $exists) {
+                $this->tracking->event('geolocation', $c, array_merge([
+                    'target' => 'profile',
+                    'source' => 'whatsapp_intent',
+                ], array_filter([
+                    'nationality' => $profile['nationality'] ?? null,
+                    'gender' => $profile['gender'] ?? null,
+                ], fn ($v) => $v !== null && $v !== '')), $c->session_token);
+            }
+        }
+
+        return $intent;
     }
 
     /** أحدث نية غير مستعملة خلال النافذة الزمنية — تُحجز ذرّيًا حتى لا تلتقطها رسالتان معًا. */

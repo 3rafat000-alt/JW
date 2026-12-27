@@ -6,35 +6,36 @@
    ========================================================================= */
 :root {
   color-scheme: light;
-  /* ----- Palette — Light Neutral ----- */
-  --jw-ivory: #f7f8fa;
+  /* ----- Palette — Light Neutral (Zanjour) ----- */
+  --jw-ivory: #ffffff;
   --jw-ivory-deep: #ffffff;
-  --jw-sand: #f1f3f5;
-  --jw-sand-deep: #e5e7eb;
+  --jw-sand: #f7f7f8;
+  --jw-sand-deep: #f0f1f3;
   --jw-paper: #ffffff;
 
-  --jw-ink: #111318;
-  --jw-ink-soft: #4b5563;
-  --jw-ink-muted: #6b7280;
+  --jw-ink: #18181b;
+  --jw-ink-soft: #666873;
+  --jw-ink-muted: #8a8c96;
 
-  --jw-line: #e5e7eb;
-  --jw-line-soft: #eef0f3;
+  --jw-line: #e7e7ea;
+  --jw-line-soft: #f0f1f3;
 
-  /* اللون المميز الوحيد (10%): عنّابي يجذب العين للزر والنقطة المهمة */
-  --jw-accent: #E11D48;
-  --jw-accent-deep: #BE123C;
-  --jw-accent-soft: #BE123C;
-  --jw-accent-wash: #fdf2f4;
+  /* اللون المميز الوحيد (10%): عنّابي زنجور يجذب العين للزر والنقطة المهمة */
+  --jw-accent: #E50046;
+  --jw-accent-deep: #C4003C;
+  --jw-accent-soft: #C4003C;
+  --jw-accent-wash: #fff1f4;
 
   /* أسماء قديمة محفوظة للتوافق مع المكوّنات — كلها محايدة أو اللون المميز */
   --jw-bronze: var(--jw-accent);
-  --jw-bronze-deep: #BE123C;
-  --jw-gold: #BE123C;
-  --jw-olive: #15803d;
-  --jw-olive-deep: #166534;
+  --jw-bronze-deep: #C4003C;
+  --jw-gold: #C4003C;
+  --jw-olive: #16a34a;
+  --jw-olive-deep: #15803d;
   --jw-olive-wash: #f0fdf4;
   --jw-rose: var(--jw-accent);
   --jw-danger: #dc2626;
+  --jw-success: #16a34a;
 
   /* ----- Semantic aliases ----- */
   --jw-surface: var(--jw-ivory);

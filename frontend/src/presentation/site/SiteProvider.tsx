@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicConfig } from "@/domain/chat/Chat";
 import type { ConsentState } from "@/domain/tracking/Tracking";
 import { assistantDisplayName } from "@/domain/brand/Brand";
-import { API_BASE_URL, attributionTracker, chatUseCases, consentManager, getPublicConfig, presenceTracker, visitorLocation } from "@/infrastructure/container";
+import { API_BASE_URL, attributionTracker, chatUseCases, consentManager, getPublicConfig, presenceTracker, visitorLocation, visitorProfile } from "@/infrastructure/container";
 import ChatWidget from "@/presentation/chat/ChatWidget";
 import ConsentBanner from "@/presentation/site/ConsentBanner";
 import ReturningBanner from "@/presentation/site/ReturningBanner";
@@ -138,10 +138,13 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
             try { return sessionStorage.getItem("jw_visitor"); } catch { return null; }
           })();
           const geo = visitorLocation.get();
+          const profile = visitorProfile.get();
           const payload = {
             session_token: token,
             ...(visitorId ? { visitor_id: visitorId } : {}),
             ...(geo ? { geo_lat: geo.lat, geo_lng: geo.lng, ...(geo.accuracy != null ? { geo_accuracy: geo.accuracy } : {}) } : {}),
+            ...(profile?.nationality ? { nationality: profile.nationality } : {}),
+            ...(profile?.gender ? { gender: profile.gender } : {}),
             page_path: window.location.pathname,
           };
           try {

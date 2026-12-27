@@ -45,7 +45,7 @@ function Delta({ cur, prev, suffix = "" }: { cur: number; prev: number | undefin
   const up = pct > 0;
   const Icon = up ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#BE123C]" : "text-ink-soft")}>
+    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#C4003C]" : "text-ink-soft")}>
       <Icon className="size-3.5" aria-hidden="true" />
       <span dir="ltr">{up ? "+" : ""}{pct}%</span>
       <span className="font-normal text-ink-soft">كانت {num(prev)}{suffix}</span>
@@ -173,7 +173,7 @@ export default function OverviewPage() {
         subtitle={`كيف تتحوّل الزيارات إلى محادثات ثم إلى واتساب — بفترة ${fmtRange(range)} (${spanDays(range.from, range.to)} يوماً). كل الأرقام حيّة من الموقع.`}
         actions={
           <span className="inline-flex items-center gap-2 text-[12px] font-medium text-ink-soft" role="status" aria-live="polite">
-            {loading && stats ? (<><Spinner className="size-3.5" />جارٍ التحديث…</>) : (<><span className="size-2 rounded-full bg-[#E11D48]" aria-hidden="true" />تحديث تلقائي كل 5 ثوانٍ</>)}
+            {loading && stats ? (<><Spinner className="size-3.5" />جارٍ التحديث…</>) : (<><span className="size-2 rounded-full bg-[#E50046]" aria-hidden="true" />تحديث تلقائي كل 5 ثوانٍ</>)}
           </span>
         }
       />
@@ -204,8 +204,8 @@ export default function OverviewPage() {
               <span className="inline-flex items-center gap-2.5">
                 {num(live?.online ?? 0)}
                 <span className="relative flex size-2.5" aria-hidden="true">
-                  {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E11D48]/60 motion-reduce:animate-none" />}
-                  <span className={cx("relative inline-flex size-2.5 rounded-full", live && live.online > 0 ? "bg-[#E11D48]" : "bg-ink-soft/40")} />
+                  {live && live.online > 0 && <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#E50046]/60 motion-reduce:animate-none" />}
+                  <span className={cx("relative inline-flex size-2.5 rounded-full", live && live.online > 0 ? "bg-[#E50046]" : "bg-ink-soft/40")} />
                 </span>
               </span>
             }
@@ -402,7 +402,7 @@ export default function OverviewPage() {
               href={l.href}
               className="flex min-h-[3.75rem] items-center gap-3 border border-line px-3.5 py-2.5 text-ink transition-colors hover:border-[var(--adm-accent)] hover:bg-[#F1F3F5]"
             >
-              <span className="grid size-9 shrink-0 place-items-center border border-line bg-white text-[#BE123C]"><l.Icon className="size-5" /></span>
+              <span className="grid size-9 shrink-0 place-items-center border border-line bg-white text-[#C4003C]"><l.Icon className="size-5" /></span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold leading-tight text-ink">{l.label}</span>
                 <span className="mt-0.5 block text-[12px] leading-tight text-ink-soft">{l.desc}</span>

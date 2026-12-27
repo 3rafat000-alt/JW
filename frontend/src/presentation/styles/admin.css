@@ -20,10 +20,10 @@
   --adm-text: #0F172A;
   --adm-muted: #64748B;
   /* ——— 10%: اللون الدلالي الأساسي ——— */
-  --adm-accent: #E11D48;
-  --adm-accent-soft: #BE123C;
-  --adm-accent-deep: #9F1239;
-  --adm-accent-wash: rgba(225, 29, 72, 0.08);
+  --adm-accent: #E50046;
+  --adm-accent-soft: #C4003C;
+  --adm-accent-deep: #9F0030;
+  --adm-accent-wash: rgba(229, 0, 70, 0.08);
   --adm-success: #15803D;
   --adm-success-wash: rgba(22, 163, 74, 0.10);
   --adm-warning: #B45309;
@@ -399,7 +399,7 @@
 }
 .adm-badge--neutral { background: var(--adm-surface-2); color: #374151; border-color: var(--adm-line); }
 .adm-badge--calm, .adm-badge--success { background: var(--adm-success-wash); color: #166534; border-color: rgba(22, 163, 74, 0.3); }
-.adm-badge--bronze { background: var(--adm-accent-wash); color: #BE123C; border-color: rgba(225, 29, 72, 0.3); }
+.adm-badge--bronze { background: var(--adm-accent-wash); color: #C4003C; border-color: rgba(225, 29, 72, 0.3); }
 .adm-badge--warning { background: var(--adm-warning-wash); color: #92400e; border-color: rgba(217, 119, 6, 0.3); }
 .adm-badge--danger, .adm-badge--error { background: var(--adm-danger-wash); color: #991b1b; border-color: rgba(220, 38, 38, 0.3); }
 .adm-badge--ink { background: var(--adm-text); color: #ffffff; }

@@ -218,7 +218,7 @@ export default function SettingsPage() {
               <b className="text-ink">رقم واتساب أزرار الموقع (تلقائي):</b>{" "}
               {wa.data?.state === "connected" && wa.data.phone ? (
                 <>
-                  <b dir="ltr" className="text-[#BE123C]">+{String(wa.data.phone).replace(/\D+/g, "")}</b> — مأخوذ من الجسر المرتبط حالياً، ولا يحتاج إدخالاً يدوياً.
+                  <b dir="ltr" className="text-[#C4003C]">+{String(wa.data.phone).replace(/\D+/g, "")}</b> — مأخوذ من الجسر المرتبط حالياً، ولا يحتاج إدخالاً يدوياً.
                 </>
               ) : (
                 <>الجسر غير متصل الآن؛ تُستخدم آخر قيمة محفوظة <b dir="ltr">{String(form.whatsapp_number || "—")}</b> حتى إعادة الربط. الرقم يُضبط تلقائياً من صفحة «ربط واتساب».</>
@@ -454,7 +454,7 @@ export default function SettingsPage() {
                 </div>
 
                 {voiceMsg && (
-                  <p role="alert" className="mt-3 border-s-2 border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 py-2 text-[13px] leading-6 text-[#BE123C]">
+                  <p role="alert" className="mt-3 border-s-2 border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 py-2 text-[13px] leading-6 text-[#C4003C]">
                     {voiceMsg}
                   </p>
                 )}
@@ -505,7 +505,7 @@ export default function SettingsPage() {
                 <b>{form.handoff_after_messages} رسائل</b>
               </li>
             </ul>
-            <p className="mt-4 flex gap-2 rounded-xl bg-[var(--adm-accent-wash)] px-3 py-2.5 text-[13px] leading-6 text-[#BE123C]">
+            <p className="mt-4 flex gap-2 rounded-xl bg-[var(--adm-accent-wash)] px-3 py-2.5 text-[13px] leading-6 text-[#C4003C]">
               <Cog6ToothIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               عند وصول زبونة جديدة على واتساب، تُرسل رسالة المعلومات الأنيقة تلقائياً إلى «رقم تنبيهات المالكة» أعلاه — مع الإحداثيات إن شاركتها الزبونة ومسار زيارتها.
             </p>

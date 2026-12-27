@@ -11,7 +11,7 @@ export class LocationSharer {
     return typeof navigator !== "undefined" && "geolocation" in navigator;
   }
 
-  request(): Promise<GeoPosition> {
+  request(extra?: Record<string, unknown>): Promise<GeoPosition> {
     return new Promise((resolve, reject) => {
       if (!this.isSupported()) {
         reject(new Error("هذا المتصفح لا يدعم تحديد الموقع."));
@@ -24,7 +24,7 @@ export class LocationSharer {
             lng: Number(pos.coords.longitude.toFixed(5)),
             accuracy: Math.round(pos.coords.accuracy),
           };
-          this.emit({ target: "geolocation", geo_lat: geo.lat, geo_lng: geo.lng, geo_accuracy: geo.accuracy });
+          this.emit({ target: "geolocation", geo_lat: geo.lat, geo_lng: geo.lng, geo_accuracy: geo.accuracy, ...(extra ?? {}) });
           resolve(geo);
         },
         (err) => {
