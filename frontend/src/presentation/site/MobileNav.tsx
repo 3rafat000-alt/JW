@@ -46,7 +46,7 @@ export default function MobileNav() {
             type="button"
             aria-label="إغلاق القائمة"
             tabIndex={-1}
-            className="fixed inset-0 top-[4.5rem] z-[var(--jw-z-header)] cursor-default bg-black/30"
+            className="fixed inset-0 top-[4.5rem] z-[44] cursor-default bg-black/30"
             onClick={() => setOpen(false)}
           />
           <div
@@ -55,7 +55,7 @@ export default function MobileNav() {
             tabIndex={-1}
             role="dialog"
             aria-label="قائمة التنقل"
-            className="fixed inset-x-0 top-[4.5rem] z-[calc(var(--jw-z-header)+1)] border-b border-line bg-paper px-5 pb-6 pt-4 outline-none"
+            className="fixed inset-x-0 top-[4.5rem] z-[46] border-b border-line bg-paper px-5 pb-6 pt-4 outline-none"
           >
             <nav aria-label="التنقل الرئيسي للجوال">
               <ul className="divide-y divide-line">
