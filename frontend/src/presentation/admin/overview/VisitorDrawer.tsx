@@ -79,7 +79,7 @@ export default function VisitorDrawer({
         role="dialog"
         aria-modal="true"
         aria-label={`تفاصيل الزائر ${v.id}`}
-        className="fixed inset-y-0 end-0 z-[85] flex w-full max-w-xl flex-col border-s border-[var(--adm-line-strong)] bg-[#0b0b0b] text-ink"
+        className="fixed inset-y-0 end-0 z-[85] flex w-full max-w-xl flex-col border-s border-[var(--adm-line-strong)] bg-white text-ink"
       >
         <header className="flex shrink-0 items-center gap-3 border-b border-line px-5 py-4">
           <Flag cc={v.country} />
@@ -98,7 +98,7 @@ export default function VisitorDrawer({
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5">
           {/* حالة الإذن والإحداثيات */}
-          <section className={v.geo ? "border border-line bg-[#111110] p-4" : "border border-dashed border-line p-4"}>
+          <section className={v.geo ? "border border-line bg-white p-4" : "border border-dashed border-line p-4"}>
             <h3 className="mb-2 flex items-center gap-2 text-[14px] font-bold text-ink">
               <MapPinIcon className="size-5 text-[var(--adm-accent-soft)]" aria-hidden="true" />
               حالة الإذن والإحداثيات
@@ -151,7 +151,7 @@ export default function VisitorDrawer({
                 {pages.map((p) => (
                   <li key={p.path} className="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-[12.5px]">
                     <span title={p.path}>{pathLabel(p.path)}</span>
-                    <b className="tabular-nums text-[#FB7185]">×{p.count}</b>
+                    <b className="tabular-nums text-[#BE123C]">×{p.count}</b>
                   </li>
                 ))}
               </ul>

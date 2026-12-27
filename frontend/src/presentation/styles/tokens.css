@@ -1,38 +1,40 @@
 /* =========================================================================
    Brand Tokens — «مجلس نهلى الخاص» — نهلى آل شامان
-   هوية داكنة فاخرة حادّة: أسود عميق + أبيض ناصع + رمادي هادئ + لون مميز واحد (عنّابي).
-   توزيع اللون المطبَّق: 60% أسود/فحمي عميق · 30% أبيض/رمادي محايد · 10% عنّابي للجذب.
-   لا تدرّجات لونية، بلا ظلال، حواف حادّة وتباين عالٍ.
+   هوية فاتحة حادّة: أبيض ناصع + رمادي عادل + حبر داكن + لون مميز واحد (عنّابي).
+   توزيع اللون المطبَّق: 60% أبيض/فضي فاتح · 30% أسطح رمادية خفيفة · 10% عنّابي للجذب.
+   بلا تدرّجات لونية، بلا ظلال ثقيلة، حواف حادّة وتباين عالٍ.
    ========================================================================= */
 :root {
-  /* ----- Palette — Dark Luxury Neutral ----- */
-  --jw-ivory: #0b0b0b;
-  --jw-ivory-deep: #111110;
-  --jw-sand: #151514;
-  --jw-sand-deep: #1e1e1c;
-  --jw-paper: #121211;
+  color-scheme: light;
+  /* ----- Palette — Light Neutral ----- */
+  --jw-ivory: #f7f8fa;
+  --jw-ivory-deep: #ffffff;
+  --jw-sand: #f1f3f5;
+  --jw-sand-deep: #e5e7eb;
+  --jw-paper: #ffffff;
 
-  --jw-ink: #f6f4ef;
-  --jw-ink-soft: #aaa8a2;
-  --jw-ink-muted: #7e7c77;
+  --jw-ink: #111318;
+  --jw-ink-soft: #4b5563;
+  --jw-ink-muted: #6b7280;
 
-  --jw-line: #2c2c29;
-  --jw-line-soft: #20201e;
+  --jw-line: #e5e7eb;
+  --jw-line-soft: #eef0f3;
 
-  /* اللون المميز الوحيد (10%): عنّابي فاخر يجذب العين للزر والنقطة المهمة */
-  --jw-accent: #c84458;
-  --jw-accent-deep: #a52b40;
-  --jw-accent-wash: #2a1519;
+  /* اللون المميز الوحيد (10%): عنّابي يجذب العين للزر والنقطة المهمة */
+  --jw-accent: #E11D48;
+  --jw-accent-deep: #BE123C;
+  --jw-accent-soft: #BE123C;
+  --jw-accent-wash: #fdf2f4;
 
   /* أسماء قديمة محفوظة للتوافق مع المكوّنات — كلها محايدة أو اللون المميز */
   --jw-bronze: var(--jw-accent);
-  --jw-bronze-deep: #e36a7e;
-  --jw-gold: #e36a7e;
-  --jw-olive: var(--jw-accent);
-  --jw-olive-deep: var(--jw-accent-deep);
-  --jw-olive-wash: #1b1417;
+  --jw-bronze-deep: #BE123C;
+  --jw-gold: #BE123C;
+  --jw-olive: #15803d;
+  --jw-olive-deep: #166534;
+  --jw-olive-wash: #f0fdf4;
   --jw-rose: var(--jw-accent);
-  --jw-danger: #e36a7e;
+  --jw-danger: #dc2626;
 
   /* ----- Semantic aliases ----- */
   --jw-surface: var(--jw-ivory);

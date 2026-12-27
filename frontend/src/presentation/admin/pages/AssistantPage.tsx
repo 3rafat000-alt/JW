@@ -98,7 +98,7 @@ export default function AssistantPage() {
               {form.rules.map((r, i) => (
                 <li key={i} className="flex gap-2">
                   <input value={r} aria-label={`قاعدة ${i + 1}`} onChange={(e) => set("rules", form.rules.map((x, j) => (j === i ? e.target.value : x)))} className={inputCls} />
-                  <button type="button" onClick={() => set("rules", form.rules.filter((_, j) => j !== i))} aria-label="حذف القاعدة" className="grid size-11 shrink-0 place-items-center rounded-xl border border-line text-danger hover:bg-[#f6e6e2]">
+                  <button type="button" onClick={() => set("rules", form.rules.filter((_, j) => j !== i))} aria-label="حذف القاعدة" className="grid size-11 shrink-0 place-items-center rounded-xl border border-line text-danger hover:bg-[#FEF2F2]">
                     <TrashIcon className="size-5" />
                   </button>
                 </li>

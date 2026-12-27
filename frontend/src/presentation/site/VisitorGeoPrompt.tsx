@@ -85,7 +85,7 @@ export default function VisitorGeoPrompt({
 
         {saved ? (
           <>
-            <span className="grid size-12 place-items-center border border-white/20 bg-white text-black">
+            <span className="grid size-12 place-items-center border border-line bg-white text-[#E11D48]">
               <CheckCircleIcon className="size-7" aria-hidden="true" />
             </span>
             <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">تم تحديد موقعكِ التقريبي 🤍</h2>
@@ -100,7 +100,7 @@ export default function VisitorGeoPrompt({
               <button
                 type="button"
                 onClick={() => { onOpenWhatsApp(saved); setOpen(false); }}
-                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#c84458] px-5 font-semibold text-white transition-colors hover:bg-[#a52b40]"
+                className="inline-flex min-h-[52px] items-center justify-center gap-2.5 bg-[#E11D48] px-5 font-semibold text-white transition-colors hover:bg-[#BE123C]"
               >
                 <WhatsAppIcon />
                 كمّلي على واتساب الآن
@@ -112,7 +112,7 @@ export default function VisitorGeoPrompt({
           </>
         ) : (
           <>
-            <span className="grid size-12 place-items-center border border-white/20 bg-white text-black">
+            <span className="grid size-12 place-items-center border border-line bg-white text-[#E11D48]">
               <MapPinIcon className="size-7" aria-hidden="true" />
             </span>
             <h2 id="geo-title" className="mt-3 text-[1.2rem] font-semibold text-ink">أهلاً فيج 🤍 وين موقعكِ تقريباً؟</h2>
@@ -120,7 +120,7 @@ export default function VisitorGeoPrompt({
               نطلب الإحداثيات التقريبية من متصفحكِ حتى نخدمكِ بشكل أقرب، وتصل للإدارة مع طلبكِ لحظة مراسلتنا على واتساب — لا تُكتب داخل الرسالة ولا تُشارك مع أحد. يمكنكِ الرفض ومتابعة الموقع كاملاً.
             </p>
             {error && (
-              <p role="alert" className="mt-3 border-s-2 border-[#c84458] bg-[#2a1519] px-3 py-2 text-[14px] leading-6 text-[#f0b3bd]">
+              <p role="alert" className="mt-3 border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-[14px] leading-6 text-[#BE123C]">
                 {error}
               </p>
             )}
@@ -129,7 +129,7 @@ export default function VisitorGeoPrompt({
                 type="button"
                 onClick={allow}
                 disabled={busy}
-                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#c84458] px-5 font-semibold text-white transition-colors hover:bg-[#a52b40] disabled:opacity-60"
+                className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 bg-[#E11D48] px-5 font-semibold text-white transition-colors hover:bg-[#BE123C] disabled:opacity-60"
               >
                 <MapPinIcon className="size-5" aria-hidden="true" />
                 {busy ? "جارٍ تحديد الموقع…" : "السماح بتحديد موقعي"}

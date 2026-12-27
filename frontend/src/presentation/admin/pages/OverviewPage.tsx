@@ -33,7 +33,7 @@ import {
 import type { LiveVisitor } from "@/lib/live-store";
 
 function Skeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={cx("block animate-pulse bg-[#1c1c1a]", className)} />;
+  return <span aria-hidden="true" className={cx("block animate-pulse bg-[#F1F3F5]", className)} />;
 }
 
 /** نسبة التغيّر عن الفترة السابقة (سهم + إشارة + كلمة، لا لون وحده). */
@@ -45,7 +45,7 @@ function Delta({ cur, prev, suffix = "" }: { cur: number; prev: number | undefin
   const up = pct > 0;
   const Icon = up ? ArrowUpIcon : ArrowDownIcon;
   return (
-    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#FB7185]" : "text-ink-soft")}>
+    <p className={cx("mt-1 flex items-center gap-1 text-[12px] font-medium", up ? "text-[#BE123C]" : "text-ink-soft")}>
       <Icon className="size-3.5" aria-hidden="true" />
       <span dir="ltr">{up ? "+" : ""}{pct}%</span>
       <span className="font-normal text-ink-soft">كانت {num(prev)}{suffix}</span>
@@ -272,7 +272,7 @@ export default function OverviewPage() {
               <span className="mb-1 block text-[12px] font-semibold text-ink-soft">مرحلة القمع</span>
               <span className="inline-flex min-h-[2.75rem] items-center gap-2 border border-[var(--adm-accent)] bg-[var(--adm-accent-wash)] px-3 text-[12.5px] font-semibold text-ink">
                 {stageLabel}
-                <button type="button" onClick={() => setStage("all")} aria-label="إلغاء فلترة المرحلة" className="grid size-6 place-items-center hover:bg-white/10"><XMarkIcon className="size-4" /></button>
+                <button type="button" onClick={() => setStage("all")} aria-label="إلغاء فلترة المرحلة" className="grid size-6 place-items-center hover:bg-black/5"><XMarkIcon className="size-4" /></button>
               </span>
             </div>
           )}
@@ -400,9 +400,9 @@ export default function OverviewPage() {
             <Link
               key={l.href}
               href={l.href}
-              className="flex min-h-[3.75rem] items-center gap-3 border border-line px-3.5 py-2.5 text-ink transition-colors hover:border-[var(--adm-accent)] hover:bg-[#171716]"
+              className="flex min-h-[3.75rem] items-center gap-3 border border-line px-3.5 py-2.5 text-ink transition-colors hover:border-[var(--adm-accent)] hover:bg-[#F1F3F5]"
             >
-              <span className="grid size-9 shrink-0 place-items-center border border-line bg-[#0e0e0d] text-[#FB7185]"><l.Icon className="size-5" /></span>
+              <span className="grid size-9 shrink-0 place-items-center border border-line bg-white text-[#BE123C]"><l.Icon className="size-5" /></span>
               <span className="min-w-0">
                 <span className="block text-[14px] font-semibold leading-tight text-ink">{l.label}</span>
                 <span className="mt-0.5 block text-[12px] leading-tight text-ink-soft">{l.desc}</span>

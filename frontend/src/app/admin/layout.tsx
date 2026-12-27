@@ -19,7 +19,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "مساحة نهلى", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#2f5d50" };
+export const viewport: Viewport = { themeColor: "#f7f8fa" };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (

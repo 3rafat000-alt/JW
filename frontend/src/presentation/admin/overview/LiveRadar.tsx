@@ -29,7 +29,7 @@ export default function LiveRadar({
     const activeNow = inRange(new Date().toISOString(), bounds);
     return (
       <div className="flex flex-col items-center gap-3 border border-dashed border-line px-5 py-10 text-center">
-        <span className="relative grid size-16 place-items-center border border-line bg-[#111110] text-ink-soft" aria-hidden="true">
+        <span className="relative grid size-16 place-items-center border border-line bg-white text-ink-soft" aria-hidden="true">
           {totalOnline > 0 && <span className="absolute inset-0 animate-ping border border-[#E11D48]/50 motion-reduce:animate-none" />}
           <SignalIcon className="size-8" />
         </span>
@@ -67,7 +67,7 @@ export default function LiveRadar({
             <button
               type="button"
               onClick={() => onOpen(v)}
-              className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 py-3 text-start transition-colors hover:bg-[#121211]"
+              className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5 py-3 text-start transition-colors hover:bg-[#F1F3F5]"
               aria-label={`عرض تفاصيل الزائر ${v.id} — ${countryName(v.country)}`}
             >
               <span className="relative flex size-2.5 shrink-0" aria-hidden="true">

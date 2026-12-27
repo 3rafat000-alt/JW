@@ -13,14 +13,14 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
     <section aria-label="ابدئي المحادثة" className="bg-ivory pb-12 md:pb-16">
       <div className="jw-shell">
         <div className="border border-ink bg-paper">
-          <div className="flex items-center gap-3 border-b border-line bg-[#171716] px-5 py-4 text-white">
-            <span className="grid size-12 shrink-0 place-items-center bg-white text-[1.2rem] font-bold text-black" aria-hidden="true">
+          <div className="flex items-center gap-3 border-b border-line bg-[#F1F3F5] px-5 py-4 text-ink">
+            <span className="grid size-12 shrink-0 place-items-center bg-sand text-[1.2rem] font-bold text-[#E11D48]" aria-hidden="true">
               أ
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[1.05rem] font-semibold leading-tight">{assistantName}</p>
-              <p className="flex items-center gap-1.5 text-[0.86rem] text-white/70">
-                <span className="inline-block size-2 bg-[#c84458]" aria-hidden="true" />
+              <p className="flex items-center gap-1.5 text-[0.86rem] text-ink-soft">
+                <span className="inline-block size-2 bg-[#E11D48]" aria-hidden="true" />
                 مساعدة الشيخة نهلى · تسمعكِ الآن
               </p>
             </div>
@@ -52,7 +52,7 @@ export default function AssistantCard({ topic, chips, source }: { topic: string;
               <button
                 type="button"
                 onClick={() => openChat(source, { topic })}
-                className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-[#c84458] px-6 text-[1.02rem] font-semibold text-white transition-colors hover:bg-[#a52b40]"
+                className="mt-5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 bg-[#E11D48] px-6 text-[1.02rem] font-semibold text-white transition-colors hover:bg-[#BE123C]"
               >
                 <ChatBubbleLeftEllipsisIcon className="size-6" aria-hidden="true" />
                 احكي لي هنا بهدوء

@@ -288,35 +288,35 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
       aria-label={`محادثة مع ${assistantName}`}
       className="fixed inset-0 z-[var(--jw-z-chat)] flex flex-col bg-ivory md:inset-auto md:bottom-6 md:end-6 md:h-[640px] md:max-h-[calc(100dvh-3rem)] md:w-[400px] md:border md:border-ink"
     >
-      <header className="flex items-center gap-3 border-b border-line bg-[#111110] px-4 py-3 text-white">
-        <div className="grid size-11 place-items-center bg-white text-lg font-semibold text-black" aria-hidden="true">
+      <header className="flex items-center gap-3 border-b border-line bg-white px-4 py-3 text-ink">
+        <div className="grid size-11 place-items-center bg-sand text-lg font-semibold text-[#E11D48]" aria-hidden="true">
           أ
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold leading-tight">{assistantName}</p>
-          <p className="truncate text-sm leading-tight text-white/70">مساعدة الشيخة نهلى · أسمعكِ الآن</p>
+          <p className="truncate text-sm leading-tight text-ink-soft">مساعدة الشيخة نهلى · أسمعكِ الآن</p>
         </div>
         <button
           type="button"
           onClick={() => onOpenChange(false)}
           aria-label="إغلاق المحادثة"
-          className="grid size-11 place-items-center transition-colors hover:bg-white/10"
+          className="grid size-11 place-items-center transition-colors hover:bg-sand"
         >
           <XMarkIcon className="size-6" />
         </button>
       </header>
 
-      <div className="flex items-start gap-2 border-b border-line bg-[#111110] px-4 py-2.5 text-[0.9rem] leading-snug text-ink-soft">
+      <div className="flex items-start gap-2 border-b border-line bg-white px-4 py-2.5 text-[0.9rem] leading-snug text-ink-soft">
         <InformationCircleIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
         <span>{QUIET_NOTE}</span>
       </div>
 
       {geoPrompt && token && (
-        <div className="border-b border-line bg-[#2a1519] px-4 py-3 text-[0.9rem] leading-6 text-[#f0b3bd]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
+        <div className="border-b border-line bg-[#FDF2F4] px-4 py-3 text-[0.9rem] leading-6 text-[#BE123C]" role="region" aria-label="السماح بالوصول للموقع الجغرافي">
           <p className="font-semibold">تسمحين لنا بمعرفة موقعك التقريبي؟</p>
           <p className="mt-0.5 text-calm-deep/85">يساعدنا نعرف منطقتك لخدمتكِ بشكل أقرب، ولا يُشارك مع أحد.</p>
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#c84458] px-4 font-semibold text-white transition-colors hover:bg-[#a52b40] disabled:opacity-60">
+            <button type="button" onClick={allowGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center bg-[#E11D48] px-4 font-semibold text-white transition-colors hover:bg-[#BE123C] disabled:opacity-60">
               {geoBusy ? "جارٍ تحديد الموقع…" : "السماح"}
             </button>
             <button type="button" onClick={dismissGeo} disabled={geoBusy} className="inline-flex min-h-11 flex-1 items-center justify-center border border-line bg-transparent px-4 font-medium text-ink transition-colors hover:bg-sand">
@@ -326,7 +326,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         </div>
       )}
       {geoNote && (
-        <p className="border-b border-line bg-[#111110] px-4 py-2 text-[0.88rem] text-ink-soft" role="status">
+        <p className="border-b border-line bg-white px-4 py-2 text-[0.88rem] text-ink-soft" role="status">
           {geoNote}
         </p>
       )}
@@ -338,20 +338,20 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
             <div
               className={`max-w-[85%] whitespace-pre-wrap px-4 py-2.5 text-[1.0rem] leading-relaxed ${
                 m.role === "user"
-                  ? "bg-[#c84458] text-white"
+                  ? "bg-[#E11D48] text-white"
                   : m.role === "owner"
-                    ? "border-s-2 border-[#c84458] bg-[#2a1519]"
-                    : "border border-line bg-[#151514]"
+                    ? "border-s-2 border-[#E11D48] bg-[#FDF2F4]"
+                    : "border border-line bg-[#F1F3F5]"
               }`}
             >
-              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-[#f0b3bd]">الشيخة نهلى</span>}
+              {m.role === "owner" && <span className="mb-0.5 block text-sm font-semibold text-[#BE123C]">الشيخة نهلى</span>}
               {m.content}
             </div>
           </div>
         ))}
         {typing && (
           <div className="flex justify-end" aria-label="جارٍ الكتابة">
-            <div className="flex gap-1 border border-line bg-[#151514] px-4 py-3.5">
+            <div className="flex gap-1 border border-line bg-[#F1F3F5] px-4 py-3.5">
               {[0, 1, 2].map((i) => (
                 <span key={i} className="size-2 animate-pulse rounded-full bg-ink-soft" style={{ animationDelay: `${i * 180}ms` }} />
               ))}
@@ -360,7 +360,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         )}
         {waiting && !typing && <p className="text-center text-[0.95rem] text-ink-soft">سأتابع محادثتك وسيصلك ردّي هنا.</p>}
         {error && (
-          <p role="alert" className="border-s-2 border-[#c84458] bg-[#2a1519] px-3 py-2 text-[0.93rem] text-[#f0b3bd]">
+          <p role="alert" className="border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-[0.93rem] text-[#BE123C]">
             {error}
           </p>
         )}
@@ -387,12 +387,12 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
         )}
         {geoReady && (
           <p className="mb-2 flex items-center justify-center gap-1.5 text-center text-[0.83rem] text-ink-soft">
-            <MapPinIcon className="size-4 shrink-0 text-[#e36a7e]" aria-hidden="true" />
+            <MapPinIcon className="size-4 shrink-0 text-[#BE123C]" aria-hidden="true" />
             موقعكِ التقريبي يوصل للإدارة مع رسالتكِ لحظة إرسالها على واتساب.
           </p>
         )}
         {config?.whatsapp && !config.whatsapp.connected && (
-          <p className="mb-2 border-s-2 border-[#c84458] bg-[#2a1519] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#f0b3bd]">
+          <p className="mb-2 border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#BE123C]">
             واتساب الشيخة غير متصل الآن — رسالتك ستصل فور عودة الاتصال، وقد يتأخر ظهور التأكيد.
           </p>
         )}
@@ -401,7 +401,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
           onClick={goWhatsApp}
           className={`mb-2.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 font-semibold transition-colors ${
             suggest || booking
-              ? "bg-[#c84458] text-white hover:bg-[#a52b40]"
+              ? "bg-[#E11D48] text-white hover:bg-[#BE123C]"
               : "border border-line bg-transparent text-ink hover:bg-sand"
           }`}
         >
@@ -426,13 +426,13 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
               }
             }}
             placeholder="اكتبي رسالتك هنا…"
-            className="max-h-32 min-h-[52px] flex-1 resize-none border border-line bg-[#0e0e0d] px-4 py-3 text-[1.02rem] leading-snug placeholder:text-ink-muted focus:border-ink focus:outline-none"
+            className="max-h-32 min-h-[52px] flex-1 resize-none border border-line bg-white px-4 py-3 text-[1.02rem] leading-snug placeholder:text-ink-muted focus:border-ink focus:outline-none"
           />
           <button
             type="submit"
             disabled={!input.trim() || typing || !token}
             aria-label="إرسال"
-            className="grid size-[52px] shrink-0 place-items-center bg-[#c84458] text-white transition-colors hover:bg-[#a52b40] disabled:opacity-40"
+            className="grid size-[52px] shrink-0 place-items-center bg-[#E11D48] text-white transition-colors hover:bg-[#BE123C] disabled:opacity-40"
           >
             <PaperAirplaneIcon className="size-6 -scale-x-100" />
           </button>

@@ -141,8 +141,8 @@ function Brand({ collapsed = false }: { collapsed?: boolean }) {
       <span className="adm-monogram" aria-hidden="true">ج</span>
       {!collapsed && (
         <span className="min-w-0">
-          <span className="block text-[1.06rem] font-bold leading-tight text-white">نهلى آل شامان</span>
-          <span className="mt-0.5 block text-[11.5px] leading-tight text-white/60">مساحة نهلى · لوحة التحكم{MOCK && " · تجريبي"}</span>
+          <span className="block text-[1.06rem] font-bold leading-tight text-[var(--adm-text)]">نهلى آل شامان</span>
+          <span className="mt-0.5 block text-[11.5px] leading-tight text-[var(--adm-muted)]">مساحة نهلى · لوحة التحكم{MOCK && " · تجريبي"}</span>
         </span>
       )}
     </div>
@@ -392,16 +392,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <nav className={cx("relative min-h-0 flex-1 overflow-y-auto pb-4 [scrollbar-width:thin]", collapsed ? "px-2" : "px-3.5")} aria-label="التنقل الرئيسي">
               <NavList path={path} count={count} collapsed={collapsed} />
             </nav>
-            <div className={cx("relative shrink-0 border-t border-white/10 p-3", collapsed && "px-2")}>
+            <div className={cx("relative shrink-0 border-t border-[var(--adm-line)] p-3", collapsed && "px-2")}>
               {!collapsed && (
                 <>
                   <div className="adm-sidebar-card mb-2 flex items-center gap-2.5">
-                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[#f6f4ef] text-sm font-bold text-[#0a0a0a]">
+                    <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-[var(--adm-surface-2)] text-sm font-bold text-[var(--adm-text)]">
                       {(user?.name ?? "م").slice(0, 1)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13.5px] font-semibold leading-tight text-white">{user?.name ?? "—"}</span>
-                      <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-white/55">{user?.email ?? ""}</span>
+                      <span className="block truncate text-[13.5px] font-semibold leading-tight text-[var(--adm-text)]">{user?.name ?? "—"}</span>
+                      <span className="mt-0.5 block truncate text-[11.5px] leading-tight text-[var(--adm-muted)]">{user?.email ?? ""}</span>
                     </span>
                   </div>
                   {wa.data ? (
@@ -410,10 +410,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       className={cx(
                         "mb-2 flex items-center gap-2 border px-3 py-2 text-[12px] font-medium transition-colors",
                         waOk
-                          ? "border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.1)] text-[#86efac]"
+                          ? "border-[rgba(22,163,74,0.3)] bg-[rgba(22,163,74,0.1)] text-[#166534]"
                           : waWarn
-                            ? "border-[rgba(245,158,11,0.35)] bg-[rgba(245,158,11,0.1)] text-[#fcd34d]"
-                            : "border-[rgba(239,68,68,0.4)] bg-[rgba(239,68,68,0.1)] text-[#fca5a5]",
+                            ? "border-[rgba(217,119,6,0.3)] bg-[rgba(217,119,6,0.1)] text-[#92400e]"
+                            : "border-[rgba(220,38,38,0.3)] bg-[rgba(220,38,38,0.08)] text-[#991b1b]",
                       )}
                     >
                       {waOk ? <CheckCircleIcon className="size-4 shrink-0" /> : <ExclamationTriangleIcon className="size-4 shrink-0" />}
@@ -422,7 +422,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       </span>
                     </Link>
                   ) : (
-                    <p className="mb-2 px-3 py-2 text-[12px] text-white/45">جارٍ التحقق من حالة واتساب…</p>
+                    <p className="mb-2 px-3 py-2 text-[12px] text-[var(--adm-muted)]">جارٍ التحقق من حالة واتساب…</p>
                   )}
                 </>
               )}
@@ -520,7 +520,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   aria-label={autoRefresh ? "إيقاف التحديث التلقائي" : "تشغيل التحديث التلقائي"}
                   title={autoRefresh ? "التحديث التلقائي يعمل (كل 5 ثوانٍ) — اضغطي للإيقاف" : "التحديث التلقائي متوقف — اضغطي للتشغيل"}
                   aria-pressed={autoRefresh}
-                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#FB7185]")}
+                  className={cx("adm-toolbtn hidden sm:inline-flex", autoRefresh && "text-[#BE123C]")}
                 >
                   {autoRefresh ? <PauseIcon className="size-5" aria-hidden="true" /> : <PlayIcon className="size-5" aria-hidden="true" />}
                   <span className="hidden xl:inline">{autoRefresh ? "تلقائي 5ث" : "تلقائي متوقف"}</span>
@@ -596,19 +596,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               >
                 <div className="mb-3 flex items-center justify-between gap-2">
                   <Brand />
-                  <button type="button" onClick={() => setDrawerOpen(false)} aria-label="إغلاق القائمة" className="grid size-11 shrink-0 place-items-center rounded-xl text-white/70 hover:bg-white/10">
+                  <button type="button" onClick={() => setDrawerOpen(false)} aria-label="إغلاق القائمة" className="grid size-11 shrink-0 place-items-center rounded-xl text-[var(--adm-text)] hover:bg-[var(--adm-surface-2)]">
                     <XMarkIcon className="size-6" />
                   </button>
                 </div>
                 <nav className="min-h-0 flex-1 overflow-y-auto pb-3" aria-label="التنقل الرئيسي">
                   <NavList path={path} count={count} onNavigate={() => setDrawerOpen(false)} />
                 </nav>
-                <div className="shrink-0 border-t border-white/10 pt-3">
-                  <p className="mb-2 px-2 text-[13.5px] font-semibold text-white">{user?.name ?? "—"}</p>
+                <div className="shrink-0 border-t border-[var(--adm-line)] pt-3">
+                  <p className="mb-2 px-2 text-[13.5px] font-semibold text-[var(--adm-text)]">{user?.name ?? "—"}</p>
                   <a href="/" target="_blank" rel="noreferrer" className="adm-sidebar-btn">
                     <ArrowTopRightOnSquareIcon className="size-5 shrink-0" />فتح الموقع
                   </a>
-                  <button type="button" onClick={() => setConfirmLogout(true)} className="adm-sidebar-btn !text-[#f3b5a9]">
+                  <button type="button" onClick={() => setConfirmLogout(true)} className="adm-sidebar-btn !text-[var(--adm-accent-deep)]">
                     <ArrowRightStartOnRectangleIcon className="size-5 shrink-0" />تسجيل الخروج
                   </button>
                 </div>

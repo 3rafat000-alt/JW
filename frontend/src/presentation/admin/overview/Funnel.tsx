@@ -48,10 +48,10 @@ export default function Funnel({
                 )}
               >
                 <span className="flex items-center gap-2">
-                  <span className={cx("text-[11px] font-bold tabular-nums", active ? "text-[#FB7185]" : "text-ink-soft")}>0{i + 1}</span>
+                  <span className={cx("text-[11px] font-bold tabular-nums", active ? "text-[#BE123C]" : "text-ink-soft")}>0{i + 1}</span>
                   <s.Icon className="size-5 shrink-0" aria-hidden="true" />
                   <span className="font-bold">{s.label}</span>
-                  {active && <span className="ms-auto text-[11px] font-semibold text-[#FB7185]">مُفعّل · إلغاء</span>}
+                  {active && <span className="ms-auto text-[11px] font-semibold text-[#BE123C]">مُفعّل · إلغاء</span>}
                 </span>
                 <span className="mt-3 text-[2rem] font-bold leading-none tabular-nums">{num(value)}</span>
                 <span className="mt-1 text-[12px] text-ink-soft">{s.hint}</span>

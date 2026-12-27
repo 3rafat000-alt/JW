@@ -28,12 +28,12 @@ export default function ConsentBanner() {
     >
       <p className="text-[0.9rem] leading-[1.65] text-ink">
         نقيس زيارات إعلانات Google لنحسّن خدمتنا، ولا يحدث ذلك إلا بموافقتكِ، ويمكنكِ الرفض ومتابعة الموقع كاملاً.{" "}
-        <a href="/privacy" className="font-semibold text-[#e36a7e] underline underline-offset-4">
+        <a href="/privacy" className="font-semibold text-[#BE123C] underline underline-offset-4">
           سياسة الخصوصية
         </a>
       </p>
       <div className="mt-2.5 flex gap-2.5">
-        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-[#c84458] text-white hover:bg-[#a52b40]`}>
+        <button type="button" onClick={() => choose("granted")} className={`${btn} bg-[#E11D48] text-white hover:bg-[#BE123C]`}>
           أوافق
         </button>
         <button type="button" onClick={() => choose("denied")} className={`${btn} border border-line bg-transparent text-ink hover:bg-sand`}>

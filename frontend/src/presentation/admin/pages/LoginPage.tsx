@@ -38,17 +38,17 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-dvh place-items-center px-4 py-10">
       <div className="adm-rise relative grid w-full max-w-4xl border border-ink bg-white md:grid-cols-[1.02fr_1fr]">
-        {/* لوحة الهوية — أسود صريح */}
-        <section className="flex flex-col justify-between bg-[#0a0a0a] p-8 text-white md:p-10">
+        {/* لوحة الهوية — سطح فاتح هادئ */}
+        <section className="flex flex-col justify-between bg-[#F3F4F6] p-8 text-ink md:p-10">
           <div>
             <span className="adm-monogram">ن</span>
-            <p className="mt-7 text-[0.72rem] font-bold tracking-[0.08em] text-[#cf97a2]">مجلس نهلى الخاص</p>
+            <p className="mt-7 text-[0.72rem] font-bold tracking-[0.08em] text-[#BE123C]">مجلس نهلى الخاص</p>
             <h1 className="mt-2 text-[2.15rem] font-bold leading-[1.3] tracking-tight">مساحة نهلى</h1>
-            <p className="mt-3 max-w-xs text-[14.5px] leading-8 text-white/65">
+            <p className="mt-3 max-w-xs text-[14.5px] leading-8 text-ink-soft">
               مكان العمل الخاص لإدارة المجلس: المحادثات، واتساب، المعرفة، والإعلانات — بهدوء وترتيب.
             </p>
           </div>
-          <ul className="mt-10 space-y-3 text-[13.5px] text-white/80">
+          <ul className="mt-10 space-y-3 text-[13.5px] text-ink-soft">
             {POINTS.map((p) => (
               <li key={p} className="flex items-start gap-3">
                 <span aria-hidden="true" className="mt-2.5 block size-1.5 shrink-0 bg-[#E11D48]" />
@@ -60,7 +60,7 @@ export default function LoginPage() {
 
         {/* نموذج الدخول */}
         <form onSubmit={submit} className="flex flex-col justify-center p-7 sm:p-9">
-          <p className="mb-2 text-[0.72rem] font-bold tracking-[0.06em] text-[#FB7185]">دخول خاص</p>
+          <p className="mb-2 text-[0.72rem] font-bold tracking-[0.06em] text-[#BE123C]">دخول خاص</p>
           <h2 className="text-[1.55rem] font-bold leading-tight text-ink">أهلاً بعودتكِ 🤍</h2>
           <p className="mb-7 mt-2 text-[14px] leading-7 text-ink-soft">أدخلي كلمة المرور للدخول إلى لوحة إدارة مجلس نهلى الخاص.</p>
 
@@ -90,7 +90,7 @@ export default function LoginPage() {
               </div>
             </Field>
             {err && (
-              <p role="alert" className="border-s-2 border-[#E11D48] bg-[rgba(225,29,72,0.12)] px-3.5 py-2.5 text-[13.5px] leading-6 text-[#fda4af]">
+              <p role="alert" className="border-s-2 border-[#E11D48] bg-[#FDF2F4] px-3.5 py-2.5 text-[13.5px] leading-6 text-[#BE123C]">
                 {err}
               </p>
             )}
