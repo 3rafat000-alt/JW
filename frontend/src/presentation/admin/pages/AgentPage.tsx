@@ -63,7 +63,7 @@ export default function AgentPage() {
         <StatCard label="عميلات جديدات (24 ساعة)" value={t.new_24h} hint={`${t.new_7d} خلال أسبوع`} icon={<UserGroupIcon className="size-4" />} index={1} />
         <StatCard label="وصلن إلى واتساب" value={t.whatsapp_received_events} hint={`${t.whatsapp_conversations} محادثة واتساب مباشرة`} icon={<PhoneArrowUpRightIcon className="size-4" />} index={2} tone="calm" />
         <StatCard label="مشتريات (أول مرة)" value={t.buyers} hint="دفعن مرة واحدة على الأقل" icon={<SparklesIcon className="size-4" />} index={3} tone="bronze" />
-        <StatCard label="زبونات VIP" value={t.vips} hint="دفعن مرتين أو أكثر" icon={<SparklesIcon className="size-4" />} index={4} tone="bronze" />
+        <StatCard label="زبونات مميّزات" value={t.vips} hint="دفعن مرتين أو أكثر" icon={<SparklesIcon className="size-4" />} index={4} tone="bronze" />
         <StatCard label="اكتمال ملف الاستقبال" value={`${data.intake.avg_completeness}%`} hint={`${data.intake.filled_conversations} محادثة فيها الاسم والموضوع`} icon={<CpuChipIcon className="size-4" />} index={5} />
       </div>
 

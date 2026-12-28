@@ -21,7 +21,7 @@ import { earthUrl } from "@/presentation/admin/LiveVisitors";
 type Segment = "" | "new" | "potential" | "paid" | "buyer" | "old" | "vip" | "fake" | "unread" | "mine";
 const SEGMENTS: { key: Segment; label: string }[] = [
   { key: "", label: "الكل" }, { key: "new", label: "جديدة" }, { key: "potential", label: "محتملة" }, { key: "paid", label: "دفعت" },
-  { key: "buyer", label: "مشترية" }, { key: "vip", label: "VIP (متكررة)" }, { key: "old", label: "قديمة" }, { key: "fake", label: "غير جادة" },
+  { key: "buyer", label: "مشترية" }, { key: "vip", label: "مميّزة (متكررة)" }, { key: "old", label: "قديمة" }, { key: "fake", label: "غير جادة" },
   { key: "unread", label: "غير مقروءة" }, { key: "mine", label: "بيدكِ" },
 ];
 const TAG: Record<string, { label: string; tone: "calm" | "bronze" | "danger" | "neutral" }> = {
@@ -231,7 +231,7 @@ export default function ConversationsPage() {
                             <Badge tone={stageTone(c.lead_stage)}>{STAGE_LABEL[c.lead_stage]}</Badge>
                             {c.customer_class_label && (
                               <Badge tone={c.customer_class === "vip" ? "bronze" : c.customer_class === "first_buyer" ? "success" : "neutral"}>
-                                {c.customer_class_label}
+                                {c.customer_class === "vip" ? "زبونة مميّزة" : c.customer_class_label}
                               </Badge>
                             )}
                             {c.tags.filter((t) => t !== "vip").map((t) => (
@@ -514,7 +514,7 @@ function InfoTab({
         <div className="border border-line bg-[var(--adm-surface)] p-4" aria-label="تحليل سلوك الزبونة">
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <h3 className="font-semibold">تحليل السلوك والتصنيف</h3>
-            <Badge tone={prof.class === "vip" ? "bronze" : prof.class === "first_buyer" ? "success" : "neutral"}>{prof.class_label}</Badge>
+            <Badge tone={prof.class === "vip" ? "bronze" : prof.class === "first_buyer" ? "success" : "neutral"}>{prof.class === "vip" ? "زبونة مميّزة" : prof.class_label}</Badge>
             {prof.whatsapp_received && <Badge tone="success">وصلت رسالة واتساب</Badge>}
             {prof.geo && <Badge tone="neutral">شاركت موقعها</Badge>}
           </div>

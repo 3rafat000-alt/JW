@@ -8,6 +8,19 @@ import { Badge, Card, cx } from "@/presentation/admin/primitives";
 
 type GuardTone = "calm" | "warning" | "danger" | "neutral";
 
+/** تحويل أكواد آخر إجراء الداخلية إلى عبارات عربية للعرض. */
+const ACTION_LABELS: Record<string, string> = {
+  disconnect_noted: "رُصد الانقطاع وبدأت مهلة الانتظار",
+  unconfigured: "البيانات ناقصة — لم يُنفَّذ شيء",
+  paused: "أُوقفت الحملات",
+  pause_checked: "فحص الحملات — لا حملات مفعّلة",
+  pause_failed: "تعذّر إيقاف الحملات",
+  resumed: "استُؤنفت الحملات",
+  resume_partial: "استُؤنف بعض الحملات وتعذّر بعضها",
+  resume_unconfigured: "تعذّرت الاستعادة — البيانات ناقصة",
+};
+const actionLabel = (code: string | null) => (code ? (ACTION_LABELS[code] ?? "إجراء تلقائي") : "—");
+
 export function guardStatusMeta(guard: AdsGuardStatus | undefined): { label: string; tone: GuardTone; detail: string } {
   if (!guard) return { label: "جارٍ الفحص", tone: "neutral", detail: "حالة حارس الإعلانات غير معروفة بعد." };
   switch (guard.status) {
@@ -47,7 +60,7 @@ export function AdsGuardDetails({ guard }: { guard: AdsGuardStatus | undefined }
         <Badge tone={meta.tone}>{meta.label}</Badge>
         <span className="text-[13px] text-ink-soft">
           آخر فحص للحارس: {fmtDate(guard.last_run_at)}
-          {guard.last_action_at ? ` · آخر إجراء: ${guard.last_action ?? "—"} (${fmtDate(guard.last_action_at)})` : ""}
+          {guard.last_action_at ? ` · آخر إجراء: ${actionLabel(guard.last_action)} (${fmtDate(guard.last_action_at)})` : ""}
         </span>
       </div>
       <p className="text-[14px] leading-7 text-ink-soft">{meta.detail}</p>
