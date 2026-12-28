@@ -79,8 +79,8 @@ http://:8080 {
 		~^/(k|q|u)/[a-z0-9-]+$                                  page       " GET HEAD "
 		~^/(sitemap\.xml|favicon\.ico|brand/[A-Za-z0-9_-]+\.(svg|jpg|png|webp))$ page " GET HEAD "
 		~^/_next/static/[A-Za-z0-9_~./-]+$                     nextstatic " GET HEAD "
-		~^/admin(/(login|ads|assistant|conversations|conversions|knowledge|learning|notifications|whatsapp|visitors|settings|agent|site))?$ page " GET HEAD "
-		~^/admin/site/(home|services|faqs|countries|legal)$ page " GET HEAD "
+		~^/admin(/(login|ads|assistant|conversations|conversions|knowledge|learning|notifications|whatsapp|visitors|settings|agent|site))?/?$ page " GET HEAD "
+		~^/admin/site/(home|services|faqs|countries|legal)/?$ page " GET HEAD "
 		~^/admin/(manifest\.webmanifest|sw\.js)$               page       " GET HEAD "
 		~^/admin-icons/(icon-192|icon-512|maskable-512|badge-72)\.png$ page " GET HEAD "
 
