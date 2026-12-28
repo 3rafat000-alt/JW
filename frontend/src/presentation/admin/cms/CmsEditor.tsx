@@ -151,7 +151,7 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
   const item = items[safeIndex];
 
   return (
-    <div className="sm:col-span-2">
+    <div className="sm:col-span-2 xl:col-span-3">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-[13px] font-semibold text-ink">
           {fieldLabel(path)} <span className="font-normal text-ink-soft">({items.length} عناصر)</span>
@@ -160,7 +160,7 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
           العنصر {safeIndex + 1} من {items.length}
         </span>
       </div>
-      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label={`اختيار ${fieldLabel(path)}`}>
+      <div className="mb-3 flex flex-wrap gap-1.5" role="tablist" aria-label={`اختيار ${fieldLabel(path)}`}>
         {items.map((it, i) => (
           <button
             key={i}
@@ -200,7 +200,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
     if (node.length === 0) return null;
     if (node.every((x) => typeof x === "string")) {
       return (
-        <div className="min-w-0 sm:col-span-2">
+        <div className="min-w-0 sm:col-span-2 xl:col-span-3">
           <p className="mb-2 text-[13px] font-semibold text-ink">
             {fieldLabel(path)} <span className="font-normal text-ink-soft">({node.length} عناصر)</span>
           </p>
@@ -238,15 +238,15 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
       const childPath = path ? `${path}.${k}` : k;
       if (typeof v === "string") return <CmsField key={k} path={childPath} value={v} store={store} />;
       return (
-        <div key={k} className="min-w-0 sm:col-span-2">
+        <div key={k} className="min-w-0 sm:col-span-2 xl:col-span-3">
           <p className="mb-2 text-[13px] font-semibold text-ink">{fieldLabel(childPath)}</p>
           <CmsNode node={v} path={childPath} store={store} />
         </div>
       );
     };
     return (
-      <div className="min-w-0 sm:col-span-2">
-        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+      <div className="min-w-0 sm:col-span-2 xl:col-span-3">
+        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
           {essential.map(renderEntry)}
         </div>
         {advanced.length > 0 && (
@@ -255,7 +255,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
               إعدادات متقدمة: عنوان ووصف محرك البحث
               <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="grid gap-x-5 gap-y-5 border-t border-line p-4 sm:grid-cols-2">
+            <div className="grid gap-x-5 gap-y-5 border-t border-line p-4 sm:grid-cols-2 xl:grid-cols-3">
               {advanced.map(renderEntry)}
             </div>
           </details>
@@ -362,7 +362,7 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
         }
       />
 
-      <div className="cms-editor mx-auto w-full max-w-6xl">
+      <div className="cms-editor w-full">
       <div className="relative mb-6">
         <MagnifyingGlassIcon className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
         <input
