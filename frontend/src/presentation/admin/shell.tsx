@@ -6,8 +6,9 @@ import { useEffect, useState } from "react";
 import {
   AcademicCapIcon, ArrowRightStartOnRectangleIcon, ArrowTopRightOnSquareIcon, ArrowTrendingUpIcon,
   Bars3Icon, BellAlertIcon, BookOpenIcon, ChatBubbleLeftRightIcon,
-  CheckCircleIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, ExclamationTriangleIcon,
-  HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon, PauseIcon, PlayIcon, QrCodeIcon, SparklesIcon, XMarkIcon,
+  CheckCircleIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon, Cog6ToothIcon, CpuChipIcon, DocumentTextIcon, ExclamationTriangleIcon,
+  GlobeAltIcon, HomeIcon, MagnifyingGlassIcon, MapPinIcon, MegaphoneIcon, PauseIcon, PlayIcon, QrCodeIcon, QuestionMarkCircleIcon,
+  SparklesIcon, Squares2X2Icon, XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { AdminUser, Badges, WhatsappStatus } from "@/domain/admin/types";
 import { MOCK, get, post } from "@/infrastructure/admin/AdminHttpClient";
@@ -45,6 +46,18 @@ const GROUPS: NavGroup[] = [
     label: "واتساب",
     items: [
       { href: "/admin/whatsapp", label: "ربط واتساب", short: "واتساب", icon: QrCodeIcon, description: "QR والجلسة والتشخيص", primary: true },
+    ],
+  },
+  {
+    id: "site",
+    label: "الموقع والمحتوى",
+    items: [
+      { href: "/admin/site", label: "نظرة عامة على الموقع", short: "الموقع", icon: GlobeAltIcon, description: "كل نصوص الموقع من مكان واحد" },
+      { href: "/admin/site/home", label: "الصفحة الرئيسية", short: "الرئيسية", icon: HomeIcon, description: "الواجهة والقصة والأقسام والختام" },
+      { href: "/admin/site/services", label: "الأقسام والخدمات", short: "الأقسام", icon: Squares2X2Icon, description: "الفهرس والتصنيفات وأبواب الخدمات" },
+      { href: "/admin/site/faqs", label: "الأسئلة الشائعة", short: "الأسئلة", icon: QuestionMarkCircleIcon, description: "الأسئلة والأجوبة وتجهيز الرسالة" },
+      { href: "/admin/site/countries", label: "صفحات الدول", short: "الدول", icon: MapPinIcon, description: "الكويت وقطر والإمارات" },
+      { href: "/admin/site/legal", label: "الخصوصية والعبارات", short: "الخصوصية", icon: DocumentTextIcon, description: "صفحة الخصوصية والأزرار المشتركة" },
     ],
   },
   {
@@ -347,7 +360,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(timer);
   }, [autoRefresh, isLogin]);
 
-  const current = ALL.find((n) => isActive(path, n.href));
+  const current = [...ALL].sort((a, b) => b.href.length - a.href.length).find((n) => isActive(path, n.href));
   const currentGroup = GROUPS.find((g) => g.items.some((n) => isActive(path, n.href)));
   const count = (k?: BadgeKey) => (k && badges.data ? badges.data[k] : 0);
   const waOk = wa.data?.state === "connected";
