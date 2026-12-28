@@ -46,8 +46,8 @@ const FIELD_LABELS: Record<string, string> = {
   help: "خطوات الطريق",
   chips: "الاقتراحات الجاهزة",
   areas: "المناطق المخدومة",
-  metaTitle: "عنوان محرك البحث (SEO)",
-  metaDescription: "وصف محرك البحث (SEO)",
+  metaTitle: "عنوان محرك البحث",
+  metaDescription: "وصف محرك البحث",
   group: "التصنيف",
   people: "نداء أهل الدولة",
   updatedLabel: "تسمية تاريخ التحديث",
@@ -252,7 +252,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
         {advanced.length > 0 && (
           <details className="group mt-3 border border-dashed border-line bg-sand/30">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 text-[13px] font-semibold text-ink-soft [&::-webkit-details-marker]:hidden">
-              إعدادات متقدمة (SEO)
+              إعدادات متقدمة: عنوان ووصف محرك البحث
               <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
             <div className="grid gap-x-5 gap-y-5 border-t border-line p-4 sm:grid-cols-2">
@@ -439,7 +439,7 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
       )}
 
       <p className="mt-5 text-[12.5px] leading-6 text-ink-soft">
-        عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ. اختصار الحفظ: <span dir="ltr" className="font-semibold text-ink">Ctrl+S</span>
+        عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ، ويمكن الحفظ من أي مكان في الصفحة باختصار لوحة المفاتيح.
       </p>
       </div>
 

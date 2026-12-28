@@ -57,7 +57,7 @@ const QUICK_LINKS = [
   { href: "/admin/visitors", label: "الزيارات والمواقع", desc: "الزوار الآن وإحداثياتهم", Icon: MapPinIcon },
   { href: "/admin/conversations", label: "المحادثات", desc: "اقرئي وتولّاي المحادثات", Icon: ChatBubbleLeftRightIcon },
   { href: "/admin/agent", label: "ذكاء الوكيلة", desc: "تحليل الاستقبال والتعلّم", Icon: SparklesIcon },
-  { href: "/admin/whatsapp", label: "ربط واتساب", desc: "الحالة، QR، والتشخيص", Icon: QrCodeIcon },
+  { href: "/admin/whatsapp", label: "ربط واتساب", desc: "الحالة، رمز الربط، والتشخيص", Icon: QrCodeIcon },
   { href: "/admin/conversions", label: "التحويلات وGoogle", desc: "سجل الإحالات والورقة", Icon: ArrowTrendingUpIcon },
   { href: "/admin/ads", label: "وكيل الإعلانات", desc: "تقرير الحملة والاقتراحات", Icon: MegaphoneIcon },
 ];

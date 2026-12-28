@@ -14,7 +14,7 @@ import {
 import SheetsConnect from "@/presentation/admin/pages/SheetsConnect";
 import AdsGuide from "@/presentation/admin/pages/AdsGuide";
 
-/** ما يُكتب في سجل الورقة، وما يُكتب في ملف Ads (يتطلب معرّف نقرة). */
+/** ما يُكتب في سجل الورقة، وما يُكتب في ملف الإعلانات (يتطلب معرّف نقرة). */
 const SHEET_TYPES: ConversionType[] = ["whatsapp_click", "whatsapp_conversation", "booking_requested", "booked", "paid_customer"];
 const ADS_TYPES: ConversionType[] = ["whatsapp_conversation", "booked", "paid_customer"];
 
@@ -73,7 +73,7 @@ export default function ConversionsPage() {
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="إجمالي التحويلات (الفترة)" value={summary.total} />
-        <StatCard label="حملت gclid" value={summary.withGclid} hint="صالحة للإرسال لـGoogle Ads" tone="calm" />
+        <StatCard label="معرّفات نقرات مرفقة" value={summary.withGclid} hint="صالحة للإرسال إلى Google Ads" tone="calm" />
         <StatCard label="كُتبت في الورقة" value={summary.synced} />
         <StatCard label="إجمالي القيمة المسجّلة" value={summary.totalValue} tone="bronze" />
       </div>
@@ -91,14 +91,14 @@ export default function ConversionsPage() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="بحث برقم المحادثة أو gclid أو النوع"
+            placeholder="بحث برقم المحادثة أو معرّف النقرة أو النوع"
             aria-label="بحث في التحويلات"
             className={inputCls + " !ps-10"}
           />
         </div>
       </div>
 
-      <Card pad={false} tone="sand" title="سجل الإحالات" subtitle="كل ما سُجّل من تحويلات في الفترة المختارة — مع حالة الكتابة في الورقة وملف Ads." actions={<Badge tone="neutral">{rows.length} من {summary.total}</Badge>}>
+      <Card pad={false} tone="sand" title="سجل الإحالات" subtitle="كل ما سُجّل من تحويلات في الفترة المختارة — مع حالة الكتابة في الورقة وملف الإعلانات." actions={<Badge tone="neutral">{rows.length} من {summary.total}</Badge>}>
         {loading && !data ? (
           <LoadingBlock />
         ) : error ? (
@@ -114,11 +114,11 @@ export default function ConversionsPage() {
                 <tr className="border-b border-line bg-sand/50 text-[13px] text-ink-soft">
                   <th className="px-4 py-2.5 text-start font-medium">النوع</th>
                   <th className="px-2 py-2.5 text-start font-medium">المحادثة</th>
-                  <th className="px-2 py-2.5 text-start font-medium">gclid</th>
+                  <th className="px-2 py-2.5 text-start font-medium">معرّف النقرة</th>
                   <th className="px-2 py-2.5 text-end font-medium">القيمة</th>
                   <th className="px-2 py-2.5 text-start font-medium">الوقت</th>
                   <th className="px-2 py-2.5 text-start font-medium">السجل</th>
-                  <th className="px-4 py-2.5 text-start font-medium">ملف Ads</th>
+                  <th className="px-4 py-2.5 text-start font-medium">ملف الإعلانات</th>
                 </tr>
               </thead>
               <tbody>

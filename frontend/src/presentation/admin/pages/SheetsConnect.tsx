@@ -9,7 +9,7 @@ import {
   Badge, Btn, Card, ErrorState, Field, LoadingBlock, inputCls, useToast,
 } from "@/presentation/admin/primitives";
 
-/** الربط الافتراضي: التطبيق يكتب كل إحالة في ورقتين لحظة وقوعها (سجلّكِ + ملف Ads) بحساب خدمة تشاركينه الورقة. */
+/** الربط الافتراضي: التطبيق يكتب كل إحالة في ورقتين لحظة وقوعها (سجلّكِ + ملف الإعلانات) بحساب خدمة تشاركينه الورقة. */
 export default function SheetsConnect() {
   const toast = useToast();
   const { data, error, loading, reload } = useResource(() => get<SheetsStatus>("/admin/sheets"), []);
@@ -18,7 +18,7 @@ export default function SheetsConnect() {
   const [sheet, setSheet] = useState("");
   const [tab, setTab] = useState("الورقة1");
   const [adsSheet, setAdsSheet] = useState("");
-  const [adsTab, setAdsTab] = useState("Ads");
+  const [adsTab, setAdsTab] = useState("الإعلانات");
   const [currency, setCurrency] = useState("USD");
   const [busy, setBusy] = useState<string | null>(null);
   const [formErr, setFormErr] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export default function SheetsConnect() {
         ads_tab_name: adsTab,
         ads_currency: currency,
       });
-      toast("ok", `رُبطت الورقة «${r.title}»، وملف Ads «${r.ads_title}».`);
+      toast("ok", `رُبطت الورقة «${r.title}»، وملف الإعلانات «${r.ads_title}».`);
       setJson("");
       setEditing(false);
       reload();
@@ -63,7 +63,7 @@ export default function SheetsConnect() {
     setBusy("rebuild");
     try {
       const r = await post<{ rows: number; ads_rows: number }>("/admin/sheets/rebuild");
-      toast("ok", `أُعيدت كتابة الورقتين: ${r.rows} في السجل، و${r.ads_rows} في ملف Ads.`);
+      toast("ok", `أُعيدت كتابة الورقتين: ${r.rows} في السجل، و${r.ads_rows} في ملف الإعلانات.`);
       setConfirmRebuild(false);
       reload();
     } catch (e) {
@@ -106,7 +106,7 @@ export default function SheetsConnect() {
         <div className="mt-3 space-y-1 text-[15px] leading-7">
           <p>حساب الخدمة: <span dir="ltr" className="font-medium">{data.service_account_email}</span></p>
           <p>
-            سجلّكِ: تبويب <b>{data.tab_name}</b> · ملف Ads: تبويب <b dir="ltr">{data.ads_tab_name}</b>
+            سجلّكِ: تبويب <b>{data.tab_name}</b> · ملف الإعلانات: تبويب <b dir="ltr">{data.ads_tab_name}</b>
             {data.ads_sheet_id ? " في ملف منفصل" : " في الملف نفسه"} · عملة Google Ads: <b dir="ltr">{data.ads_currency}</b>
           </p>
           {data.last_error && <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-[14px] text-danger">{data.last_error}</p>}
@@ -118,7 +118,7 @@ export default function SheetsConnect() {
                 setSheet("");
                 setAdsSheet("");
                 setTab(data.tab_name ?? "الورقة1");
-                setAdsTab(data.ads_tab_name ?? "Ads");
+                setAdsTab(data.ads_tab_name ?? "الإعلانات");
                 setCurrency(data.ads_currency ?? "USD");
               }}
             >
@@ -145,7 +145,7 @@ export default function SheetsConnect() {
       {showForm && (
         <div className="mt-4 space-y-4">
           <p className="text-[15px] leading-7 text-ink-soft">
-            شاركي ورقتكِ (وملف Ads إن أنشأتِه) بصلاحية «محرّر» مع بريد حساب الخدمة (الحقل <span dir="ltr">client_email</span> داخل ملف JSON، وينتهي بـ <span dir="ltr">iam.gserviceaccount.com</span>)، ثم الصقي المحتوى هنا. يُخزَّن المفتاح مشفَّراً ولا يظهر بعد الحفظ.
+            شاركي ورقتكِ (وملف الإعلانات إن أنشأتِه) بصلاحية «محرّر» مع بريد حساب الخدمة (الحقل <span dir="ltr">client_email</span> داخل ملف JSON، وينتهي بـ <span dir="ltr">iam.gserviceaccount.com</span>)، ثم الصقي المحتوى هنا. يُخزَّن المفتاح مشفَّراً ولا يظهر بعد الحفظ.
           </p>
           <Field label="محتوى ملف JSON لحساب الخدمة" htmlFor="sj" hint={data.connected ? "اتركيه فارغاً للإبقاء على المفتاح الحالي." : undefined}>
             <textarea
@@ -167,13 +167,13 @@ export default function SheetsConnect() {
             <Field label="اسم تبويب السجل" htmlFor="st">
               <input id="st" value={tab} onChange={(e) => setTab(e.target.value)} className={inputCls} />
             </Field>
-            <Field label="ملف Ads المنفصل (موصى به)" htmlFor="as" hint="أنشئي ملف Google Sheets جديداً باسم JW-Ads وشاركيه مع حساب الخدمة. اتركيه فارغاً لاستعمال الملف نفسه بتبويب جديد.">
-              <input id="as" dir="ltr" value={adsSheet} onChange={(e) => setAdsSheet(e.target.value)} placeholder="رابط ملف JW-Ads" className={inputCls + " text-left"} />
+            <Field label="ملف الإعلانات المنفصل (موصى به)" htmlFor="as" hint="أنشئي ملف جداول بيانات جديداً باسم «ملف إعلانات JW» وشاركيه مع حساب الخدمة. اتركيه فارغاً لاستعمال الملف نفسه بتبويب جديد.">
+              <input id="as" dir="ltr" value={adsSheet} onChange={(e) => setAdsSheet(e.target.value)} placeholder="رابط ملف الإعلانات" className={inputCls + " text-left"} />
             </Field>
-            <Field label="اسم تبويب Ads" htmlFor="at" hint="يُنشأ تلقائياً إن لم يوجد.">
+            <Field label="اسم تبويب ملف الإعلانات" htmlFor="at" hint="يُنشأ تلقائياً إن لم يوجد.">
               <input id="at" dir="ltr" value={adsTab} onChange={(e) => setAdsTab(e.target.value)} className={inputCls + " text-left"} />
             </Field>
-            <Field label="عملة حساب Google Ads" htmlFor="ac" hint="رمز من 3 أحرف مثل SAR أو USD. يجب أن يطابق عملة حسابكِ.">
+            <Field label="عملة حساب Google Ads" htmlFor="ac" hint="رمز العملة بثلاثة أحرف (كالريال السعودي أو الدولار الأمريكي). يجب أن يطابق عملة حسابكِ.">
               <input id="ac" dir="ltr" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} className={inputCls + " text-left"} />
             </Field>
           </div>

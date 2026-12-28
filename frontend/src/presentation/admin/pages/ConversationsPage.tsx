@@ -497,7 +497,7 @@ function InfoTab({
     ["الحملة", a?.campaign],
     ["الكلمة", a?.term],
     ["المحتوى", a?.content],
-    ["gclid", a?.gclid],
+    ["معرّف النقرة", a?.gclid],
     ["صفحة الدخول", a?.landing_url],
     ["المُحيل", a?.referrer],
     ["أول زيارة", c.created_at ? fmtDate(c.created_at) : "—"],

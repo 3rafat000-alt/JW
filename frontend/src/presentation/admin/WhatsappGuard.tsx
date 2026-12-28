@@ -29,7 +29,7 @@ export function guardStatusMeta(guard: AdsGuardStatus | undefined): { label: str
       return {
         label: "غير مهيّأ بعد",
         tone: "warning",
-        detail: "لا توجد بيانات Google Ads API في الخادم، لذلك لا يستطيع الحارس إيقاف الحملات تلقائياً بعد. لم يُوقَف شيء حتى الآن.",
+        detail: "لا توجد بيانات ربط إعلانات Google في الخادم، لذلك لا يستطيع الحارس إيقاف الحملات تلقائياً بعد. لم يُوقَف شيء حتى الآن.",
       };
     case "disabled":
       return { label: "معطّل", tone: "neutral", detail: "حارس الإعلانات مطفأ من إعدادات الخادم (GOOGLE_ADS_GUARD_ENABLED)." };
@@ -61,7 +61,7 @@ export function AdsGuardDetails({ guard }: { guard: AdsGuardStatus | undefined }
             ))}
           </p>
           <p className="mt-1.5 text-ink-soft">
-            أضيفي بيانات OAuth2 لحساب Google Ads (نفس الحساب صاحب الحملات) في ملف بيئة الخادم ثم أعيدي تشغيل الخادم — لا تُكتب الأسرار هنا في اللوحة.
+            أضيفي بيانات الدخول الآمن لحساب Google Ads (نفس الحساب صاحب الحملات) في ملف بيئة الخادم ثم أعيدي تشغيل الخادم — لا تُكتب الأسرار هنا في اللوحة.
           </p>
         </div>
       )}

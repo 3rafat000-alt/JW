@@ -48,7 +48,7 @@ export const SITE_SERVICES_PAGE: CmsPageDef = {
   href: "/admin/site/services",
   title: "الأقسام والخدمات",
   eyebrow: "الموقع والمحتوى · الأقسام",
-  subtitle: "صفحة كل الأقسام، تصنيفاتها، وكل باب على حدة بعنوانه وخطواته وأسئلته وSEO.",
+  subtitle: "صفحة كل الأقسام، تصنيفاتها، وكل باب على حدة بعنوانه وخطواته وأسئلته ووصف محرك البحث.",
   liveUrl: "/s",
   sections: [
     { id: "index", title: "صفحة كل الأقسام", description: "عنوان ووصف صفحة فهرس الأقسام.", path: "services.index" },

@@ -52,7 +52,7 @@ export default function WhatsappPage() {
     setBusy(key);
     try {
       await post(`/admin/whatsapp/${key}`);
-      toast("ok", key === "restart" ? "أُعيد تشغيل الجسر — إن لم يكن مربوطًا سيظهر رمز QR جديد." : "سُجّل الخروج من واتساب على الجسر.");
+      toast("ok", key === "restart" ? "أُعيد تشغيل الجسر — إن لم يكن مربوطًا سيظهر رمز الربط جديد." : "سُجّل الخروج من واتساب على الجسر.");
       await refresh();
       reload();
     } catch (e) {
@@ -77,7 +77,7 @@ export default function WhatsappPage() {
     ["الحالة", meta.label],
     ["الرقم المرتبط", st.phone ? `+${st.phone}` : "—"],
     ["الجلسة محفوظة", st.paired ? "نعم" : "لا"],
-    ["طريقة الدخول", st.login === "lid" ? "معرّف LID (احتياطي)" : st.login === "phone" ? "رقم الهاتف" : "—"],
+    ["طريقة الدخول", st.login === "lid" ? "معرّف مخفي (احتياطي)" : st.login === "phone" ? "رقم الهاتف" : "—"],
     ["متصل منذ", st.connected_since ? fmtDate(st.connected_since) : "—"],
     ["آخر انقطاع", st.last_disconnect ? `${st.last_disconnect.reason || "—"} (${st.last_disconnect.code ?? "—"}) · ${fmtDate(st.last_disconnect.at)}` : "—"],
     ["آخر نسخة احتياطية للجلسة", st.auth_backup_at ? fmtDate(st.auth_backup_at) : "—"],
@@ -107,7 +107,7 @@ export default function WhatsappPage() {
                 <div className="grid size-72 place-items-center rounded-3xl border border-line bg-[#ffffff] p-2 shadow-[var(--jw-shadow-soft)]">
                   {img ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={img} alt="رمز QR لربط واتساب" className="size-full" />
+                    <img src={img} alt="رمز الربط لربط واتساب" className="size-full" />
                   ) : (
                     <span className="animate-pulse text-ink-soft">جارٍ تجهيز الرمز…</span>
                   )}
@@ -153,7 +153,7 @@ export default function WhatsappPage() {
                 </span>
                 <p className="font-semibold">لا يوجد رقم مربوط</p>
                 <p className="max-w-sm text-[15px] leading-7 text-ink-soft">
-                  اضغطي «إعادة تشغيل الجسر» لإظهار رمز QR ثم امسحيه من واتساب.
+                  اضغطي «إعادة تشغيل الجسر» لإظهار رمز الربط ثم امسحيه من واتساب.
                 </p>
                 {st.last_disconnect && (
                   <p className="rounded-xl bg-sand/70 px-4 py-2 text-[13px] leading-6 text-ink-soft">
@@ -194,7 +194,7 @@ export default function WhatsappPage() {
             <p className="mt-4 flex items-start gap-2 rounded-xl bg-calm-wash px-3.5 py-2.5 text-[13px] leading-6 text-calm-deep">
               <ShieldCheckIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               <span>
-                حماية الجلسة: تُحفظ نسخة احتياطية من المصادقة تلقائياً وتُستعاد عند فقدانها، ولا تُحذف الجلسة عند انقطاع مؤقت (401 خلال فترة الربط يُعاد المحاولة فيه تلقائياً، مع دخول بديل بمعرّف LID عند الحاجة)، والجلسة المنتهية نهائياً تُعزل للتشخيص بدل حذفها.
+                حماية الجلسة: تُحفظ نسخة احتياطية من المصادقة تلقائياً وتُستعاد عند فقدانها، ولا تُحذف الجلسة عند انقطاع مؤقت (401 خلال فترة الربط يُعاد المحاولة فيه تلقائياً، مع دخول بديل بمعرّف مخفي عند الحاجة)، والجلسة المنتهية نهائياً تُعزل للتشخيص بدل حذفها.
               </span>
             </p>
           </Card>
@@ -212,7 +212,7 @@ export default function WhatsappPage() {
               <p className="flex items-start gap-2 rounded-xl bg-sand/60 px-3 py-2.5 text-[12px] leading-6 text-ink-soft">
                 <InformationCircleIcon className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>
-                  «إعادة تشغيل» آمنة ولا تفصل الجلسة. «تسجيل الخروج» يفصل الجهاز من واتساب ويحتاج مسح رمز QR جديد — لا تستخدميه إلا عند تغيير الرقم.
+                  «إعادة تشغيل» آمنة ولا تفصل الجلسة. «تسجيل الخروج» يفصل الجهاز من واتساب ويحتاج مسح رمز الربط جديد — لا تستخدميه إلا عند تغيير الرقم.
                 </span>
               </p>
             </div>
@@ -245,7 +245,7 @@ export default function WhatsappPage() {
         danger
         loading={busy === "logout"}
       >
-        <p>سيتم فصل جهاز الجسر من واتساب وإنهاء الجلسة نهائيًا، وستحتاجين إلى مسح رمز QR جديد لإعادة الربط.</p>
+        <p>سيتم فصل جهاز الجسر من واتساب وإنهاء الجلسة نهائيًا، وستحتاجين إلى مسح رمز الربط جديد لإعادة الربط.</p>
         <p className="mt-2 text-[13px] text-ink-soft">إذا كانت المشكلة مجرد انقطاع مؤقت، استخدمي «إعادة تشغيل الجسر» بدلًا من ذلك — فهي لا تفصل الجلسة.</p>
       </ConfirmDialog>
     </>

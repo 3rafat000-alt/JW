@@ -45,7 +45,7 @@ const GROUPS: NavGroup[] = [
     id: "whatsapp",
     label: "واتساب",
     items: [
-      { href: "/admin/whatsapp", label: "ربط واتساب", short: "واتساب", icon: QrCodeIcon, description: "QR والجلسة والتشخيص", primary: true },
+      { href: "/admin/whatsapp", label: "ربط واتساب", short: "واتساب", icon: QrCodeIcon, description: "الرمز والجلسة والتشخيص", primary: true },
     ],
   },
   {
@@ -230,8 +230,8 @@ function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void 
           ))}
         </ul>
         <div className="flex items-center justify-between border-t border-line px-4 py-2.5 text-[11.5px] text-ink-soft">
-          <span>↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق</span>
-          <span>Ctrl / ⌘ K</span>
+          <span>الأسهم للتنقل · مفتاح الإدخال للفتح · مفتاح الخروج للإغلاق</span>
+          <span>⌘ + K</span>
         </div>
       </div>
     </div>
@@ -544,12 +544,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setPaletteOpen(true)}
                   aria-label="بحث سريع في صفحات اللوحة"
-                  title="بحث سريع في صفحات اللوحة (Ctrl K)"
+                  title="بحث سريع في صفحات اللوحة"
                   className="adm-toolbtn"
                 >
                   <MagnifyingGlassIcon className="size-5 xl:size-4" aria-hidden="true" />
                   <span className="hidden xl:inline">بحث سريع</span>
-                  <kbd className="hidden bg-transparent px-1 text-[10px] font-semibold text-ink-soft xl:inline" dir="ltr">Ctrl K</kbd>
+                  <kbd className="hidden bg-transparent px-1 text-[10px] font-semibold text-ink-soft xl:inline" dir="ltr">⌘ K</kbd>
                 </button>
 
                 <a
