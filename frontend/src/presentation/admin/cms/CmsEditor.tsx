@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MagnifyingGlassIcon,
+  ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon,
+  EyeIcon, EyeSlashIcon, MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
 import { LANDING_FIELD_LABELS, getByPath, isLockedPath } from "@/content/siteDefaults";
 import { Badge, Btn, Card, ErrorState, LoadingBlock, PageHeader, cx, inputCls } from "@/presentation/admin/primitives";
@@ -61,6 +62,36 @@ const FIELD_LABELS: Record<string, string> = {
   doors: "الأبواب",
 };
 
+/** شرح قصير يظهر تحت اسم الحقل: ماذا يغيّر وأين يظهر. */
+const FIELD_HELP: Record<string, string> = {
+  eyebrow: "سطر صغير فوق العنوان.",
+  title: "العنوان الرئيسي الذي تقرأه الزائرة أولاً.",
+  heading: "عنوان القسم داخل الصفحة.",
+  lead: "فقرة قصيرة تحت العنوان توضّح الفكرة.",
+  body: "النص الكامل الذي يظهر في الصفحة.",
+  description: "وصف مختصر يظهر مع عنوان القسم.",
+  quote: "اقتباس بصياغة مختلفة، غالباً بخط أكبر.",
+  signature: "اسم موقّع أسفل الاقتباس.",
+  primary: "نص الزر الأساسي (مثل: اكتبي لي على واتساب).",
+  secondary: "نص الزر الثانوي بجانب الأساسي.",
+  label: "التسمية التي تظهر على الزر أو الرابط.",
+  cta: "نص الزر داخل هذا القسم.",
+  href: "وجهة الرابط عند الضغط.",
+  allLabel: "نص رابط «كل الأقسام».",
+  allHref: "وجهة رابط «كل الأقسام».",
+  q: "السؤال كما تقرأه الزائرة.",
+  a: "الجواب الكامل أسفل السؤال.",
+  note: "ملاحظة صغيرة تظهر مع النص.",
+  imageAlt: "وصف الصورة لقارئات الشاشة ومحركات البحث.",
+  metaTitle: "العنوان في نتائج البحث والمشاركة.",
+  metaDescription: "الوصف في نتائج البحث والمشاركة.",
+  name: "الاسم الظاهر في هذا الموضع.",
+  greeting: "أول سطر ترحيب في المحادثة.",
+  disclosure: "الإفصاح الذي يظهر مع رد المساعدة.",
+  areas: "المناطق التي تُذكر في صفحة الدولة.",
+  updatedAt: "تاريخ آخر تحديث محتوى الصفحة.",
+};
+
 /** حقول تُحرَّر دائماً كمربعات نصية بعرض كامل (بترتيب ثابت لا يتغير بطول القيمة). */
 const TEXTAREA_KEYS = new Set([
   "lead", "body", "description", "metaDescription", "quote", "note", "a", "disclosure",
@@ -111,31 +142,29 @@ function itemTitle(item: Record<string, unknown>, index: number): string {
 
 const inPath = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}.`);
 
-/* ————— حقل مفرد: نص قصير بحوار حقلين، أو مربع نصي بعرض كامل ————— */
+/* ————— حقل مفرد ————— */
 function CmsField({ path, value, store }: { path: string; value: string; store: SiteContentStore }) {
   const savedValue = getByPath(store.saved, path);
   const modified = typeof savedValue === "string" && savedValue !== value;
   const textarea = isTextarea(path, value);
+  const help = FIELD_HELP[lastKey(path)];
   return (
     <div className={textarea ? "min-w-0 sm:col-span-2" : "min-w-0"}>
-      <div className="mb-1.5 flex min-h-8 items-center justify-between gap-2">
+      <div className="mb-1.5 flex min-h-7 items-center justify-between gap-2">
         <label htmlFor={`cms-${path}`} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
-          {modified && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#D97706]" />}
+          {modified && <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#D97706]" />}
           {fieldLabel(path)}
         </label>
         {modified && (
-          <span className="flex items-center gap-1.5">
-            <Badge tone="warning">معدَّل</Badge>
-            <button
-              type="button"
-              onClick={() => store.resetField(path)}
-              aria-label={`استعادة «${fieldLabel(path)}» لآخر قيمة محفوظة`}
-              title="استعادة آخر قيمة محفوظة"
-              className="grid size-8 place-items-center border border-line bg-white text-ink-soft transition-colors hover:border-ink hover:text-ink"
-            >
-              <ArrowUturnLeftIcon className="size-4" />
-            </button>
-          </span>
+          <button
+            type="button"
+            onClick={() => store.resetField(path)}
+            aria-label={`استعادة «${fieldLabel(path)}» لآخر قيمة محفوظة`}
+            title="استعادة آخر قيمة محفوظة"
+            className="grid size-7 place-items-center text-ink-soft transition-colors hover:text-ink"
+          >
+            <ArrowUturnLeftIcon className="size-4" />
+          </button>
         )}
       </div>
       {textarea ? (
@@ -144,6 +173,7 @@ function CmsField({ path, value, store }: { path: string; value: string; store: 
           rows={value.length > 280 ? 4 : 3}
           value={value}
           onChange={(e) => store.setField(path, e.target.value)}
+          aria-describedby={help ? `cms-help-${path}` : undefined}
           className={inputCls + " leading-7"}
         />
       ) : (
@@ -151,33 +181,35 @@ function CmsField({ path, value, store }: { path: string; value: string; store: 
           id={`cms-${path}`}
           value={value}
           onChange={(e) => store.setField(path, e.target.value)}
+          aria-describedby={help ? `cms-help-${path}` : undefined}
           className={inputCls}
         />
       )}
+      {help && <p id={`cms-help-${path}`} className="mt-1.5 text-[12px] leading-5 text-ink-soft">{help}</p>}
     </div>
   );
 }
 
-/** قائمة نصوص: صفوف مرقّمة محاذية (رقم + حقل) تحت عنوان واحد. */
+/** قائمة نصوص: صفوف مرقّمة محاذية تحت عنوان واحد. */
 function StringArrayEditor({ items, path, store }: { items: string[]; path: string; store: SiteContentStore }) {
   const textarea = TEXTAREA_KEYS.has(lastKey(path)) || items.some((v) => v.length > 220);
   return (
     <div className="min-w-0 sm:col-span-2">
-      <p className="mb-3 text-[13px] font-semibold text-ink">
+      <p className="mb-2.5 text-[13px] font-semibold text-ink">
         {fieldLabel(path)} <span className="font-normal text-ink-soft">({items.length} عناصر)</span>
       </p>
-      <div className="space-y-2.5">
+      <div className="space-y-2">
         {items.map((v, i) => {
           const p = `${path}.${i}`;
           const savedValue = getByPath(store.saved, p);
           const modified = typeof savedValue === "string" && savedValue !== v;
           return (
-            <div key={i} className="flex items-start gap-3">
+            <div key={i} className="flex items-start gap-2.5">
               <span
                 aria-hidden="true"
                 className={cx(
-                  "mt-1 grid size-8 shrink-0 place-items-center border text-[12px] font-bold tabular-nums",
-                  modified ? "border-[#D97706] bg-[#FBF3E4] text-[#92400E]" : "border-line bg-sand/70 text-ink-soft",
+                  "mt-2 w-5 shrink-0 text-center text-[11.5px] font-semibold tabular-nums",
+                  modified ? "text-[#B45309]" : "text-ink-soft",
                 )}
               >
                 {i + 1}
@@ -206,7 +238,7 @@ function StringArrayEditor({ items, path, store }: { items: string[]; path: stri
                   onClick={() => store.resetField(p)}
                   aria-label={`استعادة عنصر ${i + 1} لآخر قيمة محفوظة`}
                   title="استعادة آخر قيمة محفوظة"
-                  className="mt-1 grid size-8 shrink-0 place-items-center border border-line bg-white text-ink-soft transition-colors hover:border-ink hover:text-ink"
+                  className="mt-2 grid size-7 shrink-0 place-items-center text-ink-soft transition-colors hover:text-ink"
                 >
                   <ArrowUturnLeftIcon className="size-4" />
                 </button>
@@ -219,7 +251,7 @@ function StringArrayEditor({ items, path, store }: { items: string[]; path: stri
   );
 }
 
-/** منتقي عناصر مصفوفة الكائنات: قائمة جانبية مرقّمة + حقول العنصر المختار. */
+/** منتقي عناصر مصفوفة الكائنات: قائمة جانبية + حقول العنصر المختار. */
 function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: string; store: SiteContentStore }) {
   const [selected, setSelected] = useState(0);
   const safeIndex = Math.min(selected, Math.max(0, items.length - 1));
@@ -228,24 +260,24 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
 
   return (
     <div className="min-w-0 sm:col-span-2">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[13px] font-semibold text-ink">
           {fieldLabel(path)} <span className="font-normal text-ink-soft">({items.length} عناصر)</span>
         </p>
-        <div className="flex items-center gap-1.5">
-          <span className="text-[12px] tabular-nums text-ink-soft" aria-live="polite">العنصر {safeIndex + 1} من {items.length}</span>
-          <button type="button" disabled={safeIndex === 0} onClick={() => setSelected(safeIndex - 1)} aria-label="العنصر السابق" className="grid size-9 place-items-center border border-line bg-white text-ink transition-colors hover:border-ink disabled:opacity-40">
+        <div className="flex items-center gap-1">
+          <span className="min-w-20 text-center text-[12px] tabular-nums text-ink-soft" aria-live="polite">{safeIndex + 1} من {items.length}</span>
+          <button type="button" disabled={safeIndex === 0} onClick={() => setSelected(safeIndex - 1)} aria-label="العنصر السابق" className="grid size-8 place-items-center text-ink transition-colors hover:text-[#C4003C] disabled:opacity-30">
             <ChevronRightIcon className="size-4" />
           </button>
-          <button type="button" disabled={safeIndex >= items.length - 1} onClick={() => setSelected(safeIndex + 1)} aria-label="العنصر التالي" className="grid size-9 place-items-center border border-line bg-white text-ink transition-colors hover:border-ink disabled:opacity-40">
+          <button type="button" disabled={safeIndex >= items.length - 1} onClick={() => setSelected(safeIndex + 1)} aria-label="العنصر التالي" className="grid size-8 place-items-center text-ink transition-colors hover:text-[#C4003C] disabled:opacity-30">
             <ChevronLeftIcon className="size-4" />
           </button>
         </div>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
         <div
-          className="flex gap-1.5 overflow-x-auto border border-line bg-white p-1.5 lg:max-h-[38rem] lg:flex-col lg:overflow-y-auto"
+          className="flex gap-1 overflow-x-auto border border-line bg-white p-1 lg:max-h-[36rem] lg:flex-col lg:overflow-y-auto"
           role="tablist"
           aria-label={`اختيار ${fieldLabel(path)}`}
         >
@@ -257,25 +289,22 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
               aria-selected={i === safeIndex}
               onClick={() => setSelected(i)}
               className={cx(
-                "flex min-h-12 w-full shrink-0 items-center gap-2.5 px-3 py-2 text-start transition-colors lg:max-w-none",
+                "flex min-h-10 w-full shrink-0 items-center gap-2 border-s-2 px-2.5 py-1.5 text-start text-[12.5px] transition-colors lg:max-w-none",
                 i === safeIndex
-                  ? "bg-[#FFF1F4] font-semibold text-[#C4003C] shadow-[inset_-3px_0_0_#E50046]"
-                  : "text-ink-soft hover:bg-sand hover:text-ink",
+                  ? "border-s-[#E50046] bg-[#FFF1F4] font-semibold text-[#C4003C]"
+                  : "border-s-transparent text-ink-soft hover:bg-sand hover:text-ink",
               )}
             >
-              <span className={cx(
-                "grid size-6 shrink-0 place-items-center border text-[11px] font-bold tabular-nums",
-                i === safeIndex ? "border-[#E50046] bg-[#E50046] text-white" : "border-line bg-sand/70 text-ink-soft",
-              )}>{i + 1}</span>
-              <span className="min-w-0 flex-1 text-[13px] leading-5 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">
+              <span className="w-4 shrink-0 text-center text-[11px] font-semibold tabular-nums opacity-70">{i + 1}</span>
+              <span className="min-w-0 flex-1 leading-5 [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden">
                 {it && typeof it === "object" ? itemTitle(it as Record<string, unknown>, i) : `عنصر ${i + 1}`}
               </span>
-              {itemModified(i) && <span aria-label="فيه تعديلات غير محفوظة" className="size-2 shrink-0 rounded-full bg-[#D97706]" />}
+              {itemModified(i) && <span aria-label="فيه تعديلات غير محفوظة" className="size-1.5 shrink-0 rounded-full bg-[#D97706]" />}
             </button>
           ))}
         </div>
 
-        <div className="min-w-0 border border-line bg-white/60 p-5">
+        <div className="min-w-0 border border-line bg-white/60 p-4 sm:p-5">
           <CmsNode node={item} path={`${path}.${safeIndex}`} store={store} />
         </div>
       </div>
@@ -283,7 +312,47 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
   );
 }
 
-/** عارض عقدي منظم: شبكة حقلين ثابتة، النصوص الطويلة بعرض كامل، القوائم كتل مستقلة بعرض كامل. */
+/** معاينة نصية تقريبية للقسم قبل الحفظ. */
+const PREVIEW_MAX = 24;
+
+function SectionPreview({ node, path }: { node: unknown; path: string }) {
+  const lines: React.ReactNode[] = [];
+  const walk = (n: unknown, p: string, depth: number) => {
+    if (lines.length >= PREVIEW_MAX) return;
+    if (typeof n === "string") {
+      const v = n.trim();
+      if (!v) return;
+      const k = lastKey(p);
+      if (k === "eyebrow") lines.push(<p key={p} className="text-[12px] font-semibold tracking-wide text-[#C4003C]">{v}</p>);
+      else if (k === "title" || k === "heading") lines.push(<h4 key={p} className={depth ? "pt-1 text-[15.5px] font-semibold leading-7" : "text-[23px] font-semibold leading-snug"}>{v}</h4>);
+      else if (["lead", "body", "description", "quote", "note", "a", "disclosure", "greeting"].includes(k))
+        lines.push(<p key={p} className="text-[13.5px] leading-7 text-ink-soft">{v}</p>);
+      else if (["primary", "secondary", "label", "cta", "allLabel"].includes(k))
+        lines.push(<span key={p} className="inline-flex min-h-8 items-center border border-[#E50046] px-2.5 text-[12px] font-semibold text-[#C4003C]">{v}</span>);
+      else lines.push(<p key={p} className="text-[12.5px] leading-6"><span className="font-semibold text-ink">{fieldLabel(p)}: </span><span className="text-ink-soft">{v}</span></p>);
+      return;
+    }
+    if (Array.isArray(n)) { n.forEach((x, i) => walk(x, `${p}.${i}`, depth + 1)); return; }
+    if (n && typeof n === "object") Object.entries(n as Record<string, unknown>).forEach(([k, v]) => walk(v, `${p}.${k}`, depth));
+  };
+  walk(node, path, 0);
+
+  return (
+    <div className="mt-5 border border-line bg-white p-5" dir="rtl" style={{ fontFamily: "var(--font-cairo), Cairo, 'IBM Plex Sans Arabic', sans-serif" }}>
+      <p className="mb-3 text-[11.5px] font-semibold text-ink-soft">معاينة تقريبية للنصوص كما هي الآن — قبل الحفظ</p>
+      {lines.length === 0 ? (
+        <p className="text-[13px] text-ink-soft">لا نصوص لعرضها في هذا القسم.</p>
+      ) : (
+        <div className="space-y-2.5">{lines}</div>
+      )}
+      <p className="mt-4 border-t border-line pt-2 text-[11.5px] leading-5 text-ink-soft">
+        هذه معاينة نصية فقط؛ الشكل النهائي يظهر على الموقع بعد الحفظ.
+      </p>
+    </div>
+  );
+}
+
+/** عارض عقدي منظم: شبكة حقلين ثابتة، النصوص الطويلة بعرض كامل، القوائم كتل مستقلة. */
 function CmsNode({ node, path, store }: { node: unknown; path: string; store: SiteContentStore }) {
   if (typeof node === "string") return <CmsField path={path} value={node} store={store} />;
 
@@ -306,23 +375,23 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
       if (typeof v === "string") return <CmsField key={k} path={childPath} value={v} store={store} />;
       return (
         <div key={k} className="min-w-0 sm:col-span-2">
-          <p className="mb-3 text-[13px] font-semibold text-ink">{fieldLabel(childPath)}</p>
+          <p className="mb-2.5 text-[13px] font-semibold text-ink">{fieldLabel(childPath)}</p>
           <CmsNode node={v} path={childPath} store={store} />
         </div>
       );
     };
     return (
       <div className="min-w-0 sm:col-span-2">
-        <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
           {essential.map(renderEntry)}
         </div>
         {advanced.length > 0 && (
-          <details className="group mt-6 border border-dashed border-line bg-sand/30">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-4 text-[13px] font-semibold text-ink-soft [&::-webkit-details-marker]:hidden">
+          <details className="group mt-5 border border-dashed border-line bg-sand/30">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between px-4 text-[12.5px] font-semibold text-ink-soft [&::-webkit-details-marker]:hidden">
               إعدادات متقدمة: عنوان ووصف محرك البحث
               <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="grid gap-x-6 gap-y-6 border-t border-line p-5 sm:grid-cols-2">
+            <div className="grid gap-x-6 gap-y-5 border-t border-line p-4 sm:grid-cols-2">
               {advanced.map(renderEntry)}
             </div>
           </details>
@@ -333,41 +402,53 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
   return null;
 }
 
-/** عرض قسم واحد مختار. */
-function SectionView({ section, store }: { section: CmsSectionDef; store: SiteContentStore }) {
+/** عرض قسم واحد مع معاينة اختيارية. */
+function SectionView({ section, store, index }: { section: CmsSectionDef; store: SiteContentStore; index: number }) {
+  const [preview, setPreview] = useState(false);
   const modified = store.sectionModified(section);
   const node = getByPath(store.content, section.path);
   return (
     <Card
-      title={section.title}
+      title={
+        <span className="flex items-center gap-2">
+          <span className="text-[12px] font-semibold tabular-nums text-ink-soft">{index + 1}.</span>
+          {section.title}
+        </span>
+      }
       subtitle={section.description}
       pad={false}
       className="overflow-hidden"
       actions={
-        modified.length ? (
-          <span className="flex items-center gap-2">
-            <Badge tone="warning">{modified.length} غير محفوظ</Badge>
+        <span className="flex flex-wrap items-center gap-2">
+          {modified.length > 0 && <Badge tone="warning">{modified.length} غير محفوظ</Badge>}
+          <Btn size="sm" variant="ghost" onClick={() => setPreview((p) => !p)} aria-pressed={preview}>
+            {preview ? <EyeSlashIcon className="size-4" /> : <EyeIcon className="size-4" />}
+            {preview ? "إخفاء المعاينة" : "معاينة"}
+          </Btn>
+          {modified.length > 0 && (
             <Btn size="sm" variant="ghost" onClick={() => store.resetSection(section)}>
-              <ArrowUturnLeftIcon className="size-4" />استعادة القسم
+              <ArrowUturnLeftIcon className="size-4" />استعادة
             </Btn>
-          </span>
-        ) : undefined
+          )}
+        </span>
       }
     >
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-5">
         <CmsNode node={node} path={section.path} store={store} />
+        {preview && <SectionPreview node={node} path={section.path} />}
       </div>
     </Card>
   );
 }
 
 /**
- * صفحة محرّر محتوى بنمط Master–Detail منظم:
- * قائمة أقسام ثابتة، وقسم واحد بشبكة حقلين ثابتة الترتيب، وشريط حفظ عند التعديل فقط.
+ * محرّر المحتوى: قائمة أقسام هادئة، قسم واحد بشبكة حقلين، معاينة قبل الحفظ،
+ * ووضع «عرض الكل» لمن يفضّل التحرير المتسلسل بلا تبديل.
  */
 export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteContentStore }) {
   const [activeId, setActiveId] = useState<string>(def.sections[0]?.id ?? "");
   const [query, setQuery] = useState("");
+  const [viewAll, setViewAll] = useState(false);
   const q = query.trim();
   const active = def.sections.find((s) => s.id === activeId) ?? def.sections[0];
 
@@ -401,6 +482,7 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
 
   function jumpTo(section: CmsSectionDef, path: string) {
     setActiveId(section.id);
+    setViewAll(false);
     setQuery("");
     window.setTimeout(() => {
       const el = document.getElementById(`cms-${path}`);
@@ -421,22 +503,44 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
         actions={
           def.liveUrl ? (
             <a href={def.liveUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 border border-line bg-paper px-3.5 text-[13.5px] font-semibold text-ink transition-colors hover:bg-sand">
-              <ArrowTopRightOnSquareIcon className="size-4" />معاينة مباشرة
+              <ArrowTopRightOnSquareIcon className="size-4" />فتح الموقع
             </a>
           ) : undefined
         }
       />
 
       <div className="cms-editor w-full">
-        <div className="relative mb-6">
-          <MagnifyingGlassIcon className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحثي في كل نصوص هذه الصفحة… (كلمة، أو اسم حقل، أو عنوان قسم)"
-            aria-label={`بحث في ${def.title}`}
-            className={inputCls + " min-h-[3.25rem] text-[15px] !ps-10"}
-          />
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <MagnifyingGlassIcon className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="ابحثي في نصوص هذه الصفحة… (كلمة، اسم حقل، أو عنوان قسم)"
+              aria-label={`بحث في ${def.title}`}
+              className={inputCls + " min-h-11 text-[14px] !ps-10"}
+            />
+          </div>
+          {!q && (
+            <div className="flex shrink-0 border border-line bg-white p-1" role="group" aria-label="طريقة العرض">
+              <button
+                type="button"
+                onClick={() => setViewAll(false)}
+                aria-pressed={!viewAll}
+                className={cx("min-h-9 px-3 text-[12.5px] font-semibold transition-colors", !viewAll ? "bg-[#FFF1F4] text-[#C4003C]" : "text-ink-soft hover:text-ink")}
+              >
+                قسم واحد
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewAll(true)}
+                aria-pressed={viewAll}
+                className={cx("min-h-9 px-3 text-[12.5px] font-semibold transition-colors", viewAll ? "bg-[#FFF1F4] text-[#C4003C]" : "text-ink-soft hover:text-ink")}
+              >
+                عرض الكل
+              </button>
+            </div>
+          )}
         </div>
 
         {q ? (
@@ -458,12 +562,19 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
             )}
             {searchResults.length > 60 && <p className="mt-3 text-[12.5px] text-ink-soft">تظهر أول 60 نتيجة — ضيّقي كلمة البحث.</p>}
           </Card>
+        ) : viewAll ? (
+          <div className="space-y-5">
+            {def.sections.map((section, i) => (
+              <div key={section.id} id={`cms-sec-${section.id}`}>
+                <SectionView section={section} store={store} index={i} />
+              </div>
+            ))}
+          </div>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+          <div className="grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <nav aria-label="أقسام هذه الصفحة" className="lg:sticky lg:top-6">
-              <p className="mb-2 px-1 text-[12px] font-semibold text-ink-soft">أقسام {def.title}</p>
-              <div className="border border-line bg-white p-2">
-                <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist">
+              <div className="border border-line bg-white p-1.5">
+                <div className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist">
                   {def.sections.map((section, i) => {
                     const count = store.sectionModified(section).length;
                     const on = section.id === active?.id;
@@ -475,16 +586,13 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
                         aria-selected={on}
                         onClick={() => setActiveId(section.id)}
                         className={cx(
-                          "flex min-h-12 shrink-0 items-center gap-2.5 px-3 text-start text-[13.5px] font-medium transition-colors lg:w-full",
+                          "flex min-h-10 shrink-0 items-center gap-2 border-s-2 px-2.5 py-1.5 text-start text-[13px] transition-colors lg:w-full",
                           on
-                            ? "bg-[#FFF1F4] font-semibold text-[#C4003C] shadow-[inset_-3px_0_0_#E50046]"
-                            : "text-ink-soft hover:bg-sand hover:text-ink",
+                            ? "border-s-[#E50046] bg-[#FFF1F4] font-semibold text-[#C4003C]"
+                            : "border-s-transparent text-ink-soft hover:bg-sand hover:text-ink",
                         )}
                       >
-                        <span className={cx(
-                          "grid size-6 shrink-0 place-items-center border text-[11px] font-bold tabular-nums",
-                          on ? "border-[#E50046] bg-[#E50046] text-white" : "border-line bg-sand/70 text-ink-soft",
-                        )}>{i + 1}</span>
+                        <span className={cx("w-4 shrink-0 text-center text-[11px] font-semibold tabular-nums", on ? "text-[#C4003C]" : "opacity-60")}>{i + 1}</span>
                         <span className="min-w-0 flex-1 truncate">{section.title}</span>
                         {count > 0 && (
                           <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#D97706] px-1 text-[11px] font-bold tabular-nums text-white" aria-label={`${count} تعديلات غير محفوظة`}>
@@ -496,29 +604,26 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
                   })}
                 </div>
               </div>
-              <p className="mt-3 hidden px-1 text-[12px] leading-6 text-ink-soft lg:block">
-                التبديل بين الأقسام لا يفقد تعديلاتكِ — تبقى محفوظة في هذه الصفحة حتى الحفظ.
+              <p className="mt-2.5 px-1 text-[11.5px] leading-5 text-ink-soft">
+                التبديل بين الأقسام لا يفقد تعديلاتكِ.
               </p>
             </nav>
 
-            {active && <SectionView key={active.id} section={active} store={store} />}
+            {active && <SectionView key={active.id} section={active} store={store} index={def.sections.indexOf(active)} />}
           </div>
         )}
-
-        <p className="mt-5 text-[12.5px] leading-6 text-ink-soft">
-          عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ، ويمكن الحفظ من أي مكان في الصفحة باختصار لوحة المفاتيح.
-        </p>
       </div>
 
       {store.dirty && (
-        <div className="sticky -bottom-6 z-30 -mx-4 mt-5 border-t-2 border-[#D97706] bg-[#FBF3E4] px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10" role="status">
+        <div className="sticky -bottom-6 z-30 -mx-4 mt-4 border-t-2 border-[#D97706] bg-[#FBF3E4] px-4 pb-6 pt-2.5 sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10" role="status">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[14px] font-medium text-[#92400E]">
-              لديكِ {store.modifiedLeaves.length} {store.modifiedLeaves.length === 1 ? "تعديل غير محفوظ" : "تعديلات غير محفوظة"} — لم تظهر على الموقع بعد
+            <span className="text-[13.5px] font-medium text-[#92400E]">
+              {store.modifiedLeaves.length} {store.modifiedLeaves.length === 1 ? "تعديل غير محفوظ" : "تعديلات غير محفوظة"} — لم تظهر على الموقع بعد
+              <span className="ms-2 hidden text-[11.5px] font-normal opacity-70 sm:inline">(Ctrl+S للحفظ)</span>
             </span>
             <div className="flex gap-2">
-              <Btn onClick={store.discard}>تراجع عن الكل</Btn>
-              <Btn variant="primary" loading={store.saving} onClick={() => void store.save()}>حفظ ونشر على الموقع</Btn>
+              <Btn size="sm" onClick={store.discard}>تراجع عن الكل</Btn>
+              <Btn size="sm" variant="primary" loading={store.saving} onClick={() => void store.save()}>حفظ ونشر على الموقع</Btn>
             </div>
           </div>
         </div>
