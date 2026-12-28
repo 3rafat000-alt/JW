@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, ChevronDownIcon, MagnifyingGlassIcon,
 } from "@heroicons/react/24/outline";
-import { LANDING_FIELD_LABELS, getByPath } from "@/content/siteDefaults";
+import { LANDING_FIELD_LABELS, getByPath, isLockedPath } from "@/content/siteDefaults";
 import { Badge, Btn, Card, ErrorState, LoadingBlock, PageHeader, cx, inputCls } from "@/presentation/admin/primitives";
 import type { CmsPageDef, CmsSectionDef } from "@/presentation/admin/cms/sections";
 import type { SiteContentStore } from "@/presentation/admin/cms/useSiteContent";
@@ -56,6 +56,9 @@ const FIELD_LABELS: Record<string, string> = {
   sections: "الأقسام",
   icon: "الأيقونة",
   heading: "العنوان الرئيسي",
+  landings: "أبواب الخدمات",
+  groups: "التصنيفات",
+  doors: "الأبواب",
 };
 
 /** حقول متقدمة تُخفى افتراضياً تحت «متقدم» حتى لا تزحم المحرّر اليومي. */
@@ -226,7 +229,9 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
   }
 
   if (node && typeof node === "object") {
-    const entries = Object.entries(node as Record<string, unknown>);
+    const entries = Object.entries(node as Record<string, unknown>).filter(
+      ([k, v]) => !(typeof v === "string" && isLockedPath(path ? `${path}.${k}` : k)),
+    );
     const essential = entries.filter(([k]) => !ADVANCED_KEYS.has(k));
     const advanced = entries.filter(([k]) => ADVANCED_KEYS.has(k));
     const renderEntry = ([k, v]: [string, unknown]) => {
