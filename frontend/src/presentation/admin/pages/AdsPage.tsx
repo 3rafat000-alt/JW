@@ -9,6 +9,7 @@ import { useResource } from "@/application/admin/useResource";
 import {
   Badge, Btn, Card, EmptyState, ErrorState, LoadingBlock, PageHeader, StaleNotice, cx, useToast,
 } from "@/presentation/admin/primitives";
+import { AdsGuardCard } from "@/presentation/admin/WhatsappGuard";
 
 const KIND: Record<ProposalKind, { label: string; tone: "calm" | "bronze" | "neutral" | "danger" }> = {
   negative: { label: "كلمات سلبية", tone: "danger" },
@@ -89,6 +90,8 @@ export default function AdsPage() {
       />
 
       <StaleNotice message={staleError} />
+
+      <AdsGuardCard guard={data.whatsapp_guard} />
 
       {stale ? (
         <Card className="mb-5">

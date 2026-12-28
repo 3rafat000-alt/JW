@@ -6,6 +6,7 @@ import { attributionTracker, locationSharer, visitorLocation, visitorProfile } f
 import type { StoredGeo } from "@/application/tracking/VisitorLocation";
 import { NATIONALITY_SUGGESTIONS } from "@/application/tracking/VisitorProfile";
 import { WhatsAppIcon } from "@/presentation/site/Buttons";
+import { useSite } from "@/presentation/site/SiteProvider";
 
 const PROMPT_KEY = "jw_geo_prompt";
 
@@ -19,6 +20,7 @@ export default function VisitorGeoPrompt({
 }: {
   onOpenWhatsApp: (geo: StoredGeo | null) => void;
 }) {
+  const { waConnected } = useSite();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -138,11 +140,12 @@ export default function VisitorGeoPrompt({
             <div className="mt-4 flex flex-col gap-2">
               <button
                 type="button"
+                disabled={!waConnected}
                 onClick={() => { onOpenWhatsApp(saved); setOpen(false); }}
-                className="inline-flex min-h-[var(--jw-control-h)] items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C]"
+                className="inline-flex min-h-[var(--jw-control-h)] items-center justify-center gap-2 bg-[#E50046] px-5 font-semibold text-white transition-colors hover:bg-[#C4003C] disabled:cursor-not-allowed disabled:opacity-55"
               >
                 <WhatsAppIcon />
-                كمّلي على واتساب الآن
+                {waConnected ? "كمّلي على واتساب الآن" : "واتساب غير متاح مؤقتاً"}
               </button>
               <button type="button" onClick={dismiss} className="min-h-11 px-4 text-[15px] font-medium text-ink-soft hover:bg-sand">
                 تمام، أتصفّح أولًا

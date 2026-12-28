@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('public')->group(function () {
     Route::get('config', P\ConfigController::class);
+    Route::get('whatsapp-status', P\WhatsappStatusController::class)->middleware('throttle:60,1,wa-status');
     Route::post('chat/sessions', [P\ChatController::class, 'start'])->middleware('throttle:20,1,chat-start');
     Route::get('chat/sessions/{token}', [P\ChatController::class, 'show']);
     Route::get('chat/sessions/{token}/handoff-status', [P\ChatController::class, 'handoffStatus']);

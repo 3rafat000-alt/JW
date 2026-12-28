@@ -55,6 +55,24 @@ return [
 
     'ads_agent' => ['secret' => env('ADS_AGENT_SECRET')],
 
+    /*
+     * حارس إعلانات واتساب: عند انقطاع واتساب المستمر (بعد grace_seconds) يُوقف
+     * حملات Google Ads المفعّلة عبر REST API، وعند العودة يستأنف ما أوقفه فقط.
+     * بلا بيانات OAuth يبقى في حالة "unconfigured" ويعرض الناقص في لوحة الإدارة.
+     */
+    'ads_guard' => [
+        'enabled' => filter_var(env('GOOGLE_ADS_GUARD_ENABLED', true), FILTER_VALIDATE_BOOL),
+        'grace_seconds' => (int) env('GOOGLE_ADS_GUARD_GRACE_SECONDS', 60),
+        'api_version' => env('GOOGLE_ADS_API_VERSION', 'v26'),
+        'customer_id' => env('GOOGLE_ADS_CUSTOMER_ID'),
+        'login_customer_id' => env('GOOGLE_ADS_LOGIN_CUSTOMER_ID'),
+        'developer_token' => env('GOOGLE_ADS_DEVELOPER_TOKEN'),
+        'client_id' => env('GOOGLE_ADS_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_ADS_CLIENT_SECRET'),
+        'refresh_token' => env('GOOGLE_ADS_REFRESH_TOKEN'),
+        'access_token' => env('GOOGLE_ADS_ACCESS_TOKEN'),
+    ],
+
     'push' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),

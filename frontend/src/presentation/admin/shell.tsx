@@ -15,6 +15,7 @@ import { adminSession } from "@/infrastructure/admin/AdminSessionStore";
 import { useResource } from "@/application/admin/useResource";
 import { ConfirmDialog, ToastProvider, cx } from "@/presentation/admin/primitives";
 import LiveWatcher from "@/presentation/admin/LiveWatcher";
+import { WhatsappLiveStrip } from "@/presentation/admin/WhatsappGuard";
 import DateRangePicker from "@/presentation/admin/DateRangePicker";
 import { DateRangeProvider } from "@/presentation/admin/date-range";
 import { registerAdminSW } from "@/lib/push";
@@ -298,7 +299,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, [path]);
 
   const badges = useResource(() => (ready && !isLogin ? get<Badges>("/admin/badges") : Promise.resolve(null)), [ready, isLogin], 30000);
-  const wa = useResource(() => (ready && !isLogin ? get<WhatsappStatus>("/admin/whatsapp/status") : Promise.resolve(null)), [ready, isLogin], 30000);
+  const wa = useResource(() => (ready && !isLogin ? get<WhatsappStatus>("/admin/whatsapp/status") : Promise.resolve(null)), [ready, isLogin], 10000);
 
   async function logout() {
     try {
@@ -558,7 +559,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               tabIndex={-1}
               className="adm-main min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-6 focus:outline-none sm:px-6 lg:px-8 lg:pb-10 lg:pt-7"
             >
-              <div className="adm-main-inner adm-rise">{children}</div>
+              <div className="adm-main-inner adm-rise">
+                <WhatsappLiveStrip wa={wa.data} />
+                {children}
+              </div>
             </main>
 
             {/* ——— شريط سفلي للجوال ——— */}

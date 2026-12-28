@@ -25,7 +25,7 @@ export function WhatsAppButton({
   variant?: "solid" | "light" | "dark";
   className?: string;
 }) {
-  const { waUrl, openWhatsApp } = useSite();
+  const { waUrl, openWhatsApp, waConnected } = useSite();
   const url = waUrl();
   const style =
     variant === "solid"
@@ -33,6 +33,21 @@ export function WhatsAppButton({
       : variant === "dark"
         ? "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand"
         : "border border-ink/35 bg-paper text-ink hover:border-ink hover:bg-sand";
+  // عند انقطاع واتساب: زر معطّل صريح بدل رابط ميت أو رقم مخفي بلا تفسير.
+  if (!waConnected || !url) {
+    return (
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        title="واتساب غير متصل الآن"
+        className={`${BASE} ${style} cursor-not-allowed opacity-55 ${className}`}
+      >
+        <WhatsAppIcon />
+        واتساب غير متاح مؤقتاً
+      </button>
+    );
+  }
   return (
     <a
       href={url ?? "#"}

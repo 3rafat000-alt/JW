@@ -13,6 +13,7 @@ import { useResource } from "@/application/admin/useResource";
 import {
   Btn, Card, ConfirmDialog, ErrorState, LoadingBlock, PageHeader, StaleNotice, StatusBadge, useToast, type StatusKey,
 } from "@/presentation/admin/primitives";
+import { AdsGuardDetails } from "@/presentation/admin/WhatsappGuard";
 
 const STATE: Record<WhatsappStatus["state"], { label: string; status: StatusKey; hint: string }> = {
   connected: { label: "متصل", status: "connected", hint: "الجسر متصل بواتساب ويستقبل ويرسل الرسائل." },
@@ -68,7 +69,8 @@ export default function WhatsappPage() {
   const st = data ?? { state: "disconnected" as const, qr: null, phone: null };
   const meta = STATE[st.state];
   const connectedPhone = digits(st.phone);
-  const sitePhone = digits(site.data?.whatsapp_number);
+  const sitePhone = digits(st.saved_number) || digits(site.data?.whatsapp_number);
+  const waConnected = st.connected ?? st.state === "connected";
   const phoneMismatch = st.state === "connected" && connectedPhone && sitePhone && connectedPhone !== sitePhone;
 
   const diagnostics: [string, string][] = [
@@ -80,6 +82,8 @@ export default function WhatsappPage() {
     ["آخر انقطاع", st.last_disconnect ? `${st.last_disconnect.reason || "—"} (${st.last_disconnect.code ?? "—"}) · ${fmtDate(st.last_disconnect.at)}` : "—"],
     ["آخر نسخة احتياطية للجلسة", st.auth_backup_at ? fmtDate(st.auth_backup_at) : "—"],
     ["عدد النسخ الاحتياطية المحفوظة", String(st.auth_backups ?? 0)],
+    ["آخر فحص حي", st.checked_at ? fmtDate(st.checked_at) : "—"],
+    ["الرقم المحفوظ في الموقع", sitePhone ? `+${sitePhone}` : "—"],
   ];
 
   return (
@@ -158,6 +162,24 @@ export default function WhatsappPage() {
                 )}
               </div>
             )}
+          </Card>
+
+          <Card title="ماذا يحدث الآن في الموقع والإعلانات" subtitle="أثر حالة الاتصال مباشرة على الزائرات والحملات — يتحدّث كل 3 ثوانٍ." icon={<ShieldCheckIcon className="size-5" />}>
+            <dl className="mb-4 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+              {([
+                ["حالة الموقع", waConnected ? "الرقم ظاهر والأزرار تعمل" : "الرقم مخفي والأزرار معطّلة"],
+                ["رقم واتساب في الموقع", waConnected && st.site?.number ? `+${st.site.number}` : "مخفي الآن"],
+                ["أزرار واتساب", st.site?.buttons_disabled === false || waConnected ? "تعمل" : "معطّلة"],
+                ["آخر فحص حي", st.checked_at ? fmtDate(st.checked_at) : "—"],
+              ] as [string, string][]).map(([k, v]) => (
+                <div key={k} className="flex min-h-11 items-center justify-between gap-3 border-b border-line/60 py-1.5 text-[14px]">
+                  <dt className="shrink-0 text-ink-soft">{k}</dt>
+                  <dd className="min-w-0 truncate text-end font-medium text-ink" title={v}>{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <h3 className="mb-2 text-[14px] font-semibold text-ink">حارس إعلانات Google Ads</h3>
+            <AdsGuardDetails guard={st.ads_guard} />
           </Card>
 
           <Card title="تشخيص الجلسة" subtitle="كل ما يخصّ حفظ الجلسة وإعادة الاتصال — يتحدّث كل 3 ثوانٍ." icon={<ShieldCheckIcon className="size-5" />} tone="calm">

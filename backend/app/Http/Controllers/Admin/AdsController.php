@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Application\Ads\WhatsappAdsGuard;
 use App\Domain\Ads\Models\AdsProposal;
 use App\Domain\Ads\Models\AdsReport;
 use App\Http\Controllers\Controller;
@@ -15,8 +16,10 @@ use Illuminate\Support\Facades\Cache;
 #[Group('Admin - Ads agent', description: 'The Google Ads agent\'s daily report and the proposals waiting for the owner\'s acceptance.', weight: 15)]
 class AdsController extends Controller
 {
-    #[Endpoint(title: 'Ads agent overview', description: 'Latest report (summary + insights), the proposals (pending first, then the 40 most recent decided ones) and when the agent last contacted the server.')]
-    #[Response(200, description: 'Overview', type: 'array{report: ?array<string, mixed>, proposals: array<int, array<string, mixed>>, last_contact_at: ?string}')]
+    public function __construct(private WhatsappAdsGuard $adsGuard) {}
+
+    #[Endpoint(title: 'Ads agent overview', description: 'Latest report (summary + insights), the proposals (pending first, then the 40 most recent decided ones), when the agent last contacted the server, and the WhatsApp ads-guard state (paused campaigns when WhatsApp is down).')]
+    #[Response(200, description: 'Overview', type: 'array{report: ?array<string, mixed>, proposals: array<int, array<string, mixed>>, last_contact_at: ?string, whatsapp_guard: array<string, mixed>}')]
     public function index()
     {
         $report = AdsReport::orderByDesc('report_date')->first();
@@ -33,6 +36,7 @@ class AdsController extends Controller
             ])->values()->all(),
             'last_contact_at' => $beat ? now()->setTimestamp((int) $beat)->toIso8601String() : null,
             'server_time' => now()->toIso8601String(),
+            'whatsapp_guard' => $this->adsGuard->status(),
         ];
     }
 

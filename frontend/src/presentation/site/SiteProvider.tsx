@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicConfig } from "@/domain/chat/Chat";
 import type { ConsentState } from "@/domain/tracking/Tracking";
 import { assistantDisplayName } from "@/domain/brand/Brand";
-import { API_BASE_URL, attributionTracker, chatUseCases, consentManager, getPublicConfig, presenceTracker, visitorLocation, visitorProfile } from "@/infrastructure/container";
+import { API_BASE_URL, attributionTracker, chatUseCases, consentManager, getPublicConfig, getWhatsappStatus, presenceTracker, visitorLocation, visitorProfile } from "@/infrastructure/container";
 import ChatWidget from "@/presentation/chat/ChatWidget";
 import ConsentBanner from "@/presentation/site/ConsentBanner";
 import ReturningBanner from "@/presentation/site/ReturningBanner";
@@ -23,6 +23,8 @@ type SiteContextValue = {
   /** يفتح واتساب مع مرجع المحادثة (يُنشئ محادثة خفيفة إن لم تكن موجودة) ليكمل التتبع حتى أول رسالة واتساب. */
   openWhatsApp: (source: string, text?: string) => Promise<void>;
   waDisplay: string | null;
+  /** واتساب متصل الآن؟ عند الانقطاع تُعطَّل كل أزرار واتساب ويُخفى الرقم. الافتراضي false (آمن) قبل أول فحص. */
+  waConnected: boolean;
   chatCtx: ChatContextValue;
   openChat: (source?: string, opts?: { topic?: string; starter?: string }) => void;
   config: PublicConfig | null;
@@ -45,6 +47,8 @@ const SCROLL_MARKS = [25, 50, 75, 100];
 
 export default function SiteProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<PublicConfig | null>(null);
+  const [waConnected, setWaConnected] = useState(false);
+  const [waLiveNumber, setWaLiveNumber] = useState<string | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [consentReady, setConsentReady] = useState(false);
   const [consent, setConsent] = useState<ConsentState | null>(null);
@@ -70,7 +74,27 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
     // نبدأ نبضة الحضور أولاً حتى يُنشأ معرّف جلسة المتصفح العشوائي وتُربط به كل أحداث الصفحة.
     const stopPresence = presenceTracker.start();
     attributionTracker.track("page_view", { page_path: window.location.pathname });
-    getPublicConfig.execute().then(setConfig).catch(() => {});
+    getPublicConfig.execute()
+      .then((c) => {
+        setConfig(c);
+        if (c.whatsapp) setWaConnected(c.whatsapp.connected);
+        if (c.whatsapp_number) setWaLiveNumber(c.whatsapp_number);
+      })
+      .catch(() => {});
+
+    // فحص حي لحالة واتساب: عند الانقطاع يُخفى الرقم فوراً وتُعطَّل الأزرار، وعند العودة تُفعَّل من جديد.
+    const refreshWa = () => {
+      if (document.visibilityState !== "visible") return;
+      getWhatsappStatus.execute()
+        .then((s) => {
+          setWaConnected(s.connected);
+          setWaLiveNumber(s.connected ? s.whatsapp_number : null);
+        })
+        .catch(() => {});
+    };
+    refreshWa();
+    const waTimer = window.setInterval(refreshWa, 15000);
+    document.addEventListener("visibilitychange", refreshWa);
 
     const hit = new Set<number>();
     const onScroll = () => {
@@ -86,11 +110,14 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", refreshWa);
+      window.clearInterval(waTimer);
       stopPresence();
     };
   }, []);
 
-  const number = (config?.whatsapp_number || ENV_WA).replace(/\D/g, "");
+  // الرقم متاح فقط والجسر متصل؛ عند الانقطاع لا رقم ولا رابط واتساب إطلاقاً.
+  const number = waConnected ? (waLiveNumber || config?.whatsapp_number || ENV_WA).replace(/\D/g, "") : "";
   const gtm = config?.tracking.gtm_id || ENV_GTM;
 
   // ملاحظة: الإحداثيات لا تُكتب في نص رسالة واتساب؛ تُحفظ في الخادم وتُرسل للمالكة مع رسالة وصول الزبونة على واتساب.
@@ -125,7 +152,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
 
   const openWhatsApp = useCallback(
     async (source: string, text = DEFAULT_WA_TEXT) => {
-      if (!number) return;
+      if (!waConnected || !number) return;
       // نفتح النافذة فوراً (قبل أي انتظار) حتى لا يمنعها المتصفح.
       const win = window.open("", "_blank");
       try {
@@ -170,7 +197,7 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
         if (url) window.location.href = url;
       }
     },
-    [number, ensureRefCode, waUrl],
+    [number, waConnected, ensureRefCode, waUrl],
   );
 
   const openWhatsAppFromPrompt = useCallback(() => {
@@ -191,8 +218,8 @@ export default function SiteProvider({ children }: { children: React.ReactNode }
   const assistantName = assistantDisplayName(config?.assistant.name);
 
   const value = useMemo(
-    () => ({ waUrl, openWhatsApp, waDisplay, openChat, chatCtx, config, assistantName }),
-    [waUrl, openWhatsApp, waDisplay, openChat, chatCtx, config, assistantName],
+    () => ({ waUrl, openWhatsApp, waDisplay, waConnected, openChat, chatCtx, config, assistantName }),
+    [waUrl, openWhatsApp, waDisplay, waConnected, openChat, chatCtx, config, assistantName],
   );
 
   return (

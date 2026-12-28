@@ -34,4 +34,7 @@ if (config('jw.scheduler_enabled')) {
     // أتمتة بلا تدخل: مزامنة الورقة ذاتية الإصلاح كل 5 دقائق، وفحص صحة كل نصف ساعة.
     Schedule::command('jw:sheets-sync')->everyFiveMinutes()->withoutOverlapping(10)->runInBackground();
     Schedule::command('jw:health')->everyThirtyMinutes()->withoutOverlapping(10);
+
+    // حارس إعلانات واتساب: كل دقيقة يوقف الحملات المفعّلة عند انقطاع واتساب ويستأنف ما أوقفه عند عودته.
+    Schedule::command('jw:whatsapp-guard')->everyMinute()->withoutOverlapping(5);
 }

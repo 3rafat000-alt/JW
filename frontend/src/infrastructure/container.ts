@@ -1,5 +1,6 @@
 import { CheckHandoffStatus, RequestHandoff, ResumeChatSession, SendChatMessage, StartChatSession } from "@/application/chat/ChatUseCases";
 import { GetPublicConfig } from "@/application/config/GetPublicConfig";
+import { GetWhatsappStatus } from "@/application/config/GetWhatsappStatus";
 import { AttributionTracker } from "@/application/tracking/AttributionTracker";
 import { ConsentManager } from "@/application/tracking/ConsentManager";
 import { LocationSharer } from "@/application/tracking/LocationSharer";
@@ -32,6 +33,7 @@ export const presenceTracker = new PresenceTracker(API_BASE_URL, storage);
 /** يطلب الموقع الجغرافي التقريبي ويُسجّله حدثًا منسوبًا للمحادثة الحالية. */
 export const locationSharer = new LocationSharer((params) => attributionTracker.track("geolocation", params));
 export const getPublicConfig = new GetPublicConfig(publicConfigRepository);
+export const getWhatsappStatus = new GetWhatsappStatus(publicConfigRepository);
 export const chatUseCases = {
   start: new StartChatSession(chatRepository),
   resume: new ResumeChatSession(chatRepository),

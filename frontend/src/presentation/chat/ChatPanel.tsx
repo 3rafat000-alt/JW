@@ -13,7 +13,7 @@ const FALLBACK_GREETING = "هلا والله فيج.. أنا أمينة، مسا
 const QUIET_NOTE = "خصوصية تامة: كلامكِ يبقى بيننا، وتقدرين تكمّلين مع الشيخة نهلى على واتساب متى شئتِ.";
 
 export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
-  const { config, chatCtx, assistantName } = useSite();
+  const { config, chatCtx, assistantName, waConnected } = useSite();
   const [token, setToken] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
@@ -248,6 +248,7 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
   }, [open, token, chatCtx]);
 
   async function goWhatsApp() {
+    if (!waConnected) return;
     attributionTracker.track("whatsapp_click", { source: "chat", consultation_id: booking?.ref });
     const win = window.open("", "_blank");
     try {
@@ -396,22 +397,24 @@ export default function ChatPanel({ open, onOpenChange }: { open: boolean; onOpe
             موقعكِ التقريبي يوصل للإدارة مع رسالتكِ لحظة إرسالها على واتساب.
           </p>
         )}
-        {config?.whatsapp && !config.whatsapp.connected && (
+        {!waConnected && (
           <p className="mb-2 border-s-2 border-[#E50046] bg-[#FDF2F4] px-3 py-2 text-center text-[0.83rem] leading-6 text-[#C4003C]">
-            واتساب الشيخة غير متصل الآن — رسالتك ستصل فور عودة الاتصال، وقد يتأخر ظهور التأكيد.
+            واتساب الشيخة غير متصل الآن — أزرار واتساب موقوفة مؤقتاً، وتقدرين تكمّلين هنا في المحادثة وستصل رسالتكِ فور عودة الاتصال.
           </p>
         )}
         <button
           type="button"
           onClick={goWhatsApp}
-          className={`mb-2.5 inline-flex min-h-[var(--jw-control-h)] w-full items-center justify-center gap-2 font-semibold transition-colors ${
+          disabled={!waConnected}
+          aria-disabled={!waConnected}
+          className={`mb-2.5 inline-flex min-h-[var(--jw-control-h)] w-full items-center justify-center gap-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${
             suggest || booking
               ? "bg-[#E50046] text-white hover:bg-[#C4003C]"
               : "border border-line bg-transparent text-ink hover:bg-sand"
           }`}
         >
           <WhatsAppIcon />
-          {booking ? `ثبّتي استشارتكِ على واتساب · ${booking.ref}` : "تابعي مع الشيخة على واتساب"}
+          {!waConnected ? "واتساب غير متاح مؤقتاً" : booking ? `ثبّتي استشارتكِ على واتساب · ${booking.ref}` : "تابعي مع الشيخة على واتساب"}
         </button>
         <form onSubmit={submit} className="flex items-end gap-2">
           <label htmlFor="chat-input" className="sr-only">

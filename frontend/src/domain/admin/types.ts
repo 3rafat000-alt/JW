@@ -246,6 +246,48 @@ export interface WhatsappStatus {
   last_disconnect?: { code: number | null; reason: string; at: string } | null;
   auth_backup_at?: string | null;
   auth_backups?: number;
+  connected?: boolean;
+  checked_at?: string | null;
+  server_time?: string | null;
+  saved_number?: string | null;
+  site?: {
+    whatsapp_available: boolean;
+    number_hidden: boolean;
+    buttons_disabled: boolean;
+    number: string | null;
+  };
+  ads_guard?: AdsGuardStatus;
+}
+
+export type AdsGuardState =
+  | "disabled"
+  | "unconfigured"
+  | "waiting"
+  | "paused"
+  | "idle";
+
+export interface AdsGuardPausedCampaign {
+  campaign_id: string;
+  campaign_name: string | null;
+  paused_at: string | null;
+  last_error: string | null;
+}
+
+export interface AdsGuardStatus {
+  enabled: boolean;
+  configured: boolean;
+  missing: string[];
+  customer_id: string | null;
+  status: AdsGuardState;
+  whatsapp_connected: boolean;
+  whatsapp_state: string;
+  disconnected_since: string | null;
+  grace_seconds: number;
+  paused_campaigns: AdsGuardPausedCampaign[];
+  last_run_at: string | null;
+  last_action: string | null;
+  last_action_at: string | null;
+  last_error: string | null;
 }
 
 export interface InboxCounts {
@@ -329,6 +371,7 @@ export interface AdsOverview {
   proposals: AdsProposal[];
   last_contact_at: string | null;
   server_time?: string | null;
+  whatsapp_guard?: AdsGuardStatus;
 }
 
 export interface PushConfig {
