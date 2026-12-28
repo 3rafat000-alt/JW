@@ -102,7 +102,7 @@ function CmsField({ path, value, store, span }: { path: string; value: string; s
   const long = value.length > 110;
   return (
     <div className={`min-w-0 ${span || long ? "sm:col-span-2" : ""}`}>
-      <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
+      <div className="mb-1.5 flex min-h-8 items-center justify-between gap-2">
         <label htmlFor={`cms-${path}`} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
           {modified && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#D97706]" />}
           {fieldLabel(path)}
@@ -169,7 +169,7 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
             aria-selected={i === safeIndex}
             onClick={() => setSelected(i)}
             className={cx(
-              "inline-flex min-h-11 max-w-52 shrink-0 items-center gap-1.5 border px-3 text-[13px] font-medium transition-colors",
+              "inline-flex min-h-12 max-w-56 shrink-0 items-center gap-1.5 border px-3.5 text-[13px] font-medium transition-colors",
               i === safeIndex
                 ? "border-[#E50046] bg-[#E50046] text-white"
                 : "border-line bg-white text-ink-soft hover:border-ink hover:text-ink",
@@ -185,7 +185,7 @@ function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: strin
           </button>
         ))}
       </div>
-      <div className="rounded-none border border-line bg-white/60 p-4">
+      <div className="rounded-none border border-line bg-white/60 p-5">
         <CmsNode node={item} path={`${path}.${safeIndex}`} store={store} />
       </div>
     </div>
@@ -212,7 +212,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
               return (
                 <div key={i} className="flex items-start gap-2">
                   <span className={cx(
-                    "mt-2 grid size-6 shrink-0 place-items-center border text-[11px] font-bold tabular-nums",
+                    "mt-9 grid size-6 shrink-0 place-items-center border text-[11px] font-bold tabular-nums",
                     modified ? "border-[#D97706] bg-[#FBF3E4] text-[#92400E]" : "border-line bg-sand/60 text-ink-soft",
                   )} aria-hidden="true">{i + 1}</span>
                   <div className="min-w-0 flex-1">
@@ -246,7 +246,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
     };
     return (
       <div className="min-w-0 sm:col-span-2">
-        <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+        <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
           {essential.map(renderEntry)}
         </div>
         {advanced.length > 0 && (
@@ -255,7 +255,7 @@ function CmsNode({ node, path, store }: { node: unknown; path: string; store: Si
               إعدادات متقدمة (SEO)
               <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <div className="grid gap-x-4 gap-y-3.5 border-t border-line p-3.5 sm:grid-cols-2">
+            <div className="grid gap-x-5 gap-y-5 border-t border-line p-4 sm:grid-cols-2">
               {advanced.map(renderEntry)}
             </div>
           </details>
@@ -287,7 +287,7 @@ function SectionView({ section, store }: { section: CmsSectionDef; store: SiteCo
         ) : undefined
       }
     >
-      <div className="p-4 sm:p-5">
+      <div className="p-5 sm:p-6">
         <CmsNode node={node} path={section.path} store={store} />
       </div>
     </Card>
@@ -362,14 +362,15 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
         }
       />
 
-      <div className="relative mb-5">
-        <MagnifyingGlassIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+      <div className="cms-editor mx-auto w-full max-w-6xl">
+      <div className="relative mb-6">
+        <MagnifyingGlassIcon className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="ابحثي في كل نصوص هذه الصفحة… (كلمة، أو اسم حقل، أو عنوان قسم)"
           aria-label={`بحث في ${def.title}`}
-          className={inputCls + " !ps-9"}
+          className={inputCls + " min-h-[3.25rem] text-[15px] !ps-10"}
         />
       </div>
 
@@ -393,9 +394,10 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
           {searchResults.length > 60 && <p className="mt-3 text-[12.5px] text-ink-soft">تظهر أول 60 نتيجة — ضيّقي كلمة البحث.</p>}
         </Card>
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+        <div className="grid items-start gap-6 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
           <nav aria-label="أقسام هذه الصفحة" className="lg:sticky lg:top-6">
             <p className="mb-2 px-1 text-[12px] font-semibold text-ink-soft">أقسام {def.title}</p>
+            <div className="border border-line bg-white p-2">
             <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist">
               {def.sections.map((section, i) => {
                 const count = store.sectionModified(section).length;
@@ -408,10 +410,10 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
                     aria-selected={on}
                     onClick={() => setActiveId(section.id)}
                     className={cx(
-                      "flex min-h-11 shrink-0 items-center gap-2 border px-3 text-start text-[13.5px] font-medium transition-colors lg:w-full",
+                      "flex min-h-12 shrink-0 items-center gap-2.5 border px-3.5 text-start text-[13.5px] font-medium transition-colors lg:w-full",
                       on
-                        ? "border-[#E50046] bg-[#FFF1F4] font-semibold text-[#C4003C]"
-                        : "border-line bg-paper text-ink-soft hover:border-ink hover:text-ink",
+                        ? "border-[#E50046] border-s-[3px] border-s-[#E50046] bg-[#FFF1F4] font-semibold text-[#C4003C]"
+                        : "border-transparent bg-transparent text-ink-soft hover:bg-sand hover:text-ink",
                     )}
                   >
                     <span className="text-[11px] font-bold tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</span>
@@ -426,6 +428,7 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
                 );
               })}
             </div>
+            </div>
             <p className="mt-3 hidden px-1 text-[12px] leading-6 text-ink-soft lg:block">
               التبديل بين الأقسام لا يفقد تعديلاتكِ — تبقى محفوظة في هذه الصفحة حتى الحفظ.
             </p>
@@ -435,9 +438,10 @@ export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteCont
         </div>
       )}
 
-      <p className="mt-4 text-[12.5px] leading-6 text-ink-soft">
+      <p className="mt-5 text-[12.5px] leading-6 text-ink-soft">
         عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ. اختصار الحفظ: <span dir="ltr" className="font-semibold text-ink">Ctrl+S</span>
       </p>
+      </div>
 
       {store.dirty && (
         <div className="sticky -bottom-6 z-30 -mx-4 mt-5 border-t-2 border-[#D97706] bg-[#FBF3E4] px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10" role="status">

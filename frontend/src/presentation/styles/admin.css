@@ -574,3 +574,8 @@
   text-decoration: none;
   color: inherit;
 }
+
+/* ————— محرر محتوى الموقع (CMS): حقول أريح وتركيز أوضح داخل .cms-editor فقط ————— */
+.admin-root .cms-editor .adm-input { padding: 0.65rem 0.9rem; font-size: 0.95rem; line-height: 1.7; }
+.admin-root .cms-editor textarea.adm-input { line-height: 1.85; }
+.admin-root .cms-editor .adm-input:focus { border-color: var(--adm-accent); box-shadow: 0 0 0 3px var(--adm-accent-wash); outline: none; }
