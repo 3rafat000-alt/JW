@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, MagnifyingGlassIcon } from "@heroicons/react/24/outline";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowTopRightOnSquareIcon, ArrowUturnLeftIcon, ChevronDownIcon, MagnifyingGlassIcon,
+} from "@heroicons/react/24/outline";
 import { LANDING_FIELD_LABELS, getByPath } from "@/content/siteDefaults";
-import { Badge, Btn, Card, ErrorState, LoadingBlock, PageHeader, inputCls } from "@/presentation/admin/primitives";
+import { Badge, Btn, Card, ErrorState, LoadingBlock, PageHeader, cx, inputCls } from "@/presentation/admin/primitives";
 import type { CmsPageDef, CmsSectionDef } from "@/presentation/admin/cms/sections";
 import type { SiteContentStore } from "@/presentation/admin/cms/useSiteContent";
 
@@ -56,6 +58,9 @@ const FIELD_LABELS: Record<string, string> = {
   heading: "العنوان الرئيسي",
 };
 
+/** حقول متقدمة تُخفى افتراضياً تحت «متقدم» حتى لا تزحم المحرّر اليومي. */
+const ADVANCED_KEYS = new Set(["metaTitle", "metaDescription"]);
+
 export function fieldLabel(path: string): string {
   const parts = path.split(".");
   const last = parts[parts.length - 1];
@@ -85,7 +90,9 @@ function itemTitle(item: Record<string, unknown>, index: number): string {
   return `عنصر ${index + 1}`;
 }
 
-/* ————— حقل نصي واحد مع شارة «معدَّل» واستعادة فورية ————— */
+const inPath = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}.`);
+
+/* ————— حقل نصي واحد: تسمية عربية، شارة «معدَّل»، واستعادة فورية ————— */
 function CmsField({ path, value, store, span }: { path: string; value: string; store: SiteContentStore; span?: boolean }) {
   const savedValue = getByPath(store.saved, path);
   const modified = typeof savedValue === "string" && savedValue !== value;
@@ -93,7 +100,10 @@ function CmsField({ path, value, store, span }: { path: string; value: string; s
   return (
     <div className={`min-w-0 ${span || long ? "sm:col-span-2" : ""}`}>
       <div className="mb-1 flex min-h-8 items-center justify-between gap-2">
-        <label htmlFor={`cms-${path}`} className="text-[13px] font-semibold text-ink">{fieldLabel(path)}</label>
+        <label htmlFor={`cms-${path}`} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+          {modified && <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-[#D97706]" />}
+          {fieldLabel(path)}
+        </label>
         {modified && (
           <span className="flex items-center gap-1.5">
             <Badge tone="warning">معدَّل</Badge>
@@ -129,157 +139,205 @@ function CmsField({ path, value, store, span }: { path: string; value: string; s
   );
 }
 
-type RenderCtx = {
-  store: SiteContentStore;
-  visiblePaths: Set<string> | null;
-  leafPaths: string[];
-};
+/** منتقي عناصر مصفوفة الكائنات: شريط اختيار أعلى، وحقول العنصر المختار فقط أسفله. */
+function ItemArrayEditor({ items, path, store }: { items: unknown[]; path: string; store: SiteContentStore }) {
+  const [selected, setSelected] = useState(0);
+  const safeIndex = Math.min(selected, Math.max(0, items.length - 1));
+  const itemModified = (index: number) =>
+    store.modifiedLeaves.some((l) => inPath(l.path, `${path}.${index}`));
+  const item = items[safeIndex];
 
-const hasVisible = (ctx: RenderCtx, path: string) =>
-  ctx.visiblePaths === null || ctx.leafPaths.some((p) => (p === path || p.startsWith(`${path}.`)) && ctx.visiblePaths!.has(p));
+  return (
+    <div className="sm:col-span-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-[13px] font-semibold text-ink">
+          {fieldLabel(path)} <span className="font-normal text-ink-soft">({items.length} عناصر)</span>
+        </p>
+        <span className="text-[12px] tabular-nums text-ink-soft" aria-live="polite">
+          العنصر {safeIndex + 1} من {items.length}
+        </span>
+      </div>
+      <div className="mb-3 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label={`اختيار ${fieldLabel(path)}`}>
+        {items.map((it, i) => (
+          <button
+            key={i}
+            type="button"
+            role="tab"
+            aria-selected={i === safeIndex}
+            onClick={() => setSelected(i)}
+            className={cx(
+              "inline-flex min-h-11 max-w-52 shrink-0 items-center gap-1.5 border px-3 text-[13px] font-medium transition-colors",
+              i === safeIndex
+                ? "border-[#E50046] bg-[#E50046] text-white"
+                : "border-line bg-white text-ink-soft hover:border-ink hover:text-ink",
+            )}
+          >
+            <span className="tabular-nums">{i + 1}.</span>
+            <span className="truncate">
+              {it && typeof it === "object" ? itemTitle(it as Record<string, unknown>, i) : `عنصر ${i + 1}`}
+            </span>
+            {itemModified(i) && (
+              <span aria-label="فيه تعديلات غير محفوظة" className={cx("size-2 shrink-0 rounded-full", i === safeIndex ? "bg-white" : "bg-[#D97706]")} />
+            )}
+          </button>
+        ))}
+      </div>
+      <div className="rounded-none border border-line bg-white/60 p-4">
+        <CmsNode node={item} path={`${path}.${safeIndex}`} store={store} />
+      </div>
+    </div>
+  );
+}
 
-/** عارض عقدي متكرر: كائن = شبكة حقول، مصفوفة نصوص = قائمة حقول، مصفوفة كائنات = بطاقات عناصر. */
-function CmsNode({ node, path, ctx, depth = 0 }: { node: unknown; path: string; ctx: RenderCtx; depth?: number }) {
-  const { store } = ctx;
-  if (typeof node === "string") {
-    if (ctx.visiblePaths && !ctx.visiblePaths.has(path)) return null;
-    return <CmsField path={path} value={node} store={store} span={depth > 0} />;
-  }
-  if (!hasVisible(ctx, path) && path !== "") return null;
+/** عارض عقدي: كائن = شبكة حقول (المتقدم مطوي)، مصفوفة نصوص = صفوف مرقمة، مصفوفة كائنات = منتقي عناصر. */
+function CmsNode({ node, path, store }: { node: unknown; path: string; store: SiteContentStore }) {
+  if (typeof node === "string") return <CmsField path={path} value={node} store={store} />;
 
   if (Array.isArray(node)) {
     if (node.length === 0) return null;
-    const allStrings = node.every((x) => typeof x === "string");
-    if (allStrings) {
+    if (node.every((x) => typeof x === "string")) {
       return (
-        <div className="min-w-0 rounded-xl border border-line bg-sand/30 p-3.5 sm:col-span-2">
-          <p className="mb-2.5 text-[13px] font-semibold text-ink">
+        <div className="min-w-0 sm:col-span-2">
+          <p className="mb-2 text-[13px] font-semibold text-ink">
             {fieldLabel(path)} <span className="font-normal text-ink-soft">({node.length} عناصر)</span>
           </p>
-          <div className="space-y-3">
-            {node.map((v, i) => (
-              <CmsNode key={i} node={v} path={path ? `${path}.${i}` : String(i)} ctx={ctx} depth={depth + 1} />
-            ))}
+          <div className="space-y-2">
+            {node.map((v, i) => {
+              const p = `${path}.${i}`;
+              const savedValue = getByPath(store.saved, p);
+              const modified = typeof savedValue === "string" && savedValue !== v;
+              return (
+                <div key={i} className="flex items-start gap-2">
+                  <span className={cx(
+                    "mt-2 grid size-6 shrink-0 place-items-center border text-[11px] font-bold tabular-nums",
+                    modified ? "border-[#D97706] bg-[#FBF3E4] text-[#92400E]" : "border-line bg-sand/60 text-ink-soft",
+                  )} aria-hidden="true">{i + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <CmsField path={p} value={v} store={store} span />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       );
     }
-    return (
-      <div className="space-y-3 sm:col-span-2">
-        {node.map((item, i) => (
-          <div
-            key={i}
-            id={`cms-item-${path.replace(/\./g, "-")}-${i}`}
-            className="scroll-mt-24 rounded-xl border border-line bg-white/60 p-4"
-          >
-            <p className="mb-3 flex items-center gap-2 text-[14px] font-semibold text-ink">
-              <span className="grid size-6 shrink-0 place-items-center bg-sand text-[11px] font-bold tabular-nums text-ink-soft">{i + 1}</span>
-              <span className="min-w-0 truncate">{item && typeof item === "object" ? itemTitle(item as Record<string, unknown>, i) : `عنصر ${i + 1}`}</span>
-            </p>
-            <CmsNode node={item} path={path ? `${path}.${i}` : String(i)} ctx={ctx} depth={depth + 1} />
-          </div>
-        ))}
-      </div>
-    );
+    return <ItemArrayEditor items={node} path={path} store={store} />;
   }
 
   if (node && typeof node === "object") {
-    return (
-      <div className={`grid gap-x-4 gap-y-3.5 ${depth > 0 ? "" : ""}`}>
-        <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
-          {Object.entries(node as Record<string, unknown>).map(([k, v]) => (
-            <CmsNode key={k} node={v} path={path ? `${path}.${k}` : k} ctx={ctx} depth={depth + 1} />
-          ))}
+    const entries = Object.entries(node as Record<string, unknown>);
+    const essential = entries.filter(([k]) => !ADVANCED_KEYS.has(k));
+    const advanced = entries.filter(([k]) => ADVANCED_KEYS.has(k));
+    const renderEntry = ([k, v]: [string, unknown]) => {
+      const childPath = path ? `${path}.${k}` : k;
+      if (typeof v === "string") return <CmsField key={k} path={childPath} value={v} store={store} />;
+      return (
+        <div key={k} className="min-w-0 sm:col-span-2">
+          <p className="mb-2 text-[13px] font-semibold text-ink">{fieldLabel(childPath)}</p>
+          <CmsNode node={v} path={childPath} store={store} />
         </div>
+      );
+    };
+    return (
+      <div className="min-w-0 sm:col-span-2">
+        <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+          {essential.map(renderEntry)}
+        </div>
+        {advanced.length > 0 && (
+          <details className="group mt-3 border border-dashed border-line bg-sand/30">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between px-3.5 text-[13px] font-semibold text-ink-soft [&::-webkit-details-marker]:hidden">
+              إعدادات متقدمة (SEO)
+              <ChevronDownIcon className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="grid gap-x-4 gap-y-3.5 border-t border-line p-3.5 sm:grid-cols-2">
+              {advanced.map(renderEntry)}
+            </div>
+          </details>
+        )}
       </div>
     );
   }
   return null;
 }
 
-/** بطاقة قسم واحد: عنوان مرقّم، وصف، عدّاد تعديلات، واستعادة القسم كاملاً. */
-export function CmsSectionCard({
-  section, index, store, ctx,
-}: {
-  section: CmsSectionDef;
-  index: number;
-  store: SiteContentStore;
-  ctx: RenderCtx;
-}) {
+/** عرض قسم واحد مختار: ترويسة (عنوان/وصف/استعادة) ثم حقوله فقط. */
+function SectionView({ section, store }: { section: CmsSectionDef; store: SiteContentStore }) {
   const modified = store.sectionModified(section);
-  const total = store.sectionFieldCount(section);
   const node = getByPath(store.content, section.path);
   return (
     <Card
       title={section.title}
       subtitle={section.description}
-      icon={<span className="text-[12px] font-bold tabular-nums">{String(index + 1).padStart(2, "0")}</span>}
+      pad={false}
+      className="overflow-hidden"
       actions={
-        <>
-          <Badge tone={modified.length ? "warning" : "neutral"}>
-            {modified.length ? `${modified.length} معدَّل` : `${total} حقل`}
-          </Badge>
-          {modified.length > 0 && (
+        modified.length ? (
+          <span className="flex items-center gap-2">
+            <Badge tone="warning">{modified.length} غير محفوظ</Badge>
             <Btn size="sm" variant="ghost" onClick={() => store.resetSection(section)}>
               <ArrowUturnLeftIcon className="size-4" />استعادة القسم
             </Btn>
-          )}
-        </>
+          </span>
+        ) : undefined
       }
     >
-      <CmsNode node={node} path={section.path} ctx={ctx} />
-      {modified.length > 0 && (
-        <p className="mt-4 border-t border-line pt-3 text-[12.5px] leading-6 text-ink-soft">
-          الحقول المعدَّلة في هذا القسم: {modified.map((l) => fieldLabel(l.path)).slice(0, 8).join(" · ")}
-          {modified.length > 8 ? ` · +${modified.length - 8} أخرى` : ""}
-        </p>
-      )}
+      <div className="p-4 sm:p-5">
+        <CmsNode node={node} path={section.path} store={store} />
+      </div>
     </Card>
   );
 }
 
-/** هيكل صفحة محرّر محتوى: ترويسة + بحث + أقسام + شريط حفظ ثابت. */
-export function CmsEditorPage({
-  def, store, preamble,
-}: {
-  def: CmsPageDef;
-  store: SiteContentStore;
-  preamble?: React.ReactNode;
-}) {
+/**
+ * صفحة محرّر محتوى بنمط Master–Detail:
+ * قائمة أقسام ثابتة يساراً/يميناً (مع عدّاد تعديلات كل قسم)، وقسم واحد معروض في كل مرة،
+ * وبحث يحوّل العرض إلى نتائج قابلة للقفز، وشريط حفظ يظهر فقط عند وجود تعديلات.
+ */
+export function CmsEditorPage({ def, store }: { def: CmsPageDef; store: SiteContentStore }) {
+  const [activeId, setActiveId] = useState<string>(def.sections[0]?.id ?? "");
   const [query, setQuery] = useState("");
   const q = query.trim();
-  const visiblePaths = useMemo<Set<string> | null>(() => {
-    if (!q) return null;
-    const out = new Set<string>();
+  const active = def.sections.find((s) => s.id === activeId) ?? def.sections[0];
+
+  // Ctrl/Cmd+S يحفظ من أي مكان في الصفحة
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        if (store.dirty && !store.saving) void store.save();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [store]);
+
+  const searchResults = useMemo(() => {
+    if (!q) return [];
+    const out: { section: CmsSectionDef; path: string; value: string }[] = [];
     for (const section of def.sections) {
-      // نبحث داخل قيم القسم الحالية وعناوين حقوله
-      const collect = (node: unknown, path: string) => {
+      const walk = (node: unknown, path: string) => {
         if (typeof node === "string") {
-          if (node.includes(q) || fieldLabel(path).includes(q) || section.title.includes(q)) out.add(path);
+          if (node.includes(q) || fieldLabel(path).includes(q) || section.title.includes(q)) out.push({ section, path, value: node });
           return;
         }
-        if (Array.isArray(node)) node.forEach((v, i) => collect(v, `${path}.${i}`));
-        else if (node && typeof node === "object") Object.entries(node as Record<string, unknown>).forEach(([k, v]) => collect(v, `${path}.${k}`));
+        if (Array.isArray(node)) node.forEach((v, i) => walk(v, `${path}.${i}`));
+        else if (node && typeof node === "object") Object.entries(node as Record<string, unknown>).forEach(([k, v]) => walk(v, `${path}.${k}`));
       };
-      collect(getByPath(store.content, section.path), section.path);
+      walk(getByPath(store.content, section.path), section.path);
     }
     return out;
   }, [q, def, store.content]);
 
-  const ctx: RenderCtx = useMemo(() => {
-    const leafPaths: string[] = [];
-    const walk = (node: unknown, path: string) => {
-      if (typeof node === "string") { leafPaths.push(path); return; }
-      if (Array.isArray(node)) node.forEach((v, i) => walk(v, `${path}.${i}`));
-      else if (node && typeof node === "object") Object.entries(node as Record<string, unknown>).forEach(([k, v]) => walk(v, `${path}.${k}`));
-    };
-    def.sections.forEach((s) => walk(getByPath(store.content, s.path), s.path));
-    return { store, visiblePaths, leafPaths };
-  }, [store, visiblePaths, def]);
-
-  const visibleSections = def.sections
-    .map((section, index) => ({ section, index }))
-    .filter(({ section }) => !q || ctx.leafPaths.some((p) => (p === section.path || p.startsWith(`${section.path}.`)) && visiblePaths!.has(p)));
+  function jumpTo(section: CmsSectionDef, path: string) {
+    setActiveId(section.id);
+    setQuery("");
+    window.setTimeout(() => {
+      const el = document.getElementById(`cms-${path}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.focus({ preventScroll: true });
+    }, 60);
+  }
 
   if (store.loading && !store.ready) return <LoadingBlock label="جارٍ قراءة محتوى الموقع…" />;
   if (store.error || !store.ready) return <ErrorState message={store.error ?? "تعذّر التحميل"} onRetry={store.reload} />;
@@ -304,36 +362,91 @@ export function CmsEditorPage({
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="ابحثي في نصوص هذه الصفحة… (كلمة، أو اسم حقل، أو عنوان قسم)"
+          placeholder="ابحثي في كل نصوص هذه الصفحة… (كلمة، أو اسم حقل، أو عنوان قسم)"
           aria-label={`بحث في ${def.title}`}
           className={inputCls + " !ps-9"}
         />
       </div>
 
-      {preamble}
+      {q ? (
+        <Card title={`نتائج البحث عن «${q}»`} subtitle={`${searchResults.length} نتيجة — اضغطي أي نتيجة للقفز إلى حقلها.`}>
+          {searchResults.length === 0 ? (
+            <p className="py-6 text-center text-[14px] text-ink-soft">لا نصوص تطابق البحث.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {searchResults.slice(0, 60).map((r) => (
+                <li key={r.path}>
+                  <button type="button" onClick={() => jumpTo(r.section, r.path)} className="flex min-h-11 w-full flex-wrap items-center gap-2 py-2 text-start text-[13.5px] transition-colors hover:bg-sand/50">
+                    <span className="font-semibold text-ink">{fieldLabel(r.path)}</span>
+                    <span className="min-w-0 flex-1 truncate text-ink-soft" title={r.value}>{r.value}</span>
+                    <span className="shrink-0 text-[12px] font-medium text-[#C4003C]">{r.section.title} ←</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {searchResults.length > 60 && <p className="mt-3 text-[12.5px] text-ink-soft">تظهر أول 60 نتيجة — ضيّقي كلمة البحث.</p>}
+        </Card>
+      ) : (
+        <div className="grid items-start gap-5 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
+          <nav aria-label="أقسام هذه الصفحة" className="lg:sticky lg:top-6">
+            <p className="mb-2 px-1 text-[12px] font-semibold text-ink-soft">أقسام {def.title}</p>
+            <div className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist">
+              {def.sections.map((section, i) => {
+                const count = store.sectionModified(section).length;
+                const on = section.id === active?.id;
+                return (
+                  <button
+                    key={section.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setActiveId(section.id)}
+                    className={cx(
+                      "flex min-h-11 shrink-0 items-center gap-2 border px-3 text-start text-[13.5px] font-medium transition-colors lg:w-full",
+                      on
+                        ? "border-[#E50046] bg-[#FFF1F4] font-semibold text-[#C4003C]"
+                        : "border-line bg-paper text-ink-soft hover:border-ink hover:text-ink",
+                    )}
+                  >
+                    <span className="text-[11px] font-bold tabular-nums opacity-60">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="min-w-0 flex-1 truncate">{section.title}</span>
+                    <span className="text-[11.5px] tabular-nums text-ink-soft">{store.sectionFieldCount(section)}</span>
+                    {count > 0 && (
+                      <span className="grid min-h-5 min-w-5 place-items-center rounded-full bg-[#D97706] px-1 text-[11px] font-bold tabular-nums text-white" aria-label={`${count} تعديلات غير محفوظة`}>
+                        {count}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 hidden px-1 text-[12px] leading-6 text-ink-soft lg:block">
+              التبديل بين الأقسام لا يفقد تعديلاتكِ — تبقى محفوظة في هذه الصفحة حتى الحفظ.
+            </p>
+          </nav>
 
-      <div className="space-y-5">
-        {visibleSections.length === 0 && <p className="py-8 text-center text-[14px] text-ink-soft">لا نصوص تطابق البحث في هذه الصفحة.</p>}
-        {visibleSections.map(({ section, index }) => (
-          <CmsSectionCard key={section.id} section={section} index={index} store={store} ctx={ctx} />
-        ))}
-      </div>
+          {active && <SectionView key={active.id} section={active} store={store} />}
+        </div>
+      )}
 
       <p className="mt-4 text-[12.5px] leading-6 text-ink-soft">
-        عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ.
+        عدد العناصر في كل قائمة ثابت (لا تُضاف أو تُحذف عناصر من هنا)، والحفظ يطبق التعديل على الموقع خلال ثوانٍ. اختصار الحفظ: <span dir="ltr" className="font-semibold text-ink">Ctrl+S</span>
       </p>
 
-      <div className="sticky -bottom-6 z-30 -mx-4 mt-6 border-t border-line bg-paper/95 px-4 pb-6 pt-3 shadow-[0_-12px_30px_-24px_rgba(33,29,25,0.45)] backdrop-blur sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-[14px] text-ink-soft" role="status">
-            {store.dirty ? `${store.modifiedLeaves.length} تعديل غير محفوظ` : "كل تعديلات هذه الصفحة محفوظة"}
-          </span>
-          <div className="flex gap-2">
-            {store.dirty && <Btn onClick={store.discard}>تراجع عن الكل</Btn>}
-            <Btn variant="primary" loading={store.saving} disabled={!store.dirty} onClick={store.save}>حفظ ونشر على الموقع</Btn>
+      {store.dirty && (
+        <div className="sticky -bottom-6 z-30 -mx-4 mt-5 border-t-2 border-[#D97706] bg-[#FBF3E4] px-4 pb-6 pt-3 sm:-mx-6 sm:px-6 lg:-bottom-10 lg:-mx-8 lg:px-8 lg:pb-10" role="status">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[14px] font-medium text-[#92400E]">
+              لديكِ {store.modifiedLeaves.length} {store.modifiedLeaves.length === 1 ? "تعديل غير محفوظ" : "تعديلات غير محفوظة"} — لم تظهر على الموقع بعد
+            </span>
+            <div className="flex gap-2">
+              <Btn onClick={store.discard}>تراجع عن الكل</Btn>
+              <Btn variant="primary" loading={store.saving} onClick={() => void store.save()}>حفظ ونشر على الموقع</Btn>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </>
   );
 }
